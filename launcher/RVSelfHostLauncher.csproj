@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- rVclient Self-Host: the launcher for self-hosted rVclient communities. One app for Windows, Linux and macOS.
+
+         dotnet build -c Release
+         dotnet publish -c Release -r win-x64, self-contained (or linux-x64 / osx-arm64)
+
+       The game files it puts in place come from bundled/ (Client.dll, dxgi.dll, cnfg, odin*.dll - not in git): take
+       them from the bundled folder of a launcher release, or build them (BUILDING.md). See README.md. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>rVclient-SelfHost</AssemblyName>
+    <RootNamespace>RVSelfHost</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>rVclient Self-Host</Product>
+    <Company>rVclient contributors</Company>
+    <ApplicationIcon Condition="Exists('icon.ico')">icon.ico</ApplicationIcon>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="bundled\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" LinkBase="bundled" />
+  </ItemGroup>
+</Project>

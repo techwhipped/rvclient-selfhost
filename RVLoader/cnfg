@@ -1,0 +1,6 @@
+; RVLoader load list (players). Each DLL sits next to this file; its timer is the seconds after the game
+; starts (0 = at once). Read by RVLoader, rVclient's dxgi.dll.
+[DLL]
+DLL0=Client.dll
+[Timer]
+Timer0=0

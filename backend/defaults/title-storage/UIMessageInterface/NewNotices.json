@@ -1,0 +1,281 @@
+[
+	{
+		"Name": "S2_DISCLAIMER1",
+		"bMenuItemLinkTypeIsDefined": false,
+		"NoticeTitle": "LOCTABLE(\"/Game/UI/Core/ST_Sheik_Notices.ST_Sheik_Notices\", \"NOTICE_DISCLAIMER1_TITLE\")",
+		"TitleTextColor": {
+			"R": 0.9911019802093506,
+			"G": 0.6104959845542908,
+			"B": 0.07035999745130539,
+			"A": 1
+		},
+		"DisplayMessage": "LOCTABLE(\"/Game/UI/Core/ST_Sheik_Notices.ST_Sheik_Notices\", \"NOTICE_DISCLAIMER1_BODY\")",
+		"MessageTextColor": {
+			"R": 1,
+			"G": 1,
+			"B": 1,
+			"A": 1
+		},
+		"LinkButtonText": "",
+		"LinkButtonTextColor": {
+			"R": 1,
+			"G": 1,
+			"B": 1,
+			"A": 1
+		},
+		"LinkButtonColor": {
+			"R": 0,
+			"G": 0,
+			"B": 0,
+			"A": 1
+		},
+		"CloseButtonText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"COMMONTEXT_CLOSE\")",
+		"CloseButtonTextColor": {
+			"R": 1,
+			"G": 1,
+			"B": 1,
+			"A": 1
+		},
+		"CloseButtonColor": {
+			"R": 0,
+			"G": 0,
+			"B": 0,
+			"A": 1
+		},
+		"DeepLinkScreen": "None",
+		"LinkingNotDefinedError": "The Deep Link Screen you have selected (None) \r\ndoes not support deep linking directly to a specific menu item.",
+		"MenuItemLink": {},
+		"BackgroundImage": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Sunset2.T_SheikUI_Notice_Sunset2",
+		"CarouselImage": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Sunset2.T_SheikUI_Notice_Sunset2",
+		"NoticePriority": "ESNP_High",
+		"NoticeDateRange": {
+			"StartDate": {
+				"Year": 2022,
+				"Month": 1,
+				"Day": 1,
+				"Time": {
+					"Hour": 16,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2099,
+				"Month": 12,
+				"Day": 31,
+				"Time": {
+					"Hour": 16,
+					"Minute": 0
+				}
+			}
+		},
+		"PlatformSegments": {
+			"ESPS_Windows": true,
+			"ESPS_PlayStation4": true,
+			"ESPS_PlayStation5": true,
+			"ESPS_XboxOne": true,
+			"ESPS_XboxSeriesX": true,
+			"ESPS_AllPlatforms": true
+		},
+		"RegionSegments": {
+			"NA": true,
+			"AllRegions": true
+		},
+		"BattlePassSegments": {
+			"ESBPS_Owned": true,
+			"ESBPS_NotOwned": true,
+			"ESBPS_Agnostic": true
+		},
+		"BetaSegments": {
+			"ESBPS_CBTParticipant": true,
+			"ESBPS_OBTParticipant": true,
+			"ESBPS_BothParticipant": true,
+			"ESBPS_BetaAgnostic": true
+		}
+	},
+	{
+		"Name": "S2_DISCLAIMER2",
+		"bMenuItemLinkTypeIsDefined": false,
+		"NoticeTitle": "LOCTABLE(\"/Game/UI/Core/ST_Sheik_Notices.ST_Sheik_Notices\", \"NOTICE_DISCLAIMER2_TITLE\")",
+		"TitleTextColor": {
+			"R": 0.9911019802093506,
+			"G": 0.6104959845542908,
+			"B": 0.07035999745130539,
+			"A": 1
+		},
+		"DisplayMessage": "LOCTABLE(\"/Game/UI/Core/ST_Sheik_Notices.ST_Sheik_Notices\", \"NOTICE_DISCLAIMER2_BODY\")",
+		"MessageTextColor": {
+			"R": 1,
+			"G": 1,
+			"B": 1,
+			"A": 1
+		},
+		"LinkButtonText": "",
+		"LinkButtonTextColor": {
+			"R": 1,
+			"G": 1,
+			"B": 1,
+			"A": 1
+		},
+		"LinkButtonColor": {
+			"R": 0,
+			"G": 0,
+			"B": 0,
+			"A": 1
+		},
+		"CloseButtonText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"COMMONTEXT_CLOSE\")",
+		"CloseButtonTextColor": {
+			"R": 1,
+			"G": 1,
+			"B": 1,
+			"A": 1
+		},
+		"CloseButtonColor": {
+			"R": 0,
+			"G": 0,
+			"B": 0,
+			"A": 1
+		},
+		"DeepLinkScreen": "None",
+		"LinkingNotDefinedError": "The Deep Link Screen you have selected (None) \r\ndoes not support deep linking directly to a specific menu item.",
+		"MenuItemLink": {},
+		"BackgroundImage": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Sunset1.T_SheikUI_Notice_Sunset1",
+		"CarouselImage": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Sunset1.T_SheikUI_Notice_Sunset1",
+		"NoticePriority": "ESNP_Medium",
+		"NoticeDateRange": {
+			"StartDate": {
+				"Year": 2022,
+				"Month": 1,
+				"Day": 1,
+				"Time": {
+					"Hour": 16,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2099,
+				"Month": 12,
+				"Day": 31,
+				"Time": {
+					"Hour": 16,
+					"Minute": 0
+				}
+			}
+		},
+		"PlatformSegments": {
+			"ESPS_Windows": true,
+			"ESPS_PlayStation4": true,
+			"ESPS_PlayStation5": true,
+			"ESPS_XboxOne": true,
+			"ESPS_XboxSeriesX": true,
+			"ESPS_AllPlatforms": true
+		},
+		"RegionSegments": {
+			"NA": true,
+			"AllRegions": true
+		},
+		"BattlePassSegments": {
+			"ESBPS_Owned": true,
+			"ESBPS_NotOwned": true,
+			"ESBPS_Agnostic": true
+		},
+		"BetaSegments": {
+			"ESBPS_CBTParticipant": true,
+			"ESBPS_OBTParticipant": true,
+			"ESBPS_BothParticipant": true,
+			"ESBPS_BetaAgnostic": true
+		}
+	},
+	{
+		"Name": "S2_DISCLAIMER3",
+		"bMenuItemLinkTypeIsDefined": false,
+		"NoticeTitle": "LOCTABLE(\"/Game/UI/Core/ST_Sheik_Notices.ST_Sheik_Notices\", \"NOTICE_DISCLAIMER3_TITLE\")",
+		"TitleTextColor": {
+			"R": 0.9911019802093506,
+			"G": 0.6104959845542908,
+			"B": 0.07035999745130539,
+			"A": 1
+		},
+		"DisplayMessage": "LOCTABLE(\"/Game/UI/Core/ST_Sheik_Notices.ST_Sheik_Notices\", \"NOTICE_DISCLAIMER3_BODY\")",
+		"MessageTextColor": {
+			"R": 1,
+			"G": 1,
+			"B": 1,
+			"A": 1
+		},
+		"LinkButtonText": "",
+		"LinkButtonTextColor": {
+			"R": 1,
+			"G": 1,
+			"B": 1,
+			"A": 1
+		},
+		"LinkButtonColor": {
+			"R": 0,
+			"G": 0,
+			"B": 0,
+			"A": 1
+		},
+		"CloseButtonText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"COMMONTEXT_CLOSE\")",
+		"CloseButtonTextColor": {
+			"R": 1,
+			"G": 1,
+			"B": 1,
+			"A": 1
+		},
+		"CloseButtonColor": {
+			"R": 0,
+			"G": 0,
+			"B": 0,
+			"A": 1
+		},
+		"DeepLinkScreen": "None",
+		"LinkingNotDefinedError": "The Deep Link Screen you have selected (None) \r\ndoes not support deep linking directly to a specific menu item.",
+		"MenuItemLink": {},
+		"BackgroundImage": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Sunset3.T_SheikUI_Notice_Sunset3",
+		"CarouselImage": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Sunset3.T_SheikUI_Notice_Sunset3",
+		"NoticePriority": "ESNP_Low",
+		"NoticeDateRange": {
+			"StartDate": {
+				"Year": 2022,
+				"Month": 1,
+				"Day": 1,
+				"Time": {
+					"Hour": 16,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2099,
+				"Month": 12,
+				"Day": 31,
+				"Time": {
+					"Hour": 16,
+					"Minute": 0
+				}
+			}
+		},
+		"PlatformSegments": {
+			"ESPS_Windows": true,
+			"ESPS_PlayStation4": true,
+			"ESPS_PlayStation5": true,
+			"ESPS_XboxOne": true,
+			"ESPS_XboxSeriesX": true,
+			"ESPS_AllPlatforms": true
+		},
+		"RegionSegments": {
+			"NA": true,
+			"AllRegions": true
+		},
+		"BattlePassSegments": {
+			"ESBPS_Owned": true,
+			"ESBPS_NotOwned": true,
+			"ESBPS_Agnostic": true
+		},
+		"BetaSegments": {
+			"ESBPS_CBTParticipant": true,
+			"ESBPS_OBTParticipant": true,
+			"ESBPS_BothParticipant": true,
+			"ESBPS_BetaAgnostic": true
+		}
+	}
+]

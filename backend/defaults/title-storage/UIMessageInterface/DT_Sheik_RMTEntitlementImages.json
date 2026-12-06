@@ -1,0 +1,138 @@
+[
+    {
+        "Name": "Epic_BrawllaBills-1100",
+        "OfferId": "484b07a0b08c48f2ac6f41329ab5acc3",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_01.T_Sheik_BrawllaBills_Pile_01",
+        "bIsVC": true,
+        "PromoText": "",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "Epic_BrawllaBills-2500",
+        "OfferId": "80c66121c023449ea88899e3e9f3f13d",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_02.T_Sheik_BrawllaBills_Pile_02",
+        "bIsVC": true,
+        "PromoText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"VC_UPSELL_PROMO_TEXT_2500\")",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "Epic_BrawllaBills-6500",
+        "OfferId": "ee5174106784496294cf4de080953e87",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_03.T_Sheik_BrawllaBills_Pile_03",
+        "bIsVC": true,
+        "PromoText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"VC_UPSELL_PROMO_TEXT_6500\")",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "Epic_BrawllaBills-14000",
+        "OfferId": "e1359f774742442892e9ba38343a7772",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_04.T_Sheik_BrawllaBills_Pile_04",
+        "bIsVC": true,
+        "PromoText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"VC_UPSELL_PROMO_TEXT_14000\")",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "PS_BrawllaBills-1100",
+        "OfferId": "VC1100I000000000",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_01.T_Sheik_BrawllaBills_Pile_01",
+        "bIsVC": true,
+        "PromoText": "",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "PS_BrawllaBills-2500",
+        "OfferId": "VC2500I000000000",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_02.T_Sheik_BrawllaBills_Pile_02",
+        "bIsVC": true,
+        "PromoText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"VC_UPSELL_PROMO_TEXT_2500\")",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "PS_BrawllaBills-6500",
+        "OfferId": "VC6500I000000000",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_03.T_Sheik_BrawllaBills_Pile_03",
+        "bIsVC": true,
+        "PromoText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"VC_UPSELL_PROMO_TEXT_6500\")",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "PS_BrawllaBills-14000",
+        "OfferId": "VC14000I00000000",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_04.T_Sheik_BrawllaBills_Pile_04",
+        "bIsVC": true,
+        "PromoText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"VC_UPSELL_PROMO_TEXT_14000\")",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "XB_BrawllaBills-1100",
+        "OfferId": "9PN3MVPVTL05",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_01.T_Sheik_BrawllaBills_Pile_01",
+        "bIsVC": true,
+        "PromoText": "",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "XB_BrawllaBills-2500",
+        "OfferId": "9MZP45L1TX54",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_02.T_Sheik_BrawllaBills_Pile_02",
+        "bIsVC": true,
+        "PromoText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"VC_UPSELL_PROMO_TEXT_2500\")",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "XB_BrawllaBills-6500",
+        "OfferId": "9PM8B6QLZG0X",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_03.T_Sheik_BrawllaBills_Pile_03",
+        "bIsVC": true,
+        "PromoText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"VC_UPSELL_PROMO_TEXT_6500\")",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "XB_BrawllaBills-14000",
+        "OfferId": "9NG5605XZMWV",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_04.T_Sheik_BrawllaBills_Pile_04",
+        "bIsVC": true,
+        "PromoText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"VC_UPSELL_PROMO_TEXT_14000\")",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "Epic_StarterPack",
+        "OfferId": "cf9b0471a56847c4bf79664e4b299bca",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_03.T_Sheik_BrawllaBills_Pile_03",
+        "bIsVC": false,
+        "PromoText": "",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "XB_TEST_Coin-1000",
+        "OfferId": "9N8XWK71V8NL",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_01.T_Sheik_BrawllaBills_Pile_01",
+        "bIsVC": false,
+        "PromoText": "",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "XB_TEST_AnnouncePack",
+        "OfferId": "9P67F97GJFF9",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_03.T_Sheik_BrawllaBills_Pile_03",
+        "bIsVC": false,
+        "PromoText": "",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "PS_TEST_AnnouncePack",
+        "OfferId": "000003",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_03.T_Sheik_BrawllaBills_Pile_03",
+        "bIsVC": false,
+        "PromoText": "",
+        "DisplayTitle": ""
+    },
+    {
+        "Name": "PS_EAPACK",
+        "OfferId": "EAPACK",
+        "EntitlementImage": "/Game/UI/Textures/BrawllaBills/T_Sheik_BrawllaBills_Pile_03.T_Sheik_BrawllaBills_Pile_03",
+        "bIsVC": false,
+        "PromoText": "",
+        "DisplayTitle": ""
+    }
+]

@@ -1,0 +1,353 @@
+[
+	{
+		"Name": "Solo",
+		"GameModeName": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_TITLE_SOLOS\")",
+		"GameModeSubText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"COMMONTEXT_BATTLEROYALE\")",
+		"GameModeIcons": [
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Solos_Small.T_SheikUI_Active_Solos_Small",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Solos_Medium.T_SheikUI_Active_Solos_Medium",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Solos_Large.T_SheikUI_Active_Solos_Large"
+		],
+		"SlotType": "Medium",
+		"bIsFillTeammatesAvailable": true,
+		"bIsSpecialEvent": false,
+		"SpecialEventText": "",
+		"SpecialEventDateRange": {
+			"StartDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			}
+		},
+		"bIsDevModeOnly": false,
+		"bAllowProgression": true,
+		"GameModeType": "BattleRoyale",
+		"TeamSize": 1,
+		"MatchConfigKey": "battleroyale-solo"
+	},
+	{
+		"Name": "Duo",
+		"GameModeName": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_TITLE_DUO\")",
+		"GameModeSubText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_SUBTITLE_BATTLEROYALE\")",
+		"GameModeIcons": [
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Duos_Small.T_SheikUI_Active_Duos_Small",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Duos_Medium.T_SheikUI_Active_Duos_Medium",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Duos_Large.T_SheikUI_Active_Duos_Large"
+		],
+		"SlotType": "Medium",
+		"bIsFillTeammatesAvailable": true,
+		"bIsSpecialEvent": false,
+		"SpecialEventText": "",
+		"SpecialEventDateRange": {
+			"StartDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			}
+		},
+		"bIsDevModeOnly": false,
+		"bAllowProgression": true,
+		"GameModeType": "BattleRoyale",
+		"TeamSize": 2,
+		"MatchConfigKey": "battleroyale-duo"
+	},
+	{
+		"Name": "Trios",
+		"GameModeName": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_TITLE_TRIO\")",
+		"GameModeSubText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"COMMONTEXT_BATTLEROYALE\")",
+		"GameModeIcons": [
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Trios_Small.T_SheikUI_Active_Trios_Small",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Trios_Medium.T_SheikUI_Active_Trios_Medium",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Trios_Large.T_SheikUI_Active_Trios_Large"
+		],
+		"SlotType": "Medium",
+		"bIsFillTeammatesAvailable": true,
+		"bIsSpecialEvent": false,
+		"SpecialEventText": "",
+		"SpecialEventDateRange": {
+			"StartDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			}
+		},
+		"bIsDevModeOnly": false,
+		"bAllowProgression": true,
+		"GameModeType": "BattleRoyale",
+		"TeamSize": 3,
+		"MatchConfigKey": "battleroyale-trio"
+	},
+	{
+		"Name": "Quads",
+		"GameModeName": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_TITLE_QUAD\")",
+		"GameModeSubText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"COMMONTEXT_BATTLEROYALE\")",
+		"GameModeIcons": [
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Quads_Small.T_SheikUI_Active_Quads_Small",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Quads_Medium.T_SheikUI_Active_Quads_Medium",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Quads_Large.T_SheikUI_Active_Quads_Large"
+		],
+		"SlotType": "Medium",
+		"bIsFillTeammatesAvailable": true,
+		"bIsSpecialEvent": false,
+		"SpecialEventText": "",
+		"SpecialEventDateRange": {
+			"StartDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2023,
+				"Month": 1,
+				"Day": 31,
+				"Time": {
+					"Hour": 16,
+					"Minute": 0
+				}
+			}
+		},
+		"bIsDevModeOnly": false,
+		"bAllowProgression": true,
+		"GameModeType": "BattleRoyale",
+		"TeamSize": 4,
+		"MatchConfigKey": "battleroyale-quad"
+	},
+	{
+		"Name": "Playground",
+		"GameModeName": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_TITLE_PLAYGROUND\")",
+		"GameModeSubText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_SUBTITLE_PLAYGROUND\")",
+		"GameModeIcons": [
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Playground_Small.T_SheikUI_Active_Playground_Small",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Playground_Medium.T_SheikUI_Active_Playground_Medium",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Playground_Large.T_SheikUI_Active_Playground_Large"
+		],
+		"SlotType": "Medium",
+		"bIsFillTeammatesAvailable": true,
+		"bIsSpecialEvent": false,
+		"SpecialEventText": "",
+		"SpecialEventDateRange": {
+			"StartDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			}
+		},
+		"bIsDevModeOnly": false,
+		"bAllowProgression": false,
+		"GameModeType": "Playground",
+		"TeamSize": 4,
+		"MatchConfigKey": "playground-playground"
+	},
+	{
+		"Name": "SoloRestricted",
+		"GameModeName": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_TITLE_SOLOS\")",
+		"GameModeSubText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"COMMONTEXT_BATTLEROYALE\")",
+		"GameModeIcons": [
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Solos_Small.T_SheikUI_Active_Solos_Small",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Solos_Medium.T_SheikUI_Active_Solos_Medium",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Solos_Large.T_SheikUI_Active_Solos_Large"
+		],
+		"SlotType": "Medium",
+		"bIsFillTeammatesAvailable": true,
+		"bIsSpecialEvent": false,
+		"SpecialEventText": "",
+		"SpecialEventDateRange": {
+			"StartDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			}
+		},
+		"bIsDevModeOnly": false,
+		"bAllowProgression": false,
+		"GameModeType": "BattleRoyale",
+		"TeamSize": 1,
+		"MatchConfigKey": "battleroyale-solo-restricted"
+	},
+	{
+		"Name": "DuoRestricted",
+		"GameModeName": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_TITLE_DUO\")",
+		"GameModeSubText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_SUBTITLE_BATTLEROYALE\")",
+		"GameModeIcons": [
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Duos_Small.T_SheikUI_Active_Duos_Small",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Duos_Medium.T_SheikUI_Active_Duos_Medium",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Duos_Large.T_SheikUI_Active_Duos_Large"
+		],
+		"SlotType": "Medium",
+		"bIsFillTeammatesAvailable": true,
+		"bIsSpecialEvent": false,
+		"SpecialEventText": "",
+		"SpecialEventDateRange": {
+			"StartDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			}
+		},
+		"bIsDevModeOnly": false,
+		"bAllowProgression": false,
+		"GameModeType": "BattleRoyale",
+		"TeamSize": 2,
+		"MatchConfigKey": "battleroyale-duo-restricted"
+	},
+	{
+		"Name": "TriosRestricted",
+		"GameModeName": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_TITLE_TRIO\")",
+		"GameModeSubText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"COMMONTEXT_BATTLEROYALE\")",
+		"GameModeIcons": [
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Trios_Small.T_SheikUI_Active_Trios_Small",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Trios_Medium.T_SheikUI_Active_Trios_Medium",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Trios_Large.T_SheikUI_Active_Trios_Large"
+		],
+		"SlotType": "Medium",
+		"bIsFillTeammatesAvailable": true,
+		"bIsSpecialEvent": false,
+		"SpecialEventText": "",
+		"SpecialEventDateRange": {
+			"StartDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			}
+		},
+		"bIsDevModeOnly": false,
+		"bAllowProgression": false,
+		"GameModeType": "BattleRoyale",
+		"TeamSize": 3,
+		"MatchConfigKey": "battleroyale-trio-restricted"
+	},
+	{
+		"Name": "QuadsRestricted",
+		"GameModeName": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"GAMEMODE_TITLE_QUAD\")",
+		"GameModeSubText": "LOCTABLE(\"/Game/UI/Frontend/ST_Sheik_Common.ST_Sheik_Common\", \"COMMONTEXT_BATTLEROYALE\")",
+		"GameModeIcons": [
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Quads_Small.T_SheikUI_Active_Quads_Small",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Quads_Medium.T_SheikUI_Active_Quads_Medium",
+			"/Game/UI/Textures/FrontEnd/GameModeSelection/ModeTileImages/T_SheikUI_Active_Quads_Large.T_SheikUI_Active_Quads_Large"
+		],
+		"SlotType": "Medium",
+		"bIsFillTeammatesAvailable": true,
+		"bIsSpecialEvent": false,
+		"SpecialEventText": "",
+		"SpecialEventDateRange": {
+			"StartDate": {
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time": {
+					"Hour": 0,
+					"Minute": 0
+				}
+			},
+			"EndDate": {
+				"Year": 2023,
+				"Month": 1,
+				"Day": 31,
+				"Time": {
+					"Hour": 16,
+					"Minute": 0
+				}
+			}
+		},
+		"bIsDevModeOnly": false,
+		"bAllowProgression": false,
+		"GameModeType": "BattleRoyale",
+		"TeamSize": 4,
+		"MatchConfigKey": "battleroyale-quad-restricted"
+	}
+]

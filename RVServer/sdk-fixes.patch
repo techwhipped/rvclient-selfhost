@@ -1,0 +1,32 @@
+diff --git a/SDK/CoreUObject_Classes.h b/SDK/CoreUObject_Classes.h
+--- a/SDK/CoreUObject_Classes.h	
++++ b/SDK/CoreUObject_Classes.h	
+@@ -83,21 +83,17 @@ namespace CG
+ 			return ret;
+ 		}
+ 
++		// Every object of class T (and subclasses), in object-table order. FindObjectsOfClass (dllmain.cpp)
++		// keeps a per-slot class cache on the game thread, so a scan doesn't read each of ~550k objects.
++		static void FindObjectsOfClass(UClass* cls, std::vector<UObject*>& out);
+ 		template<typename T>
+ 		static std::vector<T*> FindObjects()
+ 		{
++			std::vector<UObject*> all;
++			FindObjectsOfClass(T::StaticClass(), all);
+ 			std::vector<T*> ret;
+-			auto v = T::StaticClass();
+-			for (int i = 0; i < UObject::GetGlobalObjects().Count(); ++i)
+-			{
+-				auto object = UObject::GetGlobalObjects().GetByIndex(i);
+-			
+-				if (!object)
+-					continue;
+-
+-				if (object->IsA(v))
+-					ret.push_back(static_cast<T*>(object));
+-			}
++			ret.reserve(all.size());
++			for (UObject* o : all) ret.push_back(static_cast<T*>(o));
+ 			return ret;
+ 		}
+ 

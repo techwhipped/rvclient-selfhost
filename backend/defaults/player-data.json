@@ -1,0 +1,66 @@
+{
+  "_about": "Starting documents for a brand-new player, per player-data type the game asks for. Each value is sent to the game as a JSON string. {name} is replaced with the player's name. The ids in characterProfile / titleCardLoadout are asset ids from the game's own data (a default body and title card); replace them with others from YOUR game copy if you like.",
+  "localStorage": { "IsAFastMachine": true, "PreferredMachineName": "Rumbleverse-PC", "Sensitivity": 1.0 },
+  "playerData": {
+    "remoteStorageVersion": 2,
+    "lifetimeXp": 0,
+    "lastResetTime": "2022.10.15-00.00.00",
+    "repLedgerData": {
+      "repHistory": [],
+      "numRepsAllowedToHave": 5,
+      "bNeedsFirstTimeLoginReps": true,
+      "completedFirstTimeReps": [],
+      "lastTimeAllowanceUpdated": "2022.10.15-00.00.00",
+      "numRerolls": 0,
+      "lastTimeGainedReroll": "2022.10.15-00.00.00"
+    },
+    "progressionData": {
+      "progressionPlayerDataVersion": 1,
+      "cloutLevel": { "levelId": 1, "amountNeeded": 500, "bGivesFanMail": false, "cloutTitle": "Clout Level 1", "leagueLevelString": "1", "leagueIcon": "None" },
+      "battlePassProgressData": { "currentBattlePassTierId": 1, "numTiersPurchased": 0, "currentBattlePassFans": 0, "lastCelebrationBattlePassTierId": 1, "lastCelebrationBattlePassFans": 0 },
+      "currentCloutFans": 0,
+      "totalCloutLevelsObtained": 0,
+      "lastKnownSeason": "ESI_Season2",
+      "fanMailCount": 0,
+      "lastFanMailRewardLevel": 0,
+      "endOfMatchBonusesTracking": []
+    },
+    "lastMidnight": "2022.10.15-00.00.00",
+    "bIsFirstLogin": true,
+    "lastTimePopupNoticesShown": "2022.10.15-00.00.00",
+    "creatorCode": "",
+    "lastCreatorCodeActivatedTime": "0001.01.01-00.00.00"
+  },
+  "characterProfile": {
+    "characterProfileVersion": 2,
+    "activeLoadout": {
+      "characterLoadoutVersion": 6,
+      "playerName": "{name}",
+      "bodyType": "BT_Charlie",
+      "bodyShapeId": "jo8G9RolBkmm3HOcINUDmw",
+      "headShapeId": "Vw6qVcOMT028yzlMm8U2Bg",
+      "skinColorId": "_O9x0y_oIkKXLb84pz7xKg",
+      "makeupId": "-1",
+      "tattooId": "-1",
+      "eyeColorId": "0rkpl28ovEuP6jZmLyd6ug",
+      "eyebrowId": "ZXTsNmpNNUWYv0ZKfJKl3w",
+      "accessories": [],
+      "presetSlotIndex": 0
+    },
+    "emoteAccessoryIds": [],
+    "savedLoadouts": []
+  },
+  "characterSavedLoadouts": { "characterProfileVersion": 2, "savedLoadoutsData": [] },
+  "seenItems": { "SeenItems": [] },
+  "titleCardLoadout": {
+    "titleCardLoadoutVersion": 1,
+    "titleWalletId": "lmLEucSgB027cdqTQ6LGNw",
+    "backgroundWalletId": "im5d9T4HfkeruKUv94d4rw",
+    "borderWalletId": "Aqj4q1ovg0CKiq3HagusvA",
+    "poseWalletId": "4CWipGt8q0myydwy6ukIEQ",
+    "medalWalletIds": ["None", "None", "None"],
+    "statWalletIds": ["None", "None", "None"]
+  },
+  "repsTracking": { "data": "VERSION,1|FTUE_Long_jump,long_jump,0,0|FTUE_WallClimb,wall_climb,0,0|FTUE_fill_pockets,fill_pockets_any,0,0|weekly_edge,edge_hits,0,0|weekly_starfish_attacks,starfish_hits,0,0|weekly_buckets,smash_buckets,0,0|weekly_niceshot,golf_nice_hits,0,0|weekly_poleswing,swing_on_poles,0,0|weekly_land_vicious,vicious_attacks,0,0|weekly_elbowdrop,elbow_height,0,0|weekly_rush,rush_hits,0,0|weekly_waterDQ,water_kills,0,0|weekly_keybatdamage,keybat_damage,0,0|weekly_squaaats4,vendor_turkey,0,0|weekly_goldcrates,smash_loot_gold,0,0|weekly_specialsT1,special_damage_tier1,0,0|weekly_specialsT2,special_damage_tier2,0,0|weekly_specialsT3,special_damage_tier3,0,0|weekly_weapondamage,weapon_damage,0,0|weekly_thrownitemhits,throwable_hits,0,0|weekly_break_weapons,break_weapons,0,0|weekly_block_regen,block_regen,0,0|weekly_revive,revives,0,0|weekly_outlast_rumblers7,survival_eliminations,0,0|weekly_supervicious,superstar_finishers,0,0|weekly_famestars,collectible_fame,0,0|weekly_superstardamage,superstar_damage,0,0|weekly_football,football_hits,0,0|weekly_machoz_meal,vendor_machoz,0,0|weekly_hotspring,hotspring_stamina_gain,0,0|weekly_posespots,use_pose_spots,0,0|weekly_lockedcrate,open_locked_crates,0,0|weekly_bouncepad,bouncepads_consecutive,0,0|weekly_basic_combo,land_basic_series,0,0|weekly_elbowOTG,otg_elbow_drop_hits,0,0|weekly_basic_grab,land_basic_grab,0,0|weekly_survival,time_played,0,0|weekly_neighborhoods12,visit_neighborhoods,0,0|weekly_keybat_flight,keybat_fly_distance,0,0|weekly_breaktargets,smash_targets,0,0|weekly_chairhits,chair_hits,0,0|weekly_smashcrates,smash_loot,0,0|weekly_wakeupattacks,wakeup_attacks,0,0|weekly_elbowdamage,elbow_damage,0,0|weekly_specialelims,special_eliminations,0,0|weekly_ltm1,snowball_eliminations,0,0|weekly_ltm2,snowball_damage,0,0|weekly_LTM3,stamina_break_opponents,0,0|" },
+  "recentPlayers": { "cozmoIds": [], "services": [], "version": 2 }
+}

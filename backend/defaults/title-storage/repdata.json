@@ -1,0 +1,4274 @@
+[
+  {
+    "Name": "DealDamage",
+    "DisplayName": "INVTEXT(\"Deal Damage\")",
+    "Description": "INVTEXT(\"Damage other rumblers with attacks or weapons!\")",
+    "RepType": "RT_Daily",
+    "RepName": "damage_16000",
+    "Stat": "damage_dealt",
+    "Target": 9000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 9,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "DealDamage+",
+    "DisplayName": "INVTEXT(\"Deal Damage +\")",
+    "Description": "INVTEXT(\"Damage other rumblers with attacks or weapons!\")",
+    "RepType": "RT_Daily",
+    "RepName": "damage_24000",
+    "Stat": "damage_dealt",
+    "Target": 15000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "80",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Hard",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 15,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "EatFood",
+    "DisplayName": "INVTEXT(\"Eat Food\")",
+    "Description": "INVTEXT(\"Hungry Rumblers are at risk of getting KO'ed. Eat Food to regain Health!\")",
+    "RepType": "RT_Daily",
+    "RepName": "eat_chicken_16",
+    "Stat": "eat_chicken",
+    "Target": 8,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "EatFood+",
+    "DisplayName": "INVTEXT(\"Eat Food +\")",
+    "Description": "INVTEXT(\"Hungry Rumblers are at risk of getting KO'ed. Eat Food to regain Health!\")",
+    "RepType": "RT_Daily",
+    "RepName": "eat_chicken_24",
+    "Stat": "eat_chicken",
+    "Target": 16,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "80",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "EatWhileHungry",
+    "DisplayName": "INVTEXT(\"Eat while Hungry\")",
+    "Description": "INVTEXT(\"Eat while your Health is very low to get bonus Healing from Food.\")",
+    "RepType": "RT_Daily",
+    "RepName": "eat_while_hungry",
+    "Stat": "eat_while_hungry",
+    "Target": 3,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Third",
+    "OptionalThresholdCustomInterval": 6,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "BatHits",
+    "DisplayName": "INVTEXT(\"Bat Combat\")",
+    "Description": "INVTEXT(\"Grab a bat and get swinging!\")",
+    "RepType": "RT_Daily",
+    "RepName": "bat_hits_30",
+    "Stat": "bat_hits",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 1,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "ChairHits",
+    "DisplayName": "INVTEXT(\"Chair Combat\")",
+    "Description": "INVTEXT(\"Grab a chair and get swinging!\")",
+    "RepType": "RT_Daily",
+    "RepName": "chair_hits_30",
+    "Stat": "chair_hits",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 1,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "LandStrikes",
+    "DisplayName": "INVTEXT(\"Land Strike Attacks\")",
+    "Description": "INVTEXT(\"Press ATTACK to perform Strikes. Strikes are faster and less punishable than Vicious Attacks, but they can be blocked.\")",
+    "RepType": "RT_Daily",
+    "RepName": "strikes_hits_60",
+    "Stat": "strike_hits",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "LandStrikes+",
+    "DisplayName": "INVTEXT(\"Land Strike Attacks +\")",
+    "Description": "INVTEXT(\"Press ATTACK to perform Strikes. Strikes are faster and less punishable than Vicious Attacks, but they can be blocked.\")",
+    "RepType": "RT_Daily",
+    "RepName": "strikes_hits_90",
+    "Stat": "strike_hits",
+    "Target": 100,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "80",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "BlockStrikes",
+    "DisplayName": "INVTEXT(\"Block Strikes\")",
+    "Description": "INVTEXT(\"Hold BLOCK to block incoming strikes... but beware, red Vicious attacks can't be blocked!\")",
+    "RepType": "RT_Daily",
+    "RepName": "block_strikes_60",
+    "Stat": "blocked_attacks",
+    "Target": 30,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "120",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Third",
+    "OptionalThresholdCustomInterval": 6,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "LandVicious",
+    "DisplayName": "INVTEXT(\"Land Vicious Attacks\")",
+    "Description": "INVTEXT(\"Vicious Attacks will hit Rumblers that are blocking, but can be easily punished if they miss.\")",
+    "RepType": "RT_Daily",
+    "RepName": "vicious_attacks_30",
+    "Stat": "vicious_attacks",
+    "Target": 30,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Third",
+    "OptionalThresholdCustomInterval": 10,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "WeaponDamage",
+    "DisplayName": "INVTEXT(\"Deal damage with Weapons\")",
+    "Description": "INVTEXT(\"Deal damage with weapons!\")",
+    "RepType": "RT_Daily",
+    "RepName": "weapon_damage_9000",
+    "Stat": "weapon_damage",
+    "Target": 5000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "PerformEmotes",
+    "DisplayName": "INVTEXT(\"Use Emotes\")",
+    "Description": "INVTEXT(\"Rumblers love to use Emotes to communicate with friends and foes alike.\")",
+    "RepType": "RT_Daily",
+    "RepName": "perform_emotes_12",
+    "Stat": "perform_emotes",
+    "Target": 12,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "BreakWeapons",
+    "DisplayName": "INVTEXT(\"Break Weapons\")",
+    "Description": "INVTEXT(\"Weapons have at least one Strike Attack and one Vicious Attack. Vicious Attacks will break the weapon immediately!\")",
+    "RepType": "RT_Daily",
+    "RepName": "break_weapons_16",
+    "Stat": "break_weapons",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "DrinkEnergyDrink",
+    "DisplayName": "INVTEXT(\"Use Stamina Drinks\")",
+    "Description": "INVTEXT(\"Slam an energy drink to MAX OUT your stamina regen and BLAST your tastebuds into oblivion!\")",
+    "RepType": "RT_Daily",
+    "RepName": "drink_energydrinks_16",
+    "Stat": "drink_energydrinks",
+    "Target": 15,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "SpecialDamage",
+    "DisplayName": "INVTEXT(\"Special Move Damage\")",
+    "Description": "INVTEXT(\"Learn Special Moves from Magazines. Experiment with them all to find your favorites and develop your style.\")",
+    "RepType": "RT_Daily",
+    "RepName": "special_damage_12000",
+    "Stat": "special_damage",
+    "Target": 5000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "CrateSmashing",
+    "DisplayName": "INVTEXT(\"Smash Crates\")",
+    "Description": "INVTEXT(\"Smash some Crates! You know you were going to do this anyway.\")",
+    "RepType": "RT_Daily",
+    "RepName": "smash_loot_90",
+    "Stat": "smash_loot",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "CrateSmashing+",
+    "DisplayName": "INVTEXT(\"Smash Crates +\")",
+    "Description": "INVTEXT(\"Smash some Crates! You know you were going to do this anyway.\")",
+    "RepType": "RT_Daily",
+    "RepName": "smash_loot_120",
+    "Stat": "smash_loot",
+    "Target": 100,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "80",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "SuperstarDamage",
+    "DisplayName": "INVTEXT(\"Superstar Damage\")",
+    "Description": "INVTEXT(\"Rumblers deal bonus damage for every attack while in Superstar Mode!\")",
+    "RepType": "RT_Daily",
+    "RepName": "superstar_damage_6000",
+    "Stat": "superstar_damage",
+    "Target": 5000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "80",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "SuperViciousAttacks",
+    "DisplayName": "INVTEXT(\"Land Super Vicious Attacks\")",
+    "Description": "INVTEXT(\"Activate Superstar mode and land a Super Vicious Attack!  Now's your chance!\")",
+    "RepType": "RT_Daily",
+    "RepName": "superstar_finishers_1",
+    "Stat": "superstar_finishers",
+    "Target": 1,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "80",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 1,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "TurkeyHits",
+    "DisplayName": "INVTEXT(\"Chicken Toss\")",
+    "Description": "INVTEXT(\"Hit a Rumbler with a Chicken. They'll never see it coming!\")",
+    "RepType": "RT_Daily",
+    "RepName": "turkey_hits_3",
+    "Stat": "turkey_hits",
+    "Target": 3,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "80",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "EliminateOpponents",
+    "DisplayName": "INVTEXT(\"Eliminate Opponents\")",
+    "Description": "INVTEXT(\"Eliminate your opponents, but be a good sport about it.\")",
+    "RepType": "RT_Daily",
+    "RepName": "eliminate_opponents_5",
+    "Stat": "eliminations",
+    "Target": 5,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "80",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 4,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "EliminateOpponents+",
+    "DisplayName": "INVTEXT(\"Eliminate opponents +\")",
+    "Description": "INVTEXT(\"Eliminate your opponents, but be a good sport about it.\")",
+    "RepType": "RT_Daily",
+    "RepName": "eliminate_opponents_10",
+    "Stat": "eliminations",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "100",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 4,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "MaxArms",
+    "DisplayName": "INVTEXT(\"Max out arms\")",
+    "Description": "INVTEXT(\"Flex your Arms to the max by drinking red Protein Drinks.\")",
+    "RepType": "RT_Daily",
+    "RepName": "daily_max_arms",
+    "Stat": "max_arms",
+    "Target": 1,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "120",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "MaxCore",
+    "DisplayName": "INVTEXT(\"Max out core\")",
+    "Description": "INVTEXT(\"Strengthen your Core to the max by drinking green Protein Drinks.\")",
+    "RepType": "RT_Daily",
+    "RepName": "daily_max_core",
+    "Stat": "max_core",
+    "Target": 1,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "120",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "MaxLegs",
+    "DisplayName": "INVTEXT(\"Max out legs\")",
+    "Description": "INVTEXT(\"Train your Legs to the max by drinking yellow Protein Drinks.\")",
+    "RepType": "RT_Daily",
+    "RepName": "daily_max_legs",
+    "Stat": "max_legs",
+    "Target": 1,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "120",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "PlayMatches",
+    "DisplayName": "INVTEXT(\"Play Matches\")",
+    "Description": "INVTEXT(\"Get out there and get some matches under your belt.\")",
+    "RepType": "RT_Daily",
+    "RepName": "daily_matches",
+    "Stat": "matches_played",
+    "Target": 5,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "BreakTargets",
+    "DisplayName": "INVTEXT(\"Break the Targets\")",
+    "Description": "INVTEXT(\"Someone painted targets all over Grapital City... smash them open and see what pops out!\")",
+    "RepType": "RT_Daily",
+    "RepName": "daily_break_targets",
+    "Stat": "smash_targets",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "Bouncy",
+    "DisplayName": "INVTEXT(\"Use Bouncepads\")",
+    "Description": "INVTEXT(\"Bounce from pad to pad without touching the ground. This is Rumbling with style!\")",
+    "RepType": "RT_Daily",
+    "RepName": "bouncepads_consecutive_3",
+    "Stat": "bouncepads_consecutive",
+    "Target": 3,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "70",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": false,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "CollectStars",
+    "DisplayName": "INVTEXT(\"Collect Fame Stars\")",
+    "Description": "INVTEXT(\"Pick up Fame Stars during matches to fill your Super Meter.\")",
+    "RepType": "RT_Daily",
+    "RepName": "daily_collectible_fame",
+    "Stat": "collectible_fame",
+    "Target": 500,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "60",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "MaxStats",
+    "DisplayName": "INVTEXT(\"Max out Stats\")",
+    "Description": "INVTEXT(\"Max out your stats with Protein Drinks! Don't neglect a single aspect of your training!\")",
+    "RepType": "RT_Daily",
+    "RepName": "daily_max_stats",
+    "Stat": "maxout_stat",
+    "Target": 2,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "80",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "weekly1_edge",
+    "DisplayName": "INVTEXT(\"Land Edge Special Moves\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_edge",
+    "Stat": "edge_hits",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_1"
+  },
+  {
+    "Name": "weekly1_starfish",
+    "DisplayName": "INVTEXT(\"Land Starfish Attacks\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_starfish_attacks",
+    "Stat": "starfish_hits",
+    "Target": 100,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_1"
+  },
+  {
+    "Name": "weekly1_buckets",
+    "DisplayName": "INVTEXT(\"Break Buckets\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_buckets",
+    "Stat": "smash_buckets",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_1"
+  },
+  {
+    "Name": "weekly2_niceshot",
+    "DisplayName": "INVTEXT(\"Golfing! Get a Nice Shot!\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_niceshot",
+    "Stat": "golf_nice_hits",
+    "Target": 1,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_2"
+  },
+  {
+    "Name": "weekly2_poleswing",
+    "DisplayName": "INVTEXT(\"Swing on poles\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_poleswing",
+    "Stat": "swing_on_poles",
+    "Target": 250,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_2"
+  },
+  {
+    "Name": "weekly2_land_vicious",
+    "DisplayName": "INVTEXT(\"Land Vicious Attacks\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_land_vicious",
+    "Stat": "vicious_attacks",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_2"
+  },
+  {
+    "Name": "weekly3_elbow",
+    "DisplayName": "INVTEXT(\"Land an Elbow Drop from up high\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_elbowdrop",
+    "Stat": "elbow_height",
+    "Target": 2000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": false,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_3"
+  },
+  {
+    "Name": "weekly3_rush",
+    "DisplayName": "INVTEXT(\"Land Rush Special Moves\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_rush",
+    "Stat": "rush_hits",
+    "Target": 100,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_3"
+  },
+  {
+    "Name": "weekly3_waterDQ",
+    "DisplayName": "INVTEXT(\"DQ an opponent in the water\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_waterDQ",
+    "Stat": "water_kills",
+    "Target": 1,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_3"
+  },
+  {
+    "Name": "weekly4_keybatdamage",
+    "DisplayName": "INVTEXT(\"Deal damage with Keybat\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_keybatdamage",
+    "Stat": "keybat_damage",
+    "Target": 1000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_4"
+  },
+  {
+    "Name": "weekly4_squaaats",
+    "DisplayName": "INVTEXT(\"Grab a meal from Squaaats\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_squaaats4",
+    "Stat": "vendor_turkey",
+    "Target": 25,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_4"
+  },
+  {
+    "Name": "weekly4_goldcrates",
+    "DisplayName": "INVTEXT(\"Smash Gold crates\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_goldcrates",
+    "Stat": "smash_loot_gold",
+    "Target": 100,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_4"
+  },
+  {
+    "Name": "weekly5_specialsT1",
+    "DisplayName": "INVTEXT(\"Deal damage with Common special moves\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_specialsT1",
+    "Stat": "special_damage_tier1",
+    "Target": 5000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_5"
+  },
+  {
+    "Name": "weekly5_specialsT2",
+    "DisplayName": "INVTEXT(\"Deal damage with Rare special moves\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_specialsT2",
+    "Stat": "special_damage_tier2",
+    "Target": 15000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 15,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_5"
+  },
+  {
+    "Name": "weekly5_specialsT3",
+    "DisplayName": "INVTEXT(\"Deal damage with Epic special moves\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_specialsT3",
+    "Stat": "special_damage_tier3",
+    "Target": 20000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 20,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_5"
+  },
+  {
+    "Name": "weekly6_weapondamage",
+    "DisplayName": "INVTEXT(\"Deal damage with Weapons\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_weapondamage",
+    "Stat": "weapon_damage",
+    "Target": 10000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_6"
+  },
+  {
+    "Name": "weekly6_thrownitemhits",
+    "DisplayName": "INVTEXT(\"Thrown Item Hits\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_thrownitemhits",
+    "Stat": "throwable_hits",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_6"
+  },
+  {
+    "Name": "weekly6_breakweapons",
+    "DisplayName": "INVTEXT(\"Break Weapons\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_break_weapons",
+    "Stat": "break_weapons",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 10,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_6"
+  },
+  {
+    "Name": "weekly7_block_regen",
+    "DisplayName": "INVTEXT(\"Regen stamina while blocking\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_block_regen",
+    "Stat": "block_regen",
+    "Target": 5000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_7"
+  },
+  {
+    "Name": "weekly7_revive",
+    "DisplayName": "INVTEXT(\"Revive your partner\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_revive",
+    "Stat": "revives",
+    "Target": 8,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 1,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_7"
+  },
+  {
+    "Name": "weekly7_survival_elims",
+    "DisplayName": "INVTEXT(\"Outlast other Rumblers\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_outlast_rumblers7",
+    "Stat": "survival_eliminations",
+    "Target": 500,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_7"
+  },
+  {
+    "Name": "weekly8_supervicious",
+    "DisplayName": "INVTEXT(\"Land Super Vicious Attacks\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_supervicious",
+    "Stat": "superstar_finishers",
+    "Target": 8,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 3,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_8"
+  },
+  {
+    "Name": "weekly8_famestars",
+    "DisplayName": "INVTEXT(\"Collect Fame Stars\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_famestars",
+    "Stat": "collectible_fame",
+    "Target": 1000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 10,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_8"
+  },
+  {
+    "Name": "weekly8_superstardamage",
+    "DisplayName": "INVTEXT(\"Superstar Damage\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_superstardamage",
+    "Stat": "superstar_damage",
+    "Target": 10000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 10,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_8"
+  },
+  {
+    "Name": "weekly9_football",
+    "DisplayName": "INVTEXT(\"Land football hits\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_football",
+    "Stat": "football_hits",
+    "Target": 20,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_9"
+  },
+  {
+    "Name": "weekly9_machoz_meal",
+    "DisplayName": "INVTEXT(\"Grab a meal from Machoz\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_machoz_meal",
+    "Stat": "vendor_machoz",
+    "Target": 20,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_9"
+  },
+  {
+    "Name": "weekly9_hotspring",
+    "DisplayName": "INVTEXT(\"Relax in the hot springs\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_hotspring",
+    "Stat": "hotspring_stamina_gain",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_9"
+  },
+  {
+    "Name": "weekly10_posespots",
+    "DisplayName": "INVTEXT(\"Pose for the fans!\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_posespots",
+    "Stat": "use_pose_spots",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_10"
+  },
+  {
+    "Name": "weekly10_lockedcrate",
+    "DisplayName": "INVTEXT(\"Open a Locked Crate\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_lockedcrate",
+    "Stat": "open_locked_crates",
+    "Target": 1,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 3,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_10"
+  },
+  {
+    "Name": "weekly10_bouncepads",
+    "DisplayName": "INVTEXT(\"Use Bouncepads Consecutively\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_bouncepad",
+    "Stat": "bouncepads_consecutive",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": false,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 1,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_10"
+  },
+  {
+    "Name": "weekly11_basic_combo",
+    "DisplayName": "INVTEXT(\"Land the Basic Combo\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_basic_combo",
+    "Stat": "land_basic_series",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 6,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_11"
+  },
+  {
+    "Name": "weekly11_elbowOTG",
+    "DisplayName": "INVTEXT(\"Land OTG Elbow Drops\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_elbowOTG",
+    "Stat": "otg_elbow_drop_hits",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_11"
+  },
+  {
+    "Name": "weekly11_basicgrab",
+    "DisplayName": "INVTEXT(\"Land the Basic Grab\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_basic_grab",
+    "Stat": "land_basic_grab",
+    "Target": 25,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_11"
+  },
+  {
+    "Name": "weekly12_survival",
+    "DisplayName": "INVTEXT(\"Stay Alive\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_survival",
+    "Stat": "time_played",
+    "Target": 60,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 10,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_12"
+  },
+  {
+    "Name": "weekly12_neighborhoods",
+    "DisplayName": "INVTEXT(\"Visit neighborhoods\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_neighborhoods12",
+    "Stat": "visit_neighborhoods",
+    "Target": 20,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 6,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_12"
+  },
+  {
+    "Name": "weekly12_keybat_flight",
+    "DisplayName": "INVTEXT(\"Fly with the Keybat\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_keybat_flight",
+    "Stat": "keybat_fly_distance",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_12"
+  },
+  {
+    "Name": "weeklyx_breaktargets",
+    "DisplayName": "INVTEXT(\"Break the Targets\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_breaktargets",
+    "Stat": "smash_targets",
+    "Target": 25,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_13"
+  },
+  {
+    "Name": "weeklyx_chairhits",
+    "DisplayName": "INVTEXT(\"Land Chair Hits\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_chairhits",
+    "Stat": "chair_hits",
+    "Target": 50,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 25,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_13"
+  },
+  {
+    "Name": "weeklyx_smashcrates",
+    "DisplayName": "INVTEXT(\"Smash Crates\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_smashcrates",
+    "Stat": "smash_loot",
+    "Target": 500,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_13"
+  },
+  {
+    "Name": "weeklyy_wakeupattacks",
+    "DisplayName": "INVTEXT(\"Land Wakeup attacks\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_wakeupattacks",
+    "Stat": "wakeup_attacks",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_14"
+  },
+  {
+    "Name": "weeklyy_elbowdropdamage",
+    "DisplayName": "INVTEXT(\"Deal damage with Elbow attacks\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_elbowdamage",
+    "Stat": "elbow_damage",
+    "Target": 2000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_14"
+  },
+  {
+    "Name": "weeklyy_specialmoveelims",
+    "DisplayName": "INVTEXT(\"Eliminate Opponents with Special Moves\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_specialelims",
+    "Stat": "special_eliminations",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_14"
+  },
+  {
+    "Name": "weekly_LTM1",
+    "DisplayName": "INVTEXT(\"KO Opponents with Snowballs\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_ltm1",
+    "Stat": "snowball_eliminations",
+    "Target": 10,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 5,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_LTM"
+  },
+  {
+    "Name": "weekly_LTM2",
+    "DisplayName": "INVTEXT(\"Deal damage with Snowballs\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_ltm2",
+    "Stat": "snowball_damage",
+    "Target": 5000,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_LTM"
+  },
+  {
+    "Name": "weekly_LTM3",
+    "DisplayName": "INVTEXT(\"Stamina Break Opponents\")",
+    "Description": "INVTEXT(\"\")",
+    "RepType": "RT_Weekly",
+    "RepName": "weekly_ltm3",
+    "Stat": "stamina_break_opponents",
+    "Target": 5,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "450",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_Moderate",
+    "FirstTimeRepOrder": 0,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "weekly_LTM"
+  },
+  {
+    "Name": "FTUE_Long_jump",
+    "DisplayName": "INVTEXT(\"Long Jump Training\")",
+    "Description": "INVTEXT(\"Press JUMP while dashing to perform a long jump! You need stamina to Long jump!\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_Long_jump",
+    "Stat": "long_jump",
+    "Target": 12,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 1,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 1,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_WallClimb",
+    "DisplayName": "INVTEXT(\"Wall Climb Training\")",
+    "Description": "INVTEXT(\"You can climb almost anything in Grapitol City! Press INTERACT to attach to a wall.\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_WallClimb",
+    "Stat": "wall_climb",
+    "Target": 100,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 2,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 3,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_FillPockets",
+    "DisplayName": "INVTEXT(\"Pocket Training\")",
+    "Description": "INVTEXT(\"Every Rumbler is born with four magical pockets. Use the D-Pad or number keys to stash items in all four!\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_fill_pockets",
+    "Stat": "fill_pockets_any",
+    "Target": 1,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 3,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 1,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_basic_grab",
+    "DisplayName": "INVTEXT(\"Basic Grab Training\")",
+    "Description": "INVTEXT(\"Press VICIOUS to perform your basic grab. This can't be blocked... but you'll be vulnerable if it misses.\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_basic_grab",
+    "Stat": "land_basic_grab",
+    "Target": 3,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 4,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_CustomInterval",
+    "OptionalThresholdCustomInterval": 3,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_BlockTraining",
+    "DisplayName": "INVTEXT(\"Block Training\")",
+    "Description": "INVTEXT(\"Hold BLOCK to defend against strikes! Beware, you can't block Vicious attacks!\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_block_training",
+    "Stat": "blocked_attacks",
+    "Target": 12,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 5,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Quarter",
+    "OptionalThresholdCustomInterval": 12,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_dodge_roll",
+    "DisplayName": "INVTEXT(\"Dodge Roll Training\")",
+    "Description": "INVTEXT(\"Press BLOCK and DASH to Dodge. Dodging can avoid Attacks, but has recovery time that leaves you vulnerable.\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_dodge_roll",
+    "Stat": "dodge_roll",
+    "Target": 6,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 6,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 6,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_EquipSpecials",
+    "DisplayName": "INVTEXT(\"Special Training\")",
+    "Description": "INVTEXT(\"Read magazines to learn special moves. You can equip two specials at the same time!\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_equip_both_specials",
+    "Stat": "equip_both_specials",
+    "Target": 1,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 7,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 1,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_SpecialAttacks",
+    "DisplayName": "INVTEXT(\"Special Training II\")",
+    "Description": "INVTEXT(\"Press SPECIAL 1 or SPECIAL 2 to use your special moves. Land 6 specials!\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_special_attacks",
+    "Stat": "special_attacks",
+    "Target": 6,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 8,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Half",
+    "OptionalThresholdCustomInterval": 6,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_ElbowTraining",
+    "DisplayName": "INVTEXT(\"Elbow Drop Training\")",
+    "Description": "INVTEXT(\"ATTACK in the air to perform an elbow drop! Try leaping from a great height for massive damage.\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_elbow",
+    "Stat": "elbow_height",
+    "Target": 1,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 9,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_None",
+    "OptionalThresholdCustomInterval": 0,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_WallClimbAir",
+    "DisplayName": "INVTEXT(\"Air Attach Training\")",
+    "Description": "INVTEXT(\"You can attach to walls while in the air. press INTERACT while in the air to attach to a wall.\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_WallClimb_Air",
+    "Stat": "wall_climb_air",
+    "Target": 3,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 10,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Third",
+    "OptionalThresholdCustomInterval": 3,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_wakeup_attacks",
+    "DisplayName": "INVTEXT(\"Wakeup Attack Training\")",
+    "Description": "INVTEXT(\"While knocked down, press ATTACK to do a Getup Armored Spin Fist, or VICIOUS to do a Getup Unblockable Low Blow.\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_wakeup_attacks",
+    "Stat": "wakeup_attacks",
+    "Target": 6,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 11,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Third",
+    "OptionalThresholdCustomInterval": 6,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_wakeup_roll",
+    "DisplayName": "INVTEXT(\"Wakeup Dodge Training\")",
+    "Description": "INVTEXT(\"Press BLOCK and DASH while knocked down to perform a dodge roll.\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_wakeup_dodge",
+    "Stat": "wakeup_roll",
+    "Target": 3,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 12,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Third",
+    "OptionalThresholdCustomInterval": 3,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  },
+  {
+    "Name": "FTUE_BailOutTraining",
+    "DisplayName": "INVTEXT(\"Bailout Training\")",
+    "Description": "INVTEXT(\"Press dodge to bail out of special moves early!\")",
+    "RepType": "RT_Daily",
+    "RepName": "FTUE_dodge_cancel",
+    "Stat": "dodge_cancels",
+    "Target": 12,
+    "PrimaryRewards": [
+      {
+        "Type": "RTT_Fans",
+        "Value": "25",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      }
+    ],
+    "SecondaryRewards": [],
+    "Difficulty": "RD_FirstTimer",
+    "FirstTimeRepOrder": 13,
+    "ProgressUpdateType": "RPUT_Cumulative",
+    "TargetComparisonType": "RTCT_GreaterThanOrEqual",
+    "bUpdateProgress": true,
+    "bRemoved": false,
+    "bEnabled": true,
+    "ThresholdNotificationCadence": "TNC_Third",
+    "OptionalThresholdCustomInterval": 12,
+    "IconPath": "None",
+    "WeeklyRewardTiers": {
+      "BronzeReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "BronzeTarget": 0,
+      "SilverReward": {
+        "Type": "RRT_None",
+        "Value": "",
+        "TextFrom": "INVTEXT(\"\")",
+        "TextBody": "INVTEXT(\"\")",
+        "Theme": "None"
+      },
+      "SilverTarget": 0
+    },
+    "GroupingDataTableRowName": "None"
+  }
+]

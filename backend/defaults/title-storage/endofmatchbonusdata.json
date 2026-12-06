@@ -1,0 +1,86 @@
+[
+	{
+		"Name": "EMBN_MatchOfTheDay",
+		"DisplayName": "Match of the Day",
+		"Reward": { "Type": "RTT_Fans", "Value": "500", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_Elimination_First",
+		"DisplayName": "First Elimination",
+		"Reward": { "Type": "RTT_Fans", "Value": "150", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_Elimination_Default",
+		"DisplayName": "Elimination",
+		"Reward": { "Type": "RTT_Fans", "Value": "75", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 99,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_Survival_Final",
+		"DisplayName": "Final Circle Survivor",
+		"Reward": { "Type": "RTT_Fans", "Value": "250", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_Survival_Default",
+		"DisplayName": "Survivor",
+		"Reward": { "Type": "RTT_Fans", "Value": "100", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_Placement_1",
+		"DisplayName": "Champion",
+		"Reward": { "Type": "RTT_Fans", "Value": "300", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_Placement_2",
+		"DisplayName": "Top 2",
+		"Reward": { "Type": "RTT_Fans", "Value": "250", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_Placement_5",
+		"DisplayName": "Top 5",
+		"Reward": { "Type": "RTT_Fans", "Value": "200", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_Placement_10",
+		"DisplayName": "Top 10",
+		"Reward": { "Type": "RTT_Fans", "Value": "150", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_DamageDealt",
+		"DisplayName": "Damage Dealer",
+		"Reward": { "Type": "RTT_Fans", "Value": "100", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_SuperstarMeter",
+		"DisplayName": "Superstar",
+		"Reward": { "Type": "RTT_Fans", "Value": "100", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": true
+	},
+	{
+		"Name": "EMBN_AlternativeMatchOfTheDay",
+		"DisplayName": "Match of the Day",
+		"Reward": { "Type": "RTT_Fans", "Value": "500", "TextFrom": "", "TextBody": "", "Theme": "None" },
+		"MaxClaimsPerDay": 1,
+		"bActive": false
+	}
+]
