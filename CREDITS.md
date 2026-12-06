@@ -31,7 +31,7 @@ joining by taking over a bot, warm spares and several servers per box, many serv
 tab and the Vulkan graphics option. Also tracked down the server freezes on slower machines, and brought the rVclient
 server to Linux: the container setup and the one-click VPS installer that rVclient has since built on.
 
-**CyberK3y**: developer: technical help and testing.
+**CyberK3y** ([@CyberWu1f](https://github.com/CyberWu1f)): developer: technical help and testing.
 For the technical help, the testing and the honest feedback behind the scenes.
 
 ## Special thanks
