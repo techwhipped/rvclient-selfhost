@@ -22,7 +22,7 @@ We have built on that foundation and improved it to get rVclient where it is tod
 
 ## Development
 
-**rfoster**: creator and lead developer of rVclient. The launcher, the game client (`Client.dll`), voice and text chat,
+**rfoster** ([@techwhipped](https://github.com/techwhipped)): creator and lead developer of rVclient. The launcher, the game client (`Client.dll`), voice and text chat,
 the backend and the server network behind matchmaking.
 
 **MCha** ([@cmspam](https://github.com/cmspam)): developer: matchmaking, servers, the Linux server and the in-game Servers tab.
