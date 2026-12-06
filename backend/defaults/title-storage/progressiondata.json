@@ -1,0 +1,622 @@
+{
+ "CloutLevels": [
+  {
+   "Name": "Clout_1",
+   "LevelId": 1,
+   "AmountNeeded": 500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 1\")",
+   "LeagueLevelString": "1",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_2",
+   "LevelId": 2,
+   "AmountNeeded": 1000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 2\")",
+   "LeagueLevelString": "2",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_3",
+   "LevelId": 3,
+   "AmountNeeded": 1500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 3\")",
+   "LeagueLevelString": "3",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_4",
+   "LevelId": 4,
+   "AmountNeeded": 2000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 4\")",
+   "LeagueLevelString": "4",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_5",
+   "LevelId": 5,
+   "AmountNeeded": 2500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 5\")",
+   "LeagueLevelString": "5",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_6",
+   "LevelId": 6,
+   "AmountNeeded": 3000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 6\")",
+   "LeagueLevelString": "6",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_7",
+   "LevelId": 7,
+   "AmountNeeded": 3500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 7\")",
+   "LeagueLevelString": "7",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_8",
+   "LevelId": 8,
+   "AmountNeeded": 4000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 8\")",
+   "LeagueLevelString": "8",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_9",
+   "LevelId": 9,
+   "AmountNeeded": 4500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 9\")",
+   "LeagueLevelString": "9",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_10",
+   "LevelId": 10,
+   "AmountNeeded": 5000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 10\")",
+   "LeagueLevelString": "10",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_11",
+   "LevelId": 11,
+   "AmountNeeded": 5500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 11\")",
+   "LeagueLevelString": "11",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_12",
+   "LevelId": 12,
+   "AmountNeeded": 6000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 12\")",
+   "LeagueLevelString": "12",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_13",
+   "LevelId": 13,
+   "AmountNeeded": 6500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 13\")",
+   "LeagueLevelString": "13",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_14",
+   "LevelId": 14,
+   "AmountNeeded": 7000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 14\")",
+   "LeagueLevelString": "14",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_15",
+   "LevelId": 15,
+   "AmountNeeded": 7500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 15\")",
+   "LeagueLevelString": "15",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_16",
+   "LevelId": 16,
+   "AmountNeeded": 8000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 16\")",
+   "LeagueLevelString": "16",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_17",
+   "LevelId": 17,
+   "AmountNeeded": 8500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 17\")",
+   "LeagueLevelString": "17",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_18",
+   "LevelId": 18,
+   "AmountNeeded": 9000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 18\")",
+   "LeagueLevelString": "18",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_19",
+   "LevelId": 19,
+   "AmountNeeded": 9500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 19\")",
+   "LeagueLevelString": "19",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_20",
+   "LevelId": 20,
+   "AmountNeeded": 10000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 20\")",
+   "LeagueLevelString": "20",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_21",
+   "LevelId": 21,
+   "AmountNeeded": 10500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 21\")",
+   "LeagueLevelString": "21",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_22",
+   "LevelId": 22,
+   "AmountNeeded": 11000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 22\")",
+   "LeagueLevelString": "22",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_23",
+   "LevelId": 23,
+   "AmountNeeded": 11500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 23\")",
+   "LeagueLevelString": "23",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_24",
+   "LevelId": 24,
+   "AmountNeeded": 12000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 24\")",
+   "LeagueLevelString": "24",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_25",
+   "LevelId": 25,
+   "AmountNeeded": 12500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 25\")",
+   "LeagueLevelString": "25",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_26",
+   "LevelId": 26,
+   "AmountNeeded": 13000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 26\")",
+   "LeagueLevelString": "26",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_27",
+   "LevelId": 27,
+   "AmountNeeded": 13500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 27\")",
+   "LeagueLevelString": "27",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_28",
+   "LevelId": 28,
+   "AmountNeeded": 14000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 28\")",
+   "LeagueLevelString": "28",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_29",
+   "LevelId": 29,
+   "AmountNeeded": 14500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 29\")",
+   "LeagueLevelString": "29",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_30",
+   "LevelId": 30,
+   "AmountNeeded": 15000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 30\")",
+   "LeagueLevelString": "30",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_31",
+   "LevelId": 31,
+   "AmountNeeded": 15500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 31\")",
+   "LeagueLevelString": "31",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_32",
+   "LevelId": 32,
+   "AmountNeeded": 16000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 32\")",
+   "LeagueLevelString": "32",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_33",
+   "LevelId": 33,
+   "AmountNeeded": 16500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 33\")",
+   "LeagueLevelString": "33",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_34",
+   "LevelId": 34,
+   "AmountNeeded": 17000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 34\")",
+   "LeagueLevelString": "34",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_35",
+   "LevelId": 35,
+   "AmountNeeded": 17500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 35\")",
+   "LeagueLevelString": "35",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_36",
+   "LevelId": 36,
+   "AmountNeeded": 18000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 36\")",
+   "LeagueLevelString": "36",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_37",
+   "LevelId": 37,
+   "AmountNeeded": 18500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 37\")",
+   "LeagueLevelString": "37",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_38",
+   "LevelId": 38,
+   "AmountNeeded": 19000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 38\")",
+   "LeagueLevelString": "38",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_39",
+   "LevelId": 39,
+   "AmountNeeded": 19500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 39\")",
+   "LeagueLevelString": "39",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_40",
+   "LevelId": 40,
+   "AmountNeeded": 20000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 40\")",
+   "LeagueLevelString": "40",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_41",
+   "LevelId": 41,
+   "AmountNeeded": 20500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 41\")",
+   "LeagueLevelString": "41",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_42",
+   "LevelId": 42,
+   "AmountNeeded": 21000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 42\")",
+   "LeagueLevelString": "42",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_43",
+   "LevelId": 43,
+   "AmountNeeded": 21500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 43\")",
+   "LeagueLevelString": "43",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_44",
+   "LevelId": 44,
+   "AmountNeeded": 22000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 44\")",
+   "LeagueLevelString": "44",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_45",
+   "LevelId": 45,
+   "AmountNeeded": 22500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 45\")",
+   "LeagueLevelString": "45",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_46",
+   "LevelId": 46,
+   "AmountNeeded": 23000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 46\")",
+   "LeagueLevelString": "46",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_47",
+   "LevelId": 47,
+   "AmountNeeded": 23500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 47\")",
+   "LeagueLevelString": "47",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_48",
+   "LevelId": 48,
+   "AmountNeeded": 24000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 48\")",
+   "LeagueLevelString": "48",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_49",
+   "LevelId": 49,
+   "AmountNeeded": 24500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 49\")",
+   "LeagueLevelString": "49",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_50",
+   "LevelId": 50,
+   "AmountNeeded": 25000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 50\")",
+   "LeagueLevelString": "50",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_51",
+   "LevelId": 51,
+   "AmountNeeded": 25500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 51\")",
+   "LeagueLevelString": "51",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_52",
+   "LevelId": 52,
+   "AmountNeeded": 26000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 52\")",
+   "LeagueLevelString": "52",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_53",
+   "LevelId": 53,
+   "AmountNeeded": 26500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 53\")",
+   "LeagueLevelString": "53",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_54",
+   "LevelId": 54,
+   "AmountNeeded": 27000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 54\")",
+   "LeagueLevelString": "54",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_55",
+   "LevelId": 55,
+   "AmountNeeded": 27500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 55\")",
+   "LeagueLevelString": "55",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_56",
+   "LevelId": 56,
+   "AmountNeeded": 28000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 56\")",
+   "LeagueLevelString": "56",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_57",
+   "LevelId": 57,
+   "AmountNeeded": 28500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 57\")",
+   "LeagueLevelString": "57",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_58",
+   "LevelId": 58,
+   "AmountNeeded": 29000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 58\")",
+   "LeagueLevelString": "58",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_59",
+   "LevelId": 59,
+   "AmountNeeded": 29500,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 59\")",
+   "LeagueLevelString": "59",
+   "LeagueIcon": "None"
+  },
+  {
+   "Name": "Clout_60",
+   "LevelId": 60,
+   "AmountNeeded": 30000,
+   "bGivesFanMail": false,
+   "CloutTitle": "INVTEXT(\"Clout Level 60\")",
+   "LeagueLevelString": "60",
+   "LeagueIcon": "None"
+  }
+ ],
+ "FanAccrualData": {
+  "MinAccrual": 10,
+  "MaxAccrual": 100,
+  "AllowEveryXMin": 10,
+  "TimeScaleFactor": 1,
+  "SuccessfulPinFanRewardValue": 50,
+  "KnockdownFanRewardValue": 10,
+  "EliminationFanRewardValue": 25,
+  "DisqualifiedFanRewardValue": 5
+ },
+ "XpBoosterSharedData": {
+  "Multiplier": 1,
+  "bAffectsDailyChallenges": false,
+  "bAffectsWeeklyChallenges": false,
+  "bOnlyAffectsChallenges": false
+ },
+ "SheikXPEventData": {
+  "Multiplier": 1,
+  "bAffectsDailyChallenges": false,
+  "bAffectsWeeklyChallenges": false,
+  "bOnlyAffectsChallenges": false
+ },
+ "SeasonsData": {
+  "CurrentSeason": "ESI_Season2",
+  "SeasonDefinitions": [
+   {
+    "Season": "ESI_Season1",
+    "SeasonNumber": 1,
+    "SeasonName": "INVTEXT(\"Season 1\")",
+    "SeasonDateRange": {
+     "StartDate": {
+      "Year": 2022,
+      "Month": 2,
+      "Day": 15,
+      "Time": {
+       "Hour": 0,
+       "Minute": 0
+      }
+     },
+     "EndDate": {
+      "Year": 2022,
+      "Month": 8,
+      "Day": 23,
+      "Time": {
+       "Hour": 0,
+       "Minute": 0
+      }
+     }
+    }
+   },
+   {
+    "Season": "ESI_Season2",
+    "SeasonNumber": 2,
+    "SeasonName": "INVTEXT(\"Season 2\")",
+    "SeasonDateRange": {
+     "StartDate": {
+      "Year": 2022,
+      "Month": 8,
+      "Day": 23,
+      "Time": {
+       "Hour": 0,
+       "Minute": 0
+      }
+     },
+     "EndDate": {
+      "Year": 2030,
+      "Month": 12,
+      "Day": 31,
+      "Time": {
+       "Hour": 0,
+       "Minute": 0
+      }
+     }
+    }
+   }
+  ]
+ },
+ "BattlePassSeasonOverride": "ESI_None"
+}

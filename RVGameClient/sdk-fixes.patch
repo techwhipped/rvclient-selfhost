@@ -1,0 +1,207 @@
+diff --git a/SDK/BasicTypes_Package.cpp b/SDK/BasicTypes_Package.cpp
+--- a/SDK/BasicTypes_Package.cpp
++++ b/SDK/BasicTypes_Package.cpp
+@@ -804,45 +804,38 @@ namespace CG
+ 		return ObjectItem->Object;
+ 	}
+ 
+-	int32_t GetIndexForUObject(UObject* object)
+-	{
+-		auto& GlobalObjects = UObject::GetGlobalObjects();
+-
+-		// 先检查对象是否已经存在于数组中。
+-		for (int32_t i = 0; i < GlobalObjects.Count(); ++i)
+-		{
+-			if (GlobalObjects.GetByIndex(i) == object)
+-			{
+-				return i;  // 返回已存在对象的索引。
+-			}
+-		}
+-		return 0;
+-	}
++	// Records which object this points at: its slot in the engine's object array and that slot's
++	// serial number. It never writes the object array's Object field.
++	//
++	// The generated version did: when this pointer already held a live object it stored the NEW
++	// object into the OLD object's slot, and when the object was not found it stored it into slot 0.
++	// Either way one object ended up in two slots, and the next garbage collection destroyed it once
++	// per slot - the FAsyncPurge crash on every travel after the Social menu had been open
++	// (WBP_Sheik_Social_Settings_C, remembered on each of its events), proven 2026-10-26 with a
++	// hardware write-watch on that widget. Same shape as the earlier WBP_Sheik_MultiToggle_C crashes.
+ 	void FWeakObjectPtr::Set(UObject* object)
+ 	{
++		ObjectIndex = -1;
++		ObjectSerialNumber = 0;
+ 		if (!object)
+-		{
+-			ObjectIndex = -1;
+-			ObjectSerialNumber = 0;
+ 			return;
+-		}
+ 
+-		auto& GlobalObjects = UObject::GetGlobalObjects();
+-		auto ObjectItem = GlobalObjects.GetItemByIndex(ObjectIndex);
+-		if (ObjectItem && IsValid())
+-		{
+-			ObjectItem->Object = object;
+-		}
+-		else
+-		{
+-			ObjectIndex = GetIndexForUObject(object);
+-			ObjectItem = GlobalObjects.GetItemByIndex(ObjectIndex);
+-			if (ObjectItem)
+-			{
+-				ObjectItem->Object = object;
+-				ObjectSerialNumber = ObjectItem->SerialNumber;
+-			}
+-		}
++		const int32_t index = object->InternalIndex;
++		FUObjectItem* item = UObject::GetGlobalObjects().GetItemByIndex(index);
++		if (!item || item->Object != object)
++			return;
++
++		// A slot with no serial yet gets one exactly as FUObjectArray::AllocateSerialNumber does it:
++		// compare-and-swap on a zero serial only, so a number the engine (or another thread) already
++		// gave it wins. Ours come from a range far above the engine's own counter, which starts at
++		// 1000 and counts up, so the two can never hand out the same number.
++		static volatile long s_nextSerial = 0x40000000;
++		auto* serial = reinterpret_cast<volatile long*>(&item->SerialNumber);
++		if (*serial == 0)
++			_InterlockedCompareExchange(serial, _InterlockedIncrement(&s_nextSerial), 0);
++
++		ObjectIndex = index;
++		ObjectSerialNumber = static_cast<int32_t>(*serial);
+ 	}
+ }
+ 
+diff --git a/SDK/CoreUObject_Classes.h b/SDK/CoreUObject_Classes.h
+--- a/SDK/CoreUObject_Classes.h
++++ b/SDK/CoreUObject_Classes.h
+@@ -36,18 +36,16 @@ namespace CG
+ 		template<typename T>
+ 		static T* FindObject(const std::string& name)
+ 		{
+-			for (int32_t i = 0; i < UObject::GetGlobalObjects().Count(); ++i)
+-			{
+-				UObject* object = UObject::GetGlobalObjects().GetByIndex(i);
+-			
+-				if (!object)
+-					continue;
+-			
+-				if (object->GetFullName() == name)
+-					return static_cast<T*>(object);
+-			}
+-			return nullptr;
++			// Client perf: was a GetFullName() string build for EVERY live object (2M+ in a
++			// match) per call - a lookup that found nothing (a widget class not loaded in a
++			// match) cost hundreds of ms and ran every 2 s from the friends tick = the
++			// "microstutter every 2 seconds". See FindObjectByFullName.
++			return static_cast<T*>(UObject::FindObjectByFullName(name));
+ 		}
++		// Full-name lookup: objects are matched on their short name in place (no string per
++		// object), the full name is built only for those candidates; a hit is remembered while
++		// the object lives, a miss is not searched again for 10 s.
++		static UObject* FindObjectByFullName(const std::string& fullName);
+ 
+ 		template<typename T>
+ 		static T* FindObject()
+diff --git a/SDK/CoreUObject_Package.cpp b/SDK/CoreUObject_Package.cpp
+--- a/SDK/CoreUObject_Package.cpp
++++ b/SDK/CoreUObject_Package.cpp
+@@ -4,6 +4,8 @@
+  */
+ 
+ #include "pch.h"
++#include <mutex>
++#include <unordered_map>
+ 
+ namespace CG
+ {
+@@ -1993,6 +1995,87 @@ namespace CG
+ 		return ptr;
+ 	}
+ 
++
++	// --------------------------------------------------
++	// # Fast full-name lookup (client perf, 2026-10-02)
++	// --------------------------------------------------
++	// UObject::FindObject<T>(name) used to build GetFullName() for every live object until
++	// it matched. A miss (e.g. a WBP_Sheik_Social_Friends function while in a match, where that
++	// widget isn't loaded) walked all 2M+ objects building strings - hundreds of ms on the game
++	// thread, repeated every 2 s by the friends tick: the "microstutter every 2 seconds".
++	// Now: compare each object's short name in place (raw name-pool bytes, no allocation), build
++	// the full name only for those few candidates, remember a hit while the object lives and a
++	// miss for 10 s.
++
++	// SEH leaf (no C++ objects): next object index >= start whose FName text equals a or b.
++	static int32_t FindShortNameLeaf(const char* a, int32_t alen, const char* b, int32_t blen, int32_t start)
++	{
++		__try
++		{
++			TUObjectArray& objs = UObject::GetGlobalObjects();
++			const int32_t n = objs.Count();
++			for (int32_t i = start; i < n; ++i)
++			{
++				UObject* o = objs.GetByIndex(i);
++				if (!o) continue;
++				FNameEntry* e = FName::GetGlobalNames()[o->Name.ComparisonIndex];
++				if (!e || e->IsWide()) continue;
++				const int32_t len = e->GetLength();
++				if ((len == alen && memcmp(e->AnsiName, a, alen) == 0) ||
++				    (blen > 0 && len == blen && memcmp(e->AnsiName, b, blen) == 0))
++					return i;
++			}
++		}
++		__except (EXCEPTION_EXECUTE_HANDLER) { }
++		return -1;
++	}
++
++	UObject* UObject::FindObjectByFullName(const std::string& fullName)
++	{
++		struct Hit { UObject* obj; int32_t index; ULONGLONG retryAt; };
++		static std::mutex s_Lock;
++		static std::unordered_map<std::string, Hit> s_Cache;
++		const ULONGLONG now = GetTickCount64();
++		{
++			std::lock_guard<std::mutex> lk(s_Lock);
++			auto it = s_Cache.find(fullName);
++			if (it != s_Cache.end())
++			{
++				if (it->second.obj)
++				{
++					// Still the same live object in that slot (not destroyed / reused)?
++					if (GetGlobalObjects().GetByIndex(it->second.index) == it->second.obj)
++						return it->second.obj;
++				}
++				else if (now < it->second.retryAt)
++					return nullptr;   // searched recently, wasn't there
++			}
++		}
++		// "Function Sheik.SheikPartyManager.GetParty" -> short name "GetParty". A trailing _N may
++		// be stored as the FName number (text "Foo" + Number), so "Foo_N" also matches "Foo".
++		const size_t sp = fullName.find(' ');
++		const std::string path = sp == std::string::npos ? fullName : fullName.substr(sp + 1);
++		const size_t cut = path.find_last_of(".:");
++		const std::string shortName = cut == std::string::npos ? path : path.substr(cut + 1);
++		std::string base;
++		const size_t us = shortName.find_last_of('_');
++		if (us != std::string::npos && us + 1 < shortName.size() &&
++		    shortName.find_first_not_of("0123456789", us + 1) == std::string::npos)
++			base = shortName.substr(0, us);
++		UObject* found = nullptr;
++		int32_t foundIndex = -1;
++		for (int32_t i = FindShortNameLeaf(shortName.data(), (int32_t)shortName.size(), base.data(), (int32_t)base.size(), 0);
++		     i >= 0;
++		     i = FindShortNameLeaf(shortName.data(), (int32_t)shortName.size(), base.data(), (int32_t)base.size(), i + 1))
++		{
++			UObject* o = GetGlobalObjects().GetByIndex(i);
++			if (o && o->GetFullName() == fullName) { found = o; foundIndex = i; break; }
++		}
++		std::lock_guard<std::mutex> lk(s_Lock);
++		s_Cache[fullName] = found ? Hit{ found, foundIndex, 0 } : Hit{ nullptr, -1, now + 10000 };
++		return found;
++	}
++
+ }
+ 
+ 

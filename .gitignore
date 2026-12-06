@@ -1,0 +1,39 @@
+# Build output
+bin/
+obj/
+x64/
+Release/
+Debug/
+*.pdb
+*.ilk
+*.obj
+.vs/
+
+# Local data, secrets, logs
+.env
+*.env
+rVclient.ini
+*.log
+data/
+node_modules/
+
+# Game files / game-derived data - never commit
+*.pak
+*.utoc
+*.ucas
+RVGameClient/SDK/
+RVServer/SDK/
+
+# Prebuilt libraries - download them (BUILDING.md)
+*.lib
+*.dll
+titlestorage/
+
+# Backups
+*.bak
+*.bak-*
+*.orig
+backend/data/
+
+# Packed kits (build-kit.mjs)
+dist/

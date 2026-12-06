@@ -1,0 +1,392 @@
+[
+  {
+    "Name": "weekly_1",
+    "GroupingName": "weekly_1",
+    "DisplayName": "INVTEXT(\"Week 1\")",
+    "Description": "INVTEXT(\"Welcome to Low Key Key!\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2020,
+        "Month": 11,
+        "Day": 15,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_2",
+    "GroupingName": "weekly_2",
+    "DisplayName": "INVTEXT(\"Week 2\")",
+    "Description": "INVTEXT(\"Game On\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2020,
+        "Month": 11,
+        "Day": 22,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_3",
+    "GroupingName": "weekly_3",
+    "DisplayName": "INVTEXT(\"Week 3\")",
+    "Description": "INVTEXT(\"Fair Play\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2020,
+        "Month": 11,
+        "Day": 29,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_4",
+    "GroupingName": "weekly_4",
+    "DisplayName": "INVTEXT(\"Week 4\")",
+    "Description": "INVTEXT(\"Good as Gold\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2020,
+        "Month": 12,
+        "Day": 6,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_5",
+    "GroupingName": "weekly_5",
+    "DisplayName": "INVTEXT(\"Week 5\")",
+    "Description": "INVTEXT(\"Shedding Tiers\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2020,
+        "Month": 12,
+        "Day": 13,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_6",
+    "GroupingName": "weekly_6",
+    "DisplayName": "INVTEXT(\"Week 6\")",
+    "Description": "INVTEXT(\"Weapon Master\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2020,
+        "Month": 12,
+        "Day": 20,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_7",
+    "GroupingName": "weekly_7",
+    "DisplayName": "INVTEXT(\"Week 7\")",
+    "Description": "INVTEXT(\"I Will Survive\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2020,
+        "Month": 12,
+        "Day": 27,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_8",
+    "GroupingName": "weekly_8",
+    "DisplayName": "INVTEXT(\"Week 8\")",
+    "Description": "INVTEXT(\"Star Power\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2021,
+        "Month": 1,
+        "Day": 3,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_9",
+    "GroupingName": "weekly_9",
+    "DisplayName": "INVTEXT(\"Week 9\")",
+    "Description": "INVTEXT(\"Fun in the Sun\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2021,
+        "Month": 1,
+        "Day": 10,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_10",
+    "GroupingName": "weekly_10",
+    "DisplayName": "INVTEXT(\"Week 10\")",
+    "Description": "INVTEXT(\"R&R\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2021,
+        "Month": 1,
+        "Day": 17,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_11",
+    "GroupingName": "weekly_11",
+    "DisplayName": "INVTEXT(\"Week 11\")",
+    "Description": "INVTEXT(\"B&B\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2021,
+        "Month": 1,
+        "Day": 24,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_12",
+    "GroupingName": "weekly_12",
+    "DisplayName": "INVTEXT(\"Week 12\")",
+    "Description": "INVTEXT(\"I could stay here forever…\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2021,
+        "Month": 1,
+        "Day": 31,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_13",
+    "GroupingName": "weekly_13",
+    "DisplayName": "INVTEXT(\"Week 13\")",
+    "Description": "INVTEXT(\"Playing Rough\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2021,
+        "Month": 2,
+        "Day": 7,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_14",
+    "GroupingName": "weekly_14",
+    "DisplayName": "INVTEXT(\"Week 14\")",
+    "Description": "INVTEXT(\"Mind games\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2021,
+        "Month": 2,
+        "Day": 14,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 2,
+        "Day": 21,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  },
+  {
+    "Name": "weekly_LTM",
+    "GroupingName": "weekly_LTM",
+    "DisplayName": "INVTEXT(\"Snowball Fight\")",
+    "Description": "INVTEXT(\"For a limited time only!\")",
+    "AvailableDateRange": {
+      "StartDate": {
+        "Year": 2021,
+        "Month": 12,
+        "Day": 20,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      },
+      "EndDate": {
+        "Year": 2023,
+        "Month": 1,
+        "Day": 3,
+        "Time": {
+          "Hour": 16,
+          "Minute": 0
+        }
+      }
+    }
+  }
+]

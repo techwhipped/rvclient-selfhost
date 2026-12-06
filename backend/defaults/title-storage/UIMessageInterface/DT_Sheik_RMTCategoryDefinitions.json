@@ -1,0 +1,95 @@
+[
+	{
+		"Name": "TestCategory",
+		"CategoryName": "TestCategory",
+		"CategoryTitle": "LOCTABLE(\"/Game/UI/AlwaysCooked/ST_StoreCategories.ST_StoreCategories\", \"DEBUG_RMT_CATEGORY\")",
+		"Order": 10000,
+		"bEnabled": true,
+		"bLimitedTime": true,
+		"DateRange":
+		{
+			"StartDate":
+			{
+				"Year": 2008,
+				"Month": 8,
+				"Day": 15,
+				"Time":
+				{
+					"Hour": 0,
+					"Minute": 0
+				}
+			},
+			"EndDate":
+			{
+				"Year": 2022,
+				"Month": 12,
+				"Day": 4,
+				"Time":
+				{
+					"Hour": 12,
+					"Minute": 30
+				}
+			}
+		},
+		"Offers": [
+			{
+				"EntitlementId": "4aea0fb1e9cf44aabcc363c88d77a05b",
+				"bIsLimitedTimeOffer": false,
+				"ExpirationDate":
+				{
+					"StartDate":
+					{
+						"Year": 2008,
+						"Month": 8,
+						"Day": 15,
+						"Time":
+						{
+							"Hour": 0,
+							"Minute": 0
+						}
+					},
+					"EndDate":
+					{
+						"Year": 2008,
+						"Month": 8,
+						"Day": 15,
+						"Time":
+						{
+							"Hour": 0,
+							"Minute": 0
+						}
+					}
+				}
+			},
+			{
+				"EntitlementId": "052c3cb759b641aea438f3601385639c",
+				"bIsLimitedTimeOffer": false,
+				"ExpirationDate":
+				{
+					"StartDate":
+					{
+						"Year": 2008,
+						"Month": 8,
+						"Day": 15,
+						"Time":
+						{
+							"Hour": 0,
+							"Minute": 0
+						}
+					},
+					"EndDate":
+					{
+						"Year": 2008,
+						"Month": 8,
+						"Day": 15,
+						"Time":
+						{
+							"Hour": 0,
+							"Minute": 0
+						}
+					}
+				}
+			}
+		]
+	}
+]

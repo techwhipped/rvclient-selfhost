@@ -1,0 +1,20 @@
+# rVclient self-host game server on Linux: the game's own server runs under Wine, kept running by rv-supervisor.
+# The image holds no game files and no server kit: install.sh puts your game copy and the kit into the /data volume.
+#
+# Alpine is pinned on purpose: 3.24.4 = Wine 11.0 + Node 24, the combination the game server is tested on. A newer
+# Alpine brings a newer Wine; test it before you move.
+FROM docker.io/library/alpine:3.24.4
+
+# gnutls: Wine's bcrypt needs it for TLS / crypto calls.
+RUN apk add --no-cache wine nodejs tini ca-certificates tzdata gnutls \
+ && wine --version && node --version
+
+COPY entrypoint.sh /opt/rv/entrypoint.sh
+RUN chmod 0755 /opt/rv/entrypoint.sh
+
+ENV WINEPREFIX=/data/wine \
+    WINEDEBUG=-all \
+    WINEDLLOVERRIDES="dxgi=n,b"
+
+VOLUME /data
+ENTRYPOINT ["/sbin/tini", "--", "/opt/rv/entrypoint.sh"]

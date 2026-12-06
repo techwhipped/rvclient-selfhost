@@ -1,0 +1,91 @@
+# rVclient (self-host edition)
+
+rVclient brings Rumbleverse back to life. This repository holds everything you need to run your **own** Rumbleverse
+community: a backend you can run as it is (or build your own with an AI coding agent and the guide here), the players'
+launcher, the game-client mod (`Client.dll`), the dedicated-server mod (`Server.dll`), the loader that starts them,
+and setups for game servers on Windows and Linux. It never connects to the official rVclient service.
+
+> **Status: early release.** Everything listed below works and has been played on Windows and Linux servers, but it is
+> new: expect rough edges, and please report them under Issues.
+
+## What's here
+
+| Path | What it is | Read |
+|---|---|---|
+| [`backend/`](backend/) | A reference backend you can run as it is: accounts, friends, parties, matchmaking, your server list, and custom matches, and an admin panel for all of it. | [Self-hosting, step 1](SELF-HOSTING.md#1-your-backend) |
+| [`BACKEND-AGENT-GUIDE.md`](BACKEND-AGENT-GUIDE.md) | Everything a backend must answer so the game, launcher and game servers work with it, in milestones A-D. For building your **own** backend with an AI coding agent (Claude Code, Codex, ...) or by hand. | the guide itself |
+| [`conformance/`](conformance/) | Plays the game client, the launcher and a game server against a backend and tells you, in plain words, what doesn't match. Run it after every milestone. | [conformance/README.md](conformance/README.md) |
+| [`launcher/`](launcher/) | **rVclient Self-Host**: the players' launcher (Windows, Linux, macOS). Sign up, friends, server list, custom matches, news, voice switch, Play. Finds your backend from an invite link or on this PC. | [launcher/README.md](launcher/README.md) |
+| [`setup/`](setup/), `Install-SelfHost.bat` | **Auto installers** for Windows and Linux: everything on one machine in one go. | [Quick install](SELF-HOSTING.md#quick-install-one-machine) |
+| [`server-kit/`](server-kit/) | Game servers on **Windows** (`Setup-Server.bat`) or **Linux** (`install.sh`, Docker/Podman + Wine), the supervisor that keeps them running, and `build-kit.mjs` that packs the kit. | [server-kit/README.md](server-kit/README.md) |
+| [`box-agent/`](box-agent/) | Runs next to your game servers so the admin panel can start, stop and restart them and send them new settings. Included in the server kit. | [box-agent/README.md](box-agent/README.md) |
+| [`RVGameClient/`](RVGameClient/) | `Client.dll` source: the game-side mod (menus, parties, servers tab, voice and text chat, weather, fixes). | [BUILDING.md](BUILDING.md) |
+| [`RVServer/`](RVServer/) | `Server.dll` source: the dedicated-server mod (modes, bots, rings, match results). | [BUILDING.md](BUILDING.md), [bots](RVServer/SWEATYBOTS.md) |
+| [`RVLoader/`](RVLoader/) | RVLoader (`dxgi.dll`): loads `Client.dll` / `Server.dll` into the game, with example `cnfg` (players) and `DList.ini` (servers). | [BUILDING.md](BUILDING.md) |
+| [`RVTextChat/`](RVTextChat/), [`RVUpdateHelper/`](RVUpdateHelper/) | Text chat window, file updater. | [BUILDING.md](BUILDING.md) |
+| [Releases](../../releases) | `rvclient-selfhost-server-*.zip`: the ready-built server kit (Server.dll, RVLoader, setups for both systems). `rVclient-SelfHost-*`: the ready-built launcher for players. | [server kit](server-kit/README.md), [launcher](launcher/README.md) |
+| [`SELF-HOSTING.md`](SELF-HOSTING.md) | The whole path, end to end. | start here |
+| [`NOT-INCLUDED.md`](NOT-INCLUDED.md) | What isn't in this repository and why. | |
+| [`CREDITS.md`](CREDITS.md) | Everyone who made this possible, and the projects it is built with. | |
+
+## How it fits together
+
+```
+  players' PCs                                    your machines
+ ┌──────────────────────────────┐               ┌──────────────────────────────────────┐
+ │ rVclient Self-Host launcher  │── WebSocket ─▶│  Backend: backend/ as it is, or your │
+ │ (finds you by invite link)   │   (launcher   │  own (BACKEND-AGENT-GUIDE.md)        │
+ │ Rumbleverse + Client.dll     │── HTTP +  ───▶│   - game API (HTTP + Socket.IO)      │
+ │                              │   Socket.IO   │   - launcher service (WebSocket)     │
+ └───────────────┬──────────────┘               │   - your game servers + admin panel  │
+                 │ UDP (game)                   └───────────────▲──────────────────────┘
+                 ▼                                              │ heartbeats, match results,
+        ┌──────────────────────────────────┐                    │ box agent
+        │ Game servers (Windows or Linux): │────────────────────┘
+        │ your game copy + the server kit  │
+        └──────────────────────────────────┘
+```
+
+## Getting started
+
+**Quickest: the auto installer.** It sets up the backend, game servers, firewall and start-at-boot on one machine, and
+asks only for your game folder and your community's name.
+
+- **Windows:** download this repository (Code > Download ZIP), unpack it and double-click **`Install-SelfHost.bat`**.
+- **Linux** (Ubuntu, Debian, Fedora):
+  ```
+  curl -fsSL https://raw.githubusercontent.com/techwhipped/rvclient-selfhost/main/setup/install-linux.sh -o install.sh
+  sudo sh install.sh --game /path/to/Rumbleverse
+  ```
+
+More in [Quick install](SELF-HOSTING.md#quick-install-one-machine).
+
+Step by step:
+
+1. Read [`SELF-HOSTING.md`](SELF-HOSTING.md).
+2. Start the backend: run [`backend/`](SELF-HOSTING.md#1-your-backend) as it is, or have your coding agent build your
+   own with [`BACKEND-AGENT-GUIDE.md`](BACKEND-AGENT-GUIDE.md), running `conformance/` after each milestone.
+3. Set up your game servers with the [server kit](server-kit/README.md) on Windows or Linux.
+4. Give your players the **rVclient Self-Host** launcher ([Releases](../../releases)) and your invite link, and play.
+
+You need your **own copy of the game**. No game files (executables, paks, art) are in this repository
+or in any release, and nothing you build from it may include them.
+
+## Honest limits
+
+- The official rVclient backend stays private. `backend/` is a separate, simpler backend written for this repository;
+  the guide tells you what any backend must answer, not how ours is built.
+- Everything here can be examined like any program. Treat your backend as public facing: add your own account checks,
+  rate limits and anti-abuse.
+- Official rVclient launchers only connect to the official service. Your players use rVclient Self-Host, which never
+  connects to it.
+
+## License and credits
+
+GPL-3.0 (see [`LICENSE`](LICENSE)). If you run a community with this, credit rVclient and keep your changes to this
+code open under the same license.
+
+Everyone who made this possible, and the projects it is built with, are in [`CREDITS.md`](CREDITS.md). Keep that file
+when you fork, and add your own names to it.
+
+Security problems: see [`SECURITY.md`](SECURITY.md). Behaviour: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).

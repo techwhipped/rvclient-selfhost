@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend Admin</title>
+<style>
+/* ===== tokens ===== */
+:root {
+  --bg: #0b0a10; --bg-2: #0f0e15; --surface: #14131b; --surface-2: #1a1823; --surface-3: #211e2c; --line: #262333; --line-2: #322e42;
+  --text: #ecebf3; --text-2: #a5a1b8; --text-3: #716c88;
+  --accent: #9a82ff; --accent-ink: #120f1c; --accent-soft: rgba(154,130,255,.13); --accent-text: #b9a8ff;
+  --good: #3fd25a; --good-soft: rgba(63,210,90,.12); --warn: #fbb315; --warn-soft: rgba(251,179,21,.13); --crit: #ff6b6c; --crit-soft: rgba(255,107,108,.13);
+  --info: #5ea7ff; --info-soft: rgba(94,167,255,.13); --idle: #8a85a0; --idle-soft: rgba(138,133,160,.13);
+  --shadow: 0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px rgba(0,0,0,.25); --pop: 0 16px 48px rgba(0,0,0,.5);
+  --r: 10px; --r-sm: 7px; --nav-w: 232px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f5f4f9; --bg-2: #efedf5; --surface: #ffffff; --surface-2: #f8f7fc; --surface-3: #f0eef7; --line: #e7e4ef; --line-2: #d6d1e4;
+  --text: #19152a; --text-2: #5b5671; --text-3: #8a85a0;
+  --accent: #6d4fe0; --accent-ink: #ffffff; --accent-soft: #efeafd; --accent-text: #5537c7;
+  --good: #067a19; --good-soft: #e6f6e9; --warn: #8a5d00; --warn-soft: #fdf3dc; --crit: #b52a2b; --crit-soft: #fbe9e9;
+  --info: #1d63c4; --info-soft: #e7f0fc; --idle: #6f6a85; --idle-soft: #f0eef5;
+  --shadow: 0 1px 2px rgba(20,16,40,.05), 0 4px 14px rgba(20,16,40,.05); --pop: 0 16px 48px rgba(20,16,40,.18);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent-text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.muted { color: var(--text-2); } .faint { color: var(--text-3); } .small { font-size: 12.5px; }
+.hidden { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.grow { flex: 1; min-width: 0; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stack { display: grid; gap: 16px; min-width: 0; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== shell ===== */
+.shell { display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns .18s ease; }
+.shell.collapsed { --nav-w: 64px; }
+.nav { position: sticky; top: 0; height: 100vh; background: var(--bg-2); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 14px 10px; gap: 14px; overflow: visible; z-index: 30; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px; min-height: 32px; }
+.brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+.brand-mark svg { width: 16px; height: 16px; stroke-width: 2.2; }
+.brand-name { font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+.brand-sub { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+.nav-list { display: grid; gap: 2px; }
+.nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-3); padding: 10px 10px 4px; white-space: nowrap; }
+.nav-item { position: relative; display: flex; align-items: center; gap: 11px; width: 100%; border: 0; background: none; color: var(--text-2); padding: 8px 10px; border-radius: var(--r-sm); cursor: pointer; text-align: left; font-weight: 500; white-space: nowrap; }
+.nav-item:hover { background: var(--surface-2); color: var(--text); }
+.nav-item[aria-current="page"] { background: var(--accent-soft); color: var(--text); }
+.nav-item[aria-current="page"]::before { content: ""; position: absolute; left: -10px; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.nav-item svg.i { width: 17px; height: 17px; vertical-align: 0; }
+.nav-item[aria-current="page"] svg.i { color: var(--accent-text); }
+.badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 11.5px; font-weight: 600; display: inline-grid; place-items: center; background: var(--surface-3); color: var(--text-2); }
+.badge.crit { background: var(--crit-soft); color: var(--crit); } .badge.warn { background: var(--warn-soft); color: var(--warn); } .badge.accent { background: var(--accent-soft); color: var(--accent-text); }
+.nav-foot { margin-top: auto; display: grid; gap: 8px; }
+.conn { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: 12.5px; white-space: nowrap; overflow: hidden; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; box-shadow: 0 0 0 3px var(--good-soft); }
+.dot.bad { background: var(--crit); box-shadow: 0 0 0 3px var(--crit-soft); }
+.shell.collapsed .nav-label, .shell.collapsed .brand-text, .shell.collapsed .nav-sec, .shell.collapsed .conn-text { display: none; }
+.shell.collapsed .badge { position: absolute; top: 2px; right: 4px; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; }
+.shell.collapsed .nav-item, .shell.collapsed .conn { justify-content: center; }
+.shell.collapsed .collapse-btn svg { transform: rotate(180deg); }
+
+main { min-width: 0; display: flex; flex-direction: column; }
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 14px 28px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top h1 { font-size: 17px; margin: 0; letter-spacing: -.015em; font-weight: 650; }
+.top .crumb { font-size: 12.5px; color: var(--text-3); }
+.live { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-2); height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; white-space: nowrap; }
+.live .dot { width: 7px; height: 7px; }
+.live.paused .dot { background: var(--idle); box-shadow: none; }
+.menu-btn { display: none !important; }
+.content { padding: 22px 28px 64px; width: 100%; max-width: 1520px; display: grid; gap: 18px; }
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
+.banner svg.i { margin-top: 2px; color: var(--accent-text); }
+
+/* ===== primitives ===== */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); min-width: 0; }
+.card-h { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); min-height: 50px; flex-wrap: wrap; }
+.card-h h2 { margin: 0; font-size: 13.5px; font-weight: 650; letter-spacing: -.005em; }
+.card-h .sub { font-size: 12.5px; color: var(--text-3); }
+.card-b { padding: 14px 16px; }
+.card-f { padding: 10px 16px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 13px; border-radius: var(--r-sm); border: 1px solid transparent; background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; white-space: nowrap; transition: filter .12s, background .12s; }
+.btn svg.i { vertical-align: 0; }
+.btn:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .55; cursor: not-allowed; filter: none; }
+.btn.secondary { background: var(--surface-2); color: var(--text); border-color: var(--line-2); }
+.btn.secondary:hover { background: var(--surface-3); filter: none; }
+.btn.ghost { background: transparent; color: var(--text-2); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--text); filter: none; }
+.btn.danger { background: var(--crit); color: #fff; }
+.btn.sm { height: 28px; padding: 0 9px; font-size: 12.5px; gap: 5px; }
+.btn.icon { width: 34px; padding: 0; } .btn.icon.sm { width: 28px; }
+.btn.link { background: none; border: 0; height: auto; padding: 0; color: var(--text); font-weight: 650; }
+.btn.link:hover { color: var(--accent-text); filter: none; }
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; background: var(--surface-2); }
+.seg button { border: 0; background: none; height: 30px; padding: 0 10px; color: var(--text-2); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text); }
+input[type=text], input[type=search], input[type=password], input[type=number], select, textarea { height: 34px; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 0 10px; width: 100%; min-width: 0; }
+textarea { height: auto; min-height: 120px; padding: 9px 10px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search { position: relative; } .search > svg { position: absolute; left: 10px; top: 9px; color: var(--text-3); } .search input { padding-left: 32px; }
+label.f { display: grid; gap: 6px; font-size: 12.5px; font-weight: 550; color: var(--text-2); }
+.hint { font-size: 12px; color: var(--text-3); font-weight: 400; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.toolbar .search { width: 280px; max-width: 100%; }
+.toolbar select { width: auto; min-width: 140px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { height: 30px; border: 1px solid var(--line-2); background: var(--surface); padding: 0 11px; border-radius: 999px; font-size: 12.5px; cursor: pointer; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--text); }
+.chip .n { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--surface-3); color: var(--text-2); font-size: 12px; white-space: nowrap; }
+
+/* status pill: icon + label, colour never alone */
+.st { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 7px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.st svg.i { width: 13px; height: 13px; stroke-width: 2.2; vertical-align: 0; }
+.st.good { background: var(--good-soft); color: var(--good); } .st.warn { background: var(--warn-soft); color: var(--warn); } .st.crit { background: var(--crit-soft); color: var(--crit); }
+.st.info { background: var(--info-soft); color: var(--info); } .st.accent { background: var(--accent-soft); color: var(--accent-text); } .st.idle { background: var(--idle-soft); color: var(--idle); }
+
+/* meter: one fill in the accent, the number beside it in text ink */
+.meter { display: flex; align-items: center; gap: 10px; min-width: 120px; }
+.meter .track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.meter .fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .35s ease; }
+.meter.hot .fill { background: var(--warn); } .meter.full .fill { background: var(--crit); }
+.meter .n { font-size: 12px; color: var(--text-2); min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* KPI tiles */
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.kpi { padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.kpi .k-l { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+.kpi .k-l svg.i { color: var(--text-3); vertical-align: 0; }
+.kpi .k-v { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.kpi .k-v small { font-size: 14px; color: var(--text-3); font-weight: 550; letter-spacing: 0; }
+.kpi .k-s { font-size: 12px; color: var(--text-3); }
+.kpi .k-s b { font-weight: 600; } .kpi .k-s .g { color: var(--good); } .kpi .k-s .c { color: var(--crit); } .kpi .k-s .w { color: var(--warn); }
+
+/* tables */
+.tbl-wrap { overflow-x: auto; }
+table.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; color: var(--text-3); padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
+.tbl th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+.tbl th button:focus-visible { outline: 2px solid var(--accent); border-radius: 3px; }
+.tbl td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl tbody tr.click { cursor: pointer; }
+.tbl tbody tr:hover td { background: var(--surface-2); }
+.tbl td.act { text-align: right; white-space: nowrap; width: 1%; }
+.tbl tr.sub td { padding-top: 7px; padding-bottom: 7px; }
+.tbl tr.sub td:first-child { padding-left: 30px; }
+.tbl tr.grp td { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); padding: 8px 14px 6px; background: var(--surface-2); }
+.who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.avatar { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; background: var(--accent-soft); color: var(--accent-text); flex: none; }
+
+/* server grid */
+.srv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 14px; }
+.srv { display: flex; flex-direction: column; }
+.srv-h { display: flex; gap: 8px; align-items: flex-start; padding: 14px 12px 10px 16px; }
+.seat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 11px 16px; border-top: 1px solid var(--line); align-items: center; }
+.seat-l { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--text-2); min-width: 0; flex-wrap: wrap; }
+.seat-l b { color: var(--text); font-weight: 600; }
+.seat .meter { grid-column: 1 / -1; }
+.seat-meta { grid-column: 1 / -1; display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); }
+.seat-acts { display: inline-flex; gap: 2px; align-items: center; }
+.srv-f { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 11px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-3); }
+.srv-f span { display: flex; gap: 6px; align-items: center; min-width: 0; } .srv-f b { color: var(--text-2); font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* hosts */
+.host-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 14px; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.metric .m-l { font-size: 12px; color: var(--text-3); display: flex; justify-content: space-between; margin-bottom: 4px; }
+.metric .m-l b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cm-code { font-size: 30px; letter-spacing: .06em; line-height: 1.15; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; font-size: 13px; margin: 0; }
+.kv dt { color: var(--text-3); } .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+/* overview */
+.ov-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; padding: 9px 16px; border-bottom: 1px solid var(--line); font-size: 13px; align-items: start; }
+.feed li:last-child { border-bottom: 0; }
+.feed .ev-i { margin-top: 1px; }
+.feed .ev-i.info svg { color: var(--text-3); } .feed .ev-i.warn svg { color: var(--warn); } .feed .ev-i.error svg { color: var(--crit); }
+.feed time { font-size: 12px; color: var(--text-3); white-space: nowrap; }
+.checks { list-style: none; margin: 0; padding: 0; }
+.checks li { display: flex; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); align-items: flex-start; font-size: 13px; }
+.checks li:last-child { border-bottom: 0; }
+.checks .c-i svg { width: 16px; height: 16px; margin-top: 1px; } .checks .ok svg { color: var(--good); } .checks .warn svg { color: var(--warn); } .checks .error svg { color: var(--crit); }
+
+/* switch */
+.switch { position: relative; width: 36px; height: 20px; flex: none; display: inline-block; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--line-2); transition: background .15s; pointer-events: none; }
+.switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(16px); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.opt:last-child { border-bottom: 0; }
+.opt .o-t { font-weight: 550; } .opt .o-d { font-size: 12.5px; color: var(--text-3); }
+.opt-group + .opt-group { margin-top: 18px; }
+.opt-gh { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); font-weight: 650; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); }
+
+/* drawer (slide-out) */
+.scrim { position: fixed; inset: 0; background: rgba(5,4,10,.5); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .18s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100vw); z-index: 41; background: var(--surface); border-left: 1px solid var(--line); box-shadow: var(--pop); display: flex; flex-direction: column; transform: translateX(102%); transition: transform .2s ease; visibility: hidden; }
+.drawer.on { transform: none; visibility: visible; }
+.drawer-h { display: flex; gap: 10px; align-items: flex-start; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.drawer-h h2 { margin: 0; font-size: 16px; letter-spacing: -.01em; }
+.drawer-tabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+.drawer-tabs button { border: 0; background: none; padding: 10px 10px; color: var(--text-2); cursor: pointer; border-bottom: 2px solid transparent; font-weight: 550; }
+.drawer-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.drawer-b { flex: 1; overflow-y: auto; padding: 16px 18px; display: grid; gap: 16px; align-content: start; }
+.drawer-f { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+pre.code { margin: 0; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; font: 12.5px/1.55 var(--mono); overflow-x: auto; white-space: pre; color: var(--text); }
+
+/* menu */
+.menu-wrap { position: relative; display: inline-block; }
+.menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 35; min-width: 210px; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--pop); padding: 5px; display: none; text-align: left; }
+.menu.open { display: block; animation: pop .12s ease; }
+.menu.up { top: auto; bottom: calc(100% + 4px); }
+.menu button { display: flex; align-items: center; gap: 9px; width: 100%; border: 0; background: none; padding: 7px 9px; border-radius: 6px; cursor: pointer; text-align: left; color: var(--text); font-size: 13px; }
+.menu button svg.i { vertical-align: 0; color: var(--text-3); }
+.menu button:hover, .menu button:focus { background: var(--surface-3); outline: none; }
+.menu button.danger, .menu button.danger svg.i { color: var(--crit); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 2px; }
+@keyframes pop { from { opacity: 0; transform: translateY(-3px); } }
+
+/* dialog + toast */
+dialog { border: 1px solid var(--line-2); border-radius: 12px; padding: 0; background: var(--surface); color: var(--text); width: min(480px, calc(100vw - 32px)); box-shadow: var(--pop); }
+dialog::backdrop { background: rgba(5,4,10,.55); }
+.dlg-h { padding: 18px 20px 4px; font-weight: 650; font-size: 15.5px; }
+.dlg-b { padding: 6px 20px 4px; color: var(--text-2); }
+.dlg-f { padding: 16px 20px 18px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.toasts { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: grid; gap: 8px; }
+.toast { display: flex; gap: 9px; align-items: flex-start; max-width: 380px; padding: 11px 14px; border-radius: var(--r); background: var(--surface-3); border: 1px solid var(--line-2); box-shadow: var(--pop); font-size: 13px; animation: pop .15s ease; }
+.toast svg.i { vertical-align: 0; margin-top: 1px; }
+.toast.good svg { color: var(--good); } .toast.bad { border-color: color-mix(in srgb, var(--crit) 50%, var(--line-2)); } .toast.bad svg { color: var(--crit); }
+
+/* tooltips */
+[data-tip] { position: relative; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); font-size: 11.5px; font-weight: 500; line-height: 1.4; padding: 4px 8px; border-radius: 5px; white-space: nowrap; pointer-events: none; z-index: 50; }
+.shell.collapsed .nav-item[data-tip]:hover::after, .shell.collapsed .nav-item[data-tip]:focus-visible::after { left: calc(100% + 10px); bottom: auto; top: 50%; transform: translateY(-50%); }
+.shell:not(.collapsed) .nav-item[data-tip]::after { display: none; }
+.top [data-tip]:hover::after, .top [data-tip]:focus-visible::after { bottom: auto; top: calc(100% + 6px); }
+.menu-wrap [data-tip]:hover::after { display: none; }
+
+/* skeleton + empty */
+.sk { background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%); background-size: 200% 100%; animation: sk 1.2s infinite linear; border-radius: var(--r); }
+@keyframes sk { to { background-position: -200% 0; } }
+.empty { text-align: center; padding: 40px 20px; color: var(--text-2); display: grid; gap: 6px; justify-items: center; }
+.empty .e-i { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-3); color: var(--text-3); margin-bottom: 4px; }
+.empty .e-i svg.i { vertical-align: 0; }
+.empty b { color: var(--text); font-weight: 600; }
+
+/* lock */
+.lock { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.lock .card { width: 100%; max-width: 400px; padding: 28px; }
+
+/* news */
+.news-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 16px; align-items: start; }
+.preview { border-radius: var(--r); padding: 16px 18px; background: #1e1636; color: #fff; border: 1px solid #2f2650; }
+.preview .p-pr { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; opacity: .7; }
+.preview .p-t { font-weight: 700; font-size: 16px; margin: 4px 0 6px; }
+.preview .p-m { font-size: 13.5px; opacity: .9; white-space: pre-wrap; }
+
+/* responsive */
+@media (max-width: 1100px) { .ov-grid, .news-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 820px) {
+  .shell, .shell.collapsed { grid-template-columns: minmax(0, 1fr); --nav-w: 260px; }
+  .nav { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; z-index: 45; transform: translateX(-102%); transition: transform .2s ease; visibility: hidden; }
+  .shell.nav-open .nav { transform: none; box-shadow: var(--pop); visibility: visible; }
+  .shell.collapsed .nav-label, .shell.collapsed .brand-text, .shell.collapsed .nav-sec, .shell.collapsed .conn-text { display: initial; }
+  .shell.collapsed .badge { position: static; }
+  .collapse-btn { display: none !important; }
+  .menu-btn { display: inline-flex !important; }
+  .top { padding: 10px 16px; } .live span#liveText { display: none; }
+  .content { padding: 16px 16px 56px; }
+  .srv-grid, .host-grid { grid-template-columns: minmax(0, 1fr); }
+  .metrics { grid-template-columns: minmax(0, 1fr); }
+  .hide-sm { display: none !important; }
+  .toolbar .search { width: 100%; }
+  .toolbar select { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ===== 12-06 redesign: deep purple, glass cards, colour-coded tiles (owner's mock-up) ===== */
+:root {
+  --bg: #0c0919; --bg-2: #120c26; --surface: rgba(32, 23, 64, .62); --surface-2: rgba(44, 32, 86, .55); --surface-3: rgba(62, 45, 118, .6);
+  --line: rgba(146, 116, 255, .20); --line-2: rgba(160, 132, 255, .30);
+  --text: #f1edff; --text-2: #b8addf; --text-3: #8a7fb5;
+  --accent: #9b6bff; --accent-2: #c86bff; --accent-ink: #ffffff; --accent-soft: rgba(155,107,255,.18); --accent-text: #c9b3ff;
+  --grad: linear-gradient(135deg, #8b5cf6 0%, #b05cf6 55%, #d26bff 100%);
+  --r: 16px; --r-sm: 10px; --nav-w: 248px;
+  --shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 12px 32px rgba(5, 2, 20, .45);
+}
+:root[data-theme="light"] {
+  --bg: #f4f1fc; --bg-2: #ece6fb; --surface: rgba(255,255,255,.86); --surface-2: #f6f2ff; --surface-3: #ede6ff; --line: #e2d9fb; --line-2: #cfc2f5;
+  --text: #1c1534; --text-2: #5d5480; --text-3: #8a80ad; --accent: #7c4dff; --accent-soft: #efe8ff; --accent-text: #6236e0;
+}
+html, body { background: var(--bg); }
+body { background:
+  radial-gradient(1200px 600px at 85% -10%, rgba(139, 92, 246, .22), transparent 60%),
+  radial-gradient(900px 500px at 10% 110%, rgba(210, 107, 255, .14), transparent 60%),
+  radial-gradient(700px 400px at 55% 45%, rgba(70, 90, 255, .07), transparent 70%), var(--bg); background-attachment: fixed; }
+:root[data-theme="light"] body { background: radial-gradient(1000px 500px at 85% -10%, rgba(139,92,246,.12), transparent 60%), var(--bg); }
+
+/* sidebar */
+.nav { background: linear-gradient(180deg, rgba(26, 18, 56, .92), rgba(14, 10, 32, .96)); border-right: 1px solid var(--line); padding: 18px 14px; overflow: hidden; }
+.nav::after { content: ""; position: absolute; left: -40px; right: -40px; bottom: -60px; height: 260px; pointer-events: none;
+  background: radial-gradient(120% 70% at 30% 100%, rgba(155,107,255,.35), transparent 60%), radial-gradient(80% 50% at 90% 100%, rgba(210,107,255,.2), transparent 65%); opacity: .8; }
+:root[data-theme="light"] .nav { background: linear-gradient(180deg, #ffffff, #f3eeff); }
+.nav > * { position: relative; z-index: 1; }
+.brand-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--grad); box-shadow: 0 6px 18px rgba(155,107,255,.45); }
+.brand-mark svg { width: 20px; height: 20px; }
+.brand-name { font-size: 17px; font-weight: 700; }
+.brand-sub { font-size: 12.5px; color: var(--text-2); }
+.nav-sec { font-size: 11.5px; letter-spacing: .09em; color: var(--text-3); padding: 14px 12px 6px; font-weight: 600; }
+.nav-item { padding: 10px 12px; border-radius: 12px; font-size: 14.5px; color: var(--text-2); gap: 13px; }
+.nav-item svg.i { width: 19px; height: 19px; }
+.nav-item:hover { background: rgba(155,107,255,.10); color: var(--text); }
+.nav-item[aria-current="page"] { background: var(--grad); color: #fff; box-shadow: 0 8px 22px rgba(155,107,255,.38); }
+.nav-item[aria-current="page"]::before { display: none; }
+.nav-item[aria-current="page"] svg.i { color: #fff; }
+.badge.crit { background: #ff3b5c; color: #fff; }
+.conn { padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, rgba(40, 200, 120, .12), rgba(32, 23, 64, .6)); border: 1px solid rgba(63, 210, 120, .28); font-size: 13px; }
+.conn b { font-size: 14px; }
+
+/* top bar: page title with its icon */
+.top { background: transparent; backdrop-filter: blur(10px); border-bottom: 0; padding: 20px 30px 8px; }
+.top h1 { font-size: 26px; font-weight: 750; letter-spacing: -.02em; }
+.top .crumb { font-size: 13.5px; color: var(--text-2); margin-top: 2px; }
+.page-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--grad); color: #fff; box-shadow: 0 8px 22px rgba(155,107,255,.4); flex: none; }
+.page-ic svg.i { width: 23px; height: 23px; }
+.live { height: 36px; padding: 0 15px; border-radius: 999px; background: rgba(40, 200, 120, .10); border-color: rgba(63, 210, 120, .32); color: var(--text); font-weight: 600; }
+.top .btn.ghost.icon { width: 40px; height: 40px; border-radius: 12px; color: var(--text-2); }
+.top .btn.ghost.icon svg.i { width: 20px; height: 20px; }
+.content { padding: 14px 30px 64px; }
+
+/* cards */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.card-h { border-bottom: 1px solid var(--line); padding: 16px 20px; min-height: 58px; }
+.card-h h2 { font-size: 16px; font-weight: 700; }
+.card-b { padding: 18px 20px; }
+.tbl th { background: transparent; }
+.tbl tbody tr:hover td { background: rgba(155,107,255,.07); }
+
+/* buttons + fields */
+.btn { height: 38px; padding: 0 16px; border-radius: 11px; background: var(--grad); box-shadow: 0 6px 16px rgba(155,107,255,.30); }
+.btn.sm { height: 30px; border-radius: 9px; }
+.btn.secondary { background: rgba(155,107,255,.06); border-color: var(--line-2); box-shadow: none; }
+.btn.secondary:hover { background: rgba(155,107,255,.14); }
+.btn.ghost, .btn.link { box-shadow: none; }
+.btn.danger { background: linear-gradient(135deg, #ff4d6d, #ff6b8b); }
+input[type=text], input[type=search], input[type=password], input[type=number], input[type=datetime-local], select, textarea { height: 40px; border-radius: 11px; background: rgba(10, 7, 26, .45); border-color: var(--line-2); }
+:root[data-theme="light"] input[type=text], :root[data-theme="light"] input[type=search], :root[data-theme="light"] input[type=password], :root[data-theme="light"] input[type=number], :root[data-theme="light"] input[type=datetime-local], :root[data-theme="light"] select, :root[data-theme="light"] textarea { background: #fff; }
+input[type=datetime-local] { width: 100%; padding: 0 10px; color: inherit; border: 1px solid var(--line-2); }
+textarea { height: auto; }
+.switch { width: 46px; height: 26px; }
+.switch span::after { width: 20px; height: 20px; top: 3px; left: 3px; }
+.switch input:checked + span { background: var(--grad); }
+.switch input:checked + span::after { transform: translateX(20px); }
+
+/* stat tiles: a coloured icon square, the number, then the label */
+.kpis { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.kpi { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "ic v" "ic l" "ic s"; column-gap: 16px; row-gap: 2px; align-items: center; padding: 18px 20px; position: relative; overflow: hidden; }
+.kpi .k-ic { grid-area: ic; width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; }
+.kpi .k-ic svg.i { width: 28px; height: 28px; vertical-align: 0; }
+.kpi .k-v { grid-area: v; font-size: 28px; }
+.kpi .k-l { grid-area: l; font-size: 13.5px; color: var(--text-2); }
+.kpi .k-l svg.i { display: none; }
+.kpi .k-s { grid-area: s; font-size: 12.5px; }
+.kpis > .kpi:nth-child(4n+1) { background: linear-gradient(135deg, rgba(110, 70, 230, .35), var(--surface)); }
+.kpis > .kpi:nth-child(4n+1) .k-ic { background: rgba(140, 100, 255, .28); color: #c9b3ff; }
+.kpis > .kpi:nth-child(4n+2) { background: linear-gradient(135deg, rgba(40, 110, 230, .30), var(--surface)); }
+.kpis > .kpi:nth-child(4n+2) .k-ic { background: rgba(70, 140, 255, .26); color: #9cc6ff; }
+.kpis > .kpi:nth-child(4n+3) { background: linear-gradient(135deg, rgba(150, 70, 230, .32), var(--surface)); }
+.kpis > .kpi:nth-child(4n+3) .k-ic { background: rgba(185, 110, 255, .26); color: #e0b8ff; }
+.kpis > .kpi:nth-child(4n+4) { background: linear-gradient(135deg, rgba(200, 120, 30, .30), var(--surface)); }
+.kpis > .kpi:nth-child(4n+4) .k-ic { background: rgba(255, 160, 60, .24); color: #ffc98a; }
+:root[data-theme="light"] .kpis > .kpi { background: var(--surface); }
+
+/* in-game news: notice cards with a preview panel */
+.notice { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; padding: 20px; border-radius: 18px; margin-bottom: 16px; }
+.notice.on { border-color: rgba(170, 120, 255, .55); box-shadow: 0 0 0 1px rgba(170,120,255,.15), var(--shadow); }
+.notice.off { opacity: .78; }
+.n-art { position: relative; border-radius: 14px; min-height: 170px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 16px 18px; color: #fff;
+  background: radial-gradient(70% 60% at 70% 85%, rgba(255, 150, 80, .55), transparent 70%), linear-gradient(160deg, #3a1f8a 0%, #7b2fbf 45%, #d9577a 78%, #ffae5c 100%); }
+.n-art::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 90' preserveAspectRatio='none'><path fill='%23140a2e' d='M0 90V62h10V48h8v14h6V30h12v32h5V55h9v-9h6v16h7V22l7-6 7 6v40h6V50h10v12h5V38h11v24h6V58h8V44h5v-8h4v8h5v26h7V52h12v10h6V28h9v34h6V48h10v14h5V34h7l4-6 4 6v28h6V56h9v-8h7v22h6V40h10v30h5V60h12v30z'/><path fill='%23ffd28a' opacity='.55' d='M54 26h2v3h-2zm0 6h2v3h-2zm0 6h2v3h-2zm52 6h2v3h-2zm0 6h2v3h-2zm60-12h2v3h-2zm0 6h2v3h-2zm60 2h2v3h-2zm0 6h2v3h-2z'/></svg>") bottom / 100% 100% no-repeat; }
+.n-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; z-index: 0; background: linear-gradient(180deg, transparent, rgba(12,8,30,.55)); }
+.n-art { background: radial-gradient(40% 35% at 70% 58%, rgba(255, 220, 140, .85), transparent 70%), linear-gradient(180deg, #2a1666 0%, #6a2bb8 38%, #d4508f 68%, #ff9a5c 88%, #ffc27a 100%); }
+.n-art.v1 { background: radial-gradient(40% 35% at 30% 60%, rgba(255, 140, 220, .8), transparent 70%), linear-gradient(180deg, #1a1252 0%, #4a2ab0 40%, #a43fd0 70%, #ff6fb0 100%); }
+.n-art.v2 { background: radial-gradient(40% 35% at 72% 58%, rgba(120, 220, 255, .75), transparent 70%), linear-gradient(180deg, #0f1c52 0%, #2a46b0 42%, #6c48e0 72%, #c47cff 100%); }
+.n-art.v3 { background: radial-gradient(42% 36% at 48% 60%, rgba(255, 230, 120, .85), transparent 70%), linear-gradient(180deg, #2c1150 0%, #75249c 40%, #d24584 70%, #ffb45c 100%); }
+.n-art b { position: relative; z-index: 1; font-size: 22px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+.n-art span { position: relative; z-index: 1; font-size: 12.5px; opacity: .92; }
+.n-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.n-head h3 { margin: 0; font-size: 17px; font-weight: 700; flex: 1; min-width: 0; }
+.n-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.n-grid .wide { grid-column: 1 / -1; }
+.n-row3 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 120px; gap: 12px 18px; }
+.gametext { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 40px; padding: 0 6px 0 12px; border-radius: 11px; border: 1px dashed var(--line-2); color: var(--text-2); font-size: 13px; }
+.ig-note { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 11px; background: rgba(155,107,255,.08); border: 1px solid var(--line); font-size: 13px; color: var(--text-2); margin-top: 16px; }
+@media (max-width: 1000px) { .notice { grid-template-columns: minmax(0, 1fr); } .n-art { min-height: 120px; } .n-grid, .n-row3 { grid-template-columns: minmax(0, 1fr); } }
+
+/* notifications: why a server isn't running */
+.alerts { display: grid; gap: 12px; } .alerts:empty { display: none; }
+.alert { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); }
+.alert.crit { border-color: color-mix(in srgb, var(--crit) 55%, transparent); background: var(--crit-soft); }
+.alert.warn { border-color: color-mix(in srgb, var(--warn) 50%, transparent); background: var(--warn-soft); }
+.alert .a-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--surface-3); }
+.alert.crit .a-ic { color: var(--crit); } .alert.warn .a-ic { color: var(--warn); }
+.alert p { margin: 2px 0 8px; color: var(--text-2); }
+.tips { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; color: var(--text-2); }
+
+/* sign-in screen */
+.lock .card { border-radius: 20px; padding: 30px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/></symbol>
+  <symbol id="i-swords" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5 14 2h3v3l-4.5 4.5"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></symbol>
+  <symbol id="i-loader" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+  <symbol id="i-swordsdot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M10 9h5v5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M4 4v4h4M20 20v-4h-4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></symbol>
+  <symbol id="i-rows" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M3 13v2M21 13v2"/></symbol>
+</svg>
+
+<div class="lock hidden" id="lock">
+  <div class="card">
+    <div class="brand"><div class="brand-mark"><svg class="i"><use href="#i-server"/></svg></div><div class="brand-text"><div class="brand-name">Backend Admin</div><div class="brand-sub">rVclient self-host</div></div></div>
+    <form id="fSetup" class="hidden" autocomplete="on">
+      <h1 style="font-size:19px;margin:22px 0 6px;letter-spacing:-.02em">Create your admin account</h1>
+      <p class="muted" style="margin:0 0 16px">Pick a username and password for this admin page. You sign in with them from now on - no long key to keep.</p>
+      <label class="f">Username<input id="suUser" type="text" autocomplete="username" spellcheck="false" maxlength="32" placeholder="e.g. host"></label>
+      <label class="f" style="margin-top:10px">Password<input id="suPass" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <label class="f" style="margin-top:10px">Password again<input id="suPass2" type="password" autocomplete="new-password"></label>
+      <button class="btn" type="submit" style="width:100%;margin-top:14px"><svg class="i"><use href="#i-check"/></svg>Create account</button>
+    </form>
+    <form id="fLogin" class="hidden" autocomplete="on">
+      <h1 style="font-size:19px;margin:22px 0 6px;letter-spacing:-.02em">Sign in</h1>
+      <label class="f">Username<input id="liUser" type="text" autocomplete="username" spellcheck="false" maxlength="32"></label>
+      <label class="f" style="margin-top:10px">Password<input id="liPass" type="password" autocomplete="current-password"></label>
+      <button class="btn" type="submit" style="width:100%;margin-top:14px"><svg class="i"><use href="#i-key"/></svg>Sign in</button>
+      <p class="small muted" style="margin:12px 0 0">Forgot it? Run <span class="mono">node backend/manage.mjs admin reset-login</span> on the backend's machine, or <a href="#" id="useKey">use the admin key</a>.</p>
+    </form>
+    <form id="fKey" class="hidden">
+      <h1 style="font-size:19px;margin:22px 0 6px;letter-spacing:-.02em">Sign in with the admin key</h1>
+      <p class="muted" style="margin:0 0 16px">The <span class="mono">adminKey</span> from your data folder's <span class="mono">settings.json</span>.</p>
+      <label class="f">Admin key<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your admin key"></label>
+      <button class="btn" type="submit" style="width:100%;margin-top:14px"><svg class="i"><use href="#i-key"/></svg>Sign in</button>
+      <p class="small muted" style="margin:12px 0 0" id="backToLogin"><a href="#" id="usePass">Use your username and password</a></p>
+    </form>
+    <p id="lockMsg" role="alert" style="margin:12px 0 0;min-height:20px;color:var(--crit);font-size:13px"></p>
+  </div>
+</div>
+
+<div class="shell hidden" id="app">
+  <nav class="nav" aria-label="Sections">
+    <div class="brand"><div class="brand-mark"><svg class="i"><use href="#i-server"/></svg></div><div class="brand-text"><div class="brand-name">Backend Admin</div><div class="brand-sub" id="regionName">rVclient self-host</div></div></div>
+    <div class="nav-list" id="navList"></div>
+    <div class="nav-foot">
+      <div class="conn" id="conn" role="status"><span class="dot"></span><span class="conn-text"><b id="connText">Connecting...</b><br><span class="faint" id="connSub"></span></span></div>
+      <button class="nav-item collapse-btn" id="collapse" data-tip="Expand the sidebar" aria-label="Collapse the sidebar"><svg class="i"><use href="#i-chev"/></svg><span class="nav-label">Collapse</span></button>
+    </div>
+  </nav>
+  <main>
+    <header class="top">
+      <button class="btn ghost icon menu-btn" id="menuBtn" aria-label="Open navigation"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div class="page-ic" id="pageIcon"><svg class="i"><use href="#i-grid"/></svg></div><div class="grow"><h1 id="pageTitle">Overview</h1><div class="crumb" id="pageSub"></div></div>
+      <button class="live" id="live" data-tip="Refreshes every 5 s - click to pause"><span class="dot"></span><span id="liveText">Live</span></button>
+      <button class="btn ghost icon" id="refresh" data-tip="Refresh now" aria-label="Refresh now"><svg class="i"><use href="#i-refresh"/></svg></button>
+      <button class="btn ghost icon" id="theme" data-tip="Light / dark" aria-label="Switch light or dark theme"><svg class="i"><use href="#i-sun"/></svg></button>
+      <button class="btn ghost icon hidden" id="lockBtn" data-tip="Sign out" aria-label="Sign out"><svg class="i"><use href="#i-lock"/></svg></button>
+    </header>
+    <div class="content">
+      <div class="banner hidden" id="openNote"><svg class="i"><use href="#i-lock"/></svg><div><b>No admin key needed while this backend only answers on this PC.</b> <span class="muted">Once other machines can reach it (<span class="mono">bind</span> in settings.json, or a public URL), the panel asks for the key.</span></div></div>
+      <div id="alerts" class="alerts" aria-live="polite"></div>
+      <div id="toolbar"></div>
+      <div id="view" class="stack"></div>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-h"><div class="grow"><h2 id="drawerTitle"></h2><div class="small muted" id="drawerSub"></div></div><button class="btn ghost icon sm" id="drawerClose" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="drawer-tabs hidden" id="drawerTabs" role="tablist"></div>
+  <div class="drawer-b" id="drawerBody"></div>
+  <div class="drawer-f hidden" id="drawerFoot"></div>
+</aside>
+<dialog id="dlg"><div class="dlg-h" id="dlgTitle"></div><div class="dlg-b" id="dlgBody"></div><div class="dlg-f" id="dlgFoot"></div></dialog>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+/* ================= utilities ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
+const ss = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } }, del: k => { try { sessionStorage.removeItem(k); } catch { } } };
+const plural = (n, w, p = w + 's') => `${n} ${n === 1 ? w : p}`;
+const dur = s => s == null ? '-' : s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m` : s < 86400 ? `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m` : `${Math.floor(s / 86400)}d ${Math.floor(s % 86400 / 3600)}h`;
+const ago = s => s == null ? 'never' : s < 5 ? 'just now' : s < 60 ? `${s}s ago` : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`;
+const agoMs = ms => ago(Math.max(0, Math.round((Date.now() - ms) / 1000)));
+const agoIso = iso => { const t = Date.parse(iso || ''); return Number.isFinite(t) ? agoMs(t) : '-'; };
+const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const debounce = (fn, ms) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); }; };
+const shortMode = m => String(m || '').replace('battleroyale-', '').replace('playground-', '').replace('-restricted', ' (custom)');
+
+/* ================= state ================= */
+let key = ss.get('rvAdminKey') || '', keyMode = true;
+const S = {
+  page: ls.get('rvAdm.page') || 'overview', paused: false, updatedAt: 0, loading: false, d: {},
+  ui: {
+    servers: { q: '', status: 'all', mode: 'all', sort: 'name', view: ls.get('rvAdm.srvView') || 'grid' },
+    players: { q: '', filter: 'all', sort: 'status', dir: 1 },
+    tickets: { show: 'open' }, newsEdit: null,
+  },
+  drawer: null,   // { kind, id|name, tab, form, file, reveal }
+};
+
+/* ================= api ================= */
+async function api(method, path, body) {
+  let r;
+  try { r = await fetch(path, { method, headers: { 'x-admin-key': key, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); }
+  catch { setConn(false); throw new Error('The backend is not answering'); }
+  const j = await r.json().catch(() => ({ success: false, error: 'Unexpected answer from the backend' }));
+  setConn(true);
+  if (r.status === 401) { showLock('Your session ended - sign in again.'); throw new Error('Admin key required'); }
+  if (!j.success) {
+    // Refused with tips (not enough memory...): say why and what to do (and, unless it would stop a running server, let the host do it anyway).
+    if (j.tips?.length && !body?.force) {
+      const go = await dialog({ title: j.title || 'Not possible right now', body: `<p style="margin:0 0 10px">${esc(j.error)}</p>${tipList(j.tips)}`,
+        actions: [...(j.final ? [] : [{ label: 'Do it anyway', kind: 'secondary', value: true }]), { label: 'OK', value: false }] });
+      if (go) return api(method, path, { ...body, force: true });
+      throw new Error(j.short || j.error);
+    }
+    throw new Error(j.error || 'Failed');
+  }
+  return j;
+}
+const tipList = tips => `<div class="small" style="font-weight:650;margin:0 0 4px">What you can do</div><ul class="tips">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+const GET = p => api('GET', p), POST = (p, b) => api('POST', p, b);
+
+/* ================= components ================= */
+const STATUS = {
+  open: ['good', 'check', 'Open'], waiting: ['good', 'check', 'Waiting for players'], countdown: ['info', 'clock', 'Counting down'],
+  inmatch: ['accent', 'swordsdot', 'In match'], ending: ['info', 'flag', 'Ending'], starting: ['warn', 'loader', 'Starting'],
+  restarting: ['warn', 'refresh', 'Restarting'], adding: ['warn', 'loader', 'Being added'], modeoff: ['idle', 'stop', 'Mode off'], notadded: ['idle', 'dot', 'Not added'], stopped: ['idle', 'stop', 'Stopped'], offline: ['crit', 'x', 'Offline'],
+  connected: ['good', 'check', 'Connected'], disconnected: ['crit', 'x', 'Not connected'], never: ['idle', 'dot', 'Never connected'], nosup: ['warn', 'alert', 'Supervisor down'],
+  online: ['good', 'check', 'Online'], ingame: ['accent', 'swordsdot', 'In a server'], queued: ['info', 'clock', 'Queued'], away: ['idle', 'dot', 'Offline'], blocked: ['crit', 'ban', 'Blocked'],
+  QUEUED: ['info', 'clock', 'Queued'], SEARCHING: ['info', 'search', 'Searching'], COMPLETED: ['good', 'check', 'Placed'], CANCELLED: ['idle', 'x', 'Cancelled'], TIMED_OUT: ['warn', 'alert', 'Timed out'], FAILED: ['crit', 'x', 'Failed'],
+};
+const pill = (k, label) => { const [tone, icon, l] = STATUS[k] || ['idle', 'dot', k]; return `<span class="st ${tone}">${ic(icon)}<span>${esc(label || l)}</span></span>`; };
+const meter = (n, max, label = 'Players') => { const pct = max > 0 ? Math.min(100, Math.round(n / max * 100)) : 0;
+  return `<div class="meter ${pct >= 100 ? 'full' : pct >= 85 ? 'hot' : ''}" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${n}" aria-label="${esc(label)}"><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="n">${n} / ${max}</span></div>`; };
+const pctMeter = (pct, text, label) => pct == null ? `<span class="faint small">measuring...</span>` : `<div class="meter ${pct >= 90 ? 'full' : pct >= 75 ? 'hot' : ''}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" aria-label="${esc(label)}"><div class="track"><div class="fill" style="width:${Math.min(100, pct)}%"></div></div><span class="n">${esc(text)}</span></div>`;
+const kpi = (icon, label, value, sub, tip = '') => `<div class="card kpi" ${tip ? `title="${esc(tip)}"` : ''}><div class="k-ic">${ic(icon)}</div><div class="k-v">${value}</div><div class="k-l">${esc(label)}</div><div class="k-s">${sub}</div></div>`;
+const card = (title, body, { sub = '', actions = '', flush = false } = {}) => `<section class="card"><div class="card-h"><h2>${esc(title)}</h2>${sub ? `<span class="sub">${sub}</span>` : ''}<div class="grow"></div>${actions}</div>${flush ? body : `<div class="card-b">${body}</div>`}</section>`;
+const empty = (icon, title, text, action = '') => `<div class="empty"><div class="e-i">${ic(icon)}</div><b>${esc(title)}</b><div class="small">${text}</div>${action ? `<div style="margin-top:10px">${action}</div>` : ''}</div>`;
+const skel = (h = 120, n = 1) => Array.from({ length: n }, () => `<div class="sk" style="height:${h}px"></div>`).join('');
+const sw = (attrs, on, label) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? 'checked' : ''} aria-label="${esc(label)}"><span></span></label>`;
+const sortTh = (page, keyName, label, cls = '') => { const u = S.ui[page]; const on = u.sort === keyName;
+  return `<th class="${cls}" aria-sort="${on ? (u.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button data-sort="${page}:${keyName}">${esc(label)}${on ? `<span aria-hidden="true">${u.dir > 0 ? '↑' : '↓'}</span>` : ''}</button></th>`; };
+// Dropdown menu: [{ label, icon, act, data, danger }], '-' = separator, false = skipped.
+let menuSeq = 0;
+function menu(items, label = 'More actions') {
+  const id = 'm' + (++menuSeq);
+  return `<div class="menu-wrap"><button class="btn ghost icon sm" aria-haspopup="menu" aria-expanded="false" aria-controls="${id}" data-menu="${id}" aria-label="${esc(label)}" title="${esc(label)}">${ic('more')}</button>
+    <div class="menu" role="menu" id="${id}">${items.filter(Boolean).map(it => it === '-' ? '<hr>' : `<button role="menuitem" class="${it.danger ? 'danger' : ''}" data-act="${it.act}" ${Object.entries(it.data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${ic(it.icon)}${esc(it.label)}</button>`).join('')}</div></div>`;
+}
+
+/* toasts, dialogs */
+function toast(text, bad = false) {
+  const t = document.createElement('div'); t.className = 'toast ' + (bad ? 'bad' : 'good'); t.innerHTML = ic(bad ? 'alert' : 'check') + `<span>${esc(text)}</span>`;
+  $('toasts').append(t); setTimeout(() => t.remove(), bad ? 6000 : 3500);
+}
+function dialog({ title, body, actions, read = null }) {
+  return new Promise(resolve => {
+    const d = $('dlg'); $('dlgTitle').textContent = title; $('dlgBody').innerHTML = body; $('dlgFoot').innerHTML = '';
+    let done = false; const finish = v => { if (done) return; done = true; resolve(v); };
+    for (const a of actions) {
+      const b = document.createElement('button'); b.className = 'btn ' + (a.kind || ''); b.textContent = a.label;
+      b.onclick = () => { const v = a.value === 'input' ? d.querySelector('input')?.value : a.value === 'go' && read ? read() : a.value; finish(v); d.close(); };
+      $('dlgFoot').append(b);
+    }
+    d.onclose = () => finish(undefined);
+    const inp = d.querySelector('input');
+    if (inp) inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('dlgFoot').lastChild.click(); } };
+    d.showModal(); (inp || $('dlgFoot').lastChild)?.focus();
+  });
+}
+const confirmBox = (title, text, label, danger = true) => dialog({ title, body: `<p style="margin:0">${text}</p>`, actions: [{ label: 'Cancel', kind: 'secondary', value: false }, { label, kind: danger ? 'danger' : '', value: true }] });
+const askText = (title, label, value = '', hint = '') => dialog({ title, body: `<label class="f">${esc(label)}<input type="text" value="${esc(value)}" maxlength="64"></label>${hint ? `<p class="hint" style="margin:8px 0 0">${hint}</p>` : ''}`,
+  actions: [{ label: 'Cancel', kind: 'secondary', value: undefined }, { label: 'Save', value: 'input' }] });
+
+/* drawer */
+let drawerReturn = null;
+function openDrawer(spec) { S.drawer = spec; drawerReturn = document.activeElement; renderDrawer(); $('drawer').classList.add('on'); $('scrim').classList.add('on'); setTimeout(() => $('drawerClose').focus(), 60); }
+function closeDrawer() { if (!S.drawer) return; S.drawer = null; $('drawer').classList.remove('on'); $('scrim').classList.remove('on'); drawerReturn?.focus?.(); }
+function drawerFrame({ title, sub = '', tabs = null, tab = null, body, foot = '' }) {
+  $('drawerTitle').textContent = title; $('drawerSub').innerHTML = sub;
+  $('drawerTabs').classList.toggle('hidden', !tabs);
+  if (tabs) $('drawerTabs').innerHTML = tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" data-tab="${k}">${esc(l)}</button>`).join('');
+  $('drawerBody').innerHTML = body; $('drawerFoot').innerHTML = foot; $('drawerFoot').classList.toggle('hidden', !foot);
+}
+
+/* ================= theme, shell ================= */
+function applyTheme(t) { const eff = t === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (t || 'dark');
+  document.documentElement.setAttribute('data-theme', eff); $('theme').innerHTML = ic(eff === 'dark' ? 'sun' : 'moon'); }
+applyTheme(ls.get('rvAdm.theme') || 'dark');
+$('theme').onclick = () => { const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; ls.set('rvAdm.theme', next); applyTheme(next); };
+function setCollapsed(c) { $('app').classList.toggle('collapsed', c); ls.set('rvAdm.collapsed', c ? '1' : '0'); $('collapse').setAttribute('aria-label', c ? 'Expand the sidebar' : 'Collapse the sidebar'); }
+setCollapsed(ls.get('rvAdm.collapsed') === '1');
+$('collapse').onclick = () => setCollapsed(!$('app').classList.contains('collapsed'));
+$('menuBtn').onclick = () => $('app').classList.toggle('nav-open');
+function setConn(up) {
+  $('conn').querySelector('.dot').classList.toggle('bad', !up);
+  $('connText').textContent = up ? 'Backend online' : 'Backend not answering';
+  if (!up) $('connSub').textContent = 'retrying every 5 s';
+}
+
+const PAGES = [
+  ['overview', 'Overview', 'grid', 'Your community at a glance'],
+  ['servers', 'Servers', 'server', 'Game servers players are matched into'],
+  ['hosts', 'Hosts', 'cpu', 'Machines your game servers run on'],
+  ['players', 'Players', 'users', 'Accounts on this backend'],
+  ['matchmaking', 'Matchmaking', 'swords', 'Modes and the matchmaking queue'],
+  ['custom', 'Custom matches', 'flag', 'Private matches with a 6-digit code'],
+  ['news', 'News', 'news', "Shown in your players' launchers"],
+  ['ingame', 'In-game news', 'cards', "The notices in the game's main menu"],
+  ['settings', 'Settings', 'gear', 'How this backend runs'],
+];
+function renderNav() {
+  const o = S.d.overview, c = {};
+  if (o) {
+    const off = o.seats.down; if (off) c.servers = [off, 'crit', `${off} not reporting`];
+    const hd = o.hosts.total - o.hosts.connected; if (hd) c.hosts = [hd, 'warn', `${hd} not connected`];
+    if (o.online) c.players = [o.online, '', `${o.online} online`];
+    if (o.queued) c.matchmaking = [o.queued, 'accent', `${o.queued} in matchmaking`];
+    if (o.custom?.matches.length) c.custom = [o.custom.matches.length, 'accent', `${o.custom.matches.length} running`];
+    if (o.events.error) c.overview = [o.events.error, 'crit', `${o.events.error} errors in 24 h`];
+  }
+  $('navList').innerHTML = PAGES.map(([k, l, i], n) => `${n === 1 ? '<div class="nav-sec">Infrastructure</div>' : n === 3 ? '<div class="nav-sec">Community</div>' : n === 6 ? '<div class="nav-sec">Configuration</div>' : ''}
+    <button class="nav-item" data-page="${k}" data-tip="${esc(l)}${c[k] ? ' - ' + esc(c[k][2]) : ''}" aria-current="${S.page === k ? 'page' : 'false'}">${ic(i)}<span class="nav-label">${esc(l)}</span>${c[k] ? `<span class="badge ${c[k][1]}"><span aria-hidden="true">${c[k][0]}</span><span class="sr">${esc(c[k][2])}</span></span>` : ''}</button>`).join('');
+  if (o) { $('connSub').textContent = `up ${dur(o.uptimeSec)}`; $('regionName').textContent = o.region; }
+}
+
+/* ================= data loading + live refresh ================= */
+const LOADERS = {
+  overview: async () => ({}),
+  servers: async () => { const [s, b, m] = await Promise.all([GET('/servers'), GET('/boxes'), GET('/modes')]);
+    if (!S.d.options) S.d.options = await GET('/server-options');
+    return { servers: s.servers, serverUrl: s.serverBackendUrl, defaultHost: s.defaultHost, boxes: b.boxes, backendUrl: b.backendUrl, modes: m.modes }; },
+  hosts: async () => { const [b, s] = await Promise.all([GET('/boxes'), GET('/servers')]); return { boxes: b.boxes, backendUrl: b.backendUrl, servers: s.servers }; },
+  players: async () => { const p = await GET('/players'); return { players: p.players, total: p.total }; },
+  matchmaking: async () => { const [m, t, c] = await Promise.all([GET('/modes'), GET('/tickets'), GET('/custom-matches')]); return { modes: m.modes, waiting: m.waiting, tickets: t.tickets, custom: c }; },
+  custom: async () => GET('/custom-matches'),
+  news: async () => GET('/news'),
+  ingame: async () => GET('/ingame-news'),
+  settings: async () => { const [s, a] = await Promise.all([GET('/settings'), fetch('/auth-mode').then(r => r.json())]); return { settings: s.settings, auth: a }; },
+};
+/* Why a server isn't running, with what to do - on every page until it is fixed or closed (a new reason shows again). */
+let alertSeen = new Set(), alertClosed = new Set(), alertHtml = null;
+function renderAlerts() {
+  const list = S.d.overview?.alerts || [], keyOf = a => a.id + ':' + a.code;
+  for (const a of list) if (!alertSeen.has(keyOf(a))) { alertSeen.add(keyOf(a)); if (a.level === 'crit') toast(`${a.title} - ${a.short || a.why}`, true); }
+  const live = new Set(list.map(keyOf));
+  alertSeen = new Set([...alertSeen].filter(k => live.has(k))); alertClosed = new Set([...alertClosed].filter(k => live.has(k)));
+  const html = list.filter(a => !alertClosed.has(keyOf(a))).map(a => `<section class="alert ${esc(a.level)}" role="${a.level === 'crit' ? 'alert' : 'status'}"><div class="a-ic">${ic(a.level === 'info' ? 'clock' : 'alert')}</div>
+    <div class="grow"><b>${esc(a.title)}</b>${a.host ? ` <span class="faint small">on ${esc(a.host)}</span>` : ''}<p>${esc(a.why)}</p>${a.tips?.length ? tipList(a.tips) : ''}</div>
+    <button class="btn ghost icon sm" data-act="alert-close" data-key="${esc(keyOf(a))}" aria-label="Close this notification">${ic('close')}</button></section>`).join('');
+  if (html !== alertHtml) { alertHtml = html; $('alerts').innerHTML = html; }
+}
+let timer = null;
+async function load(quiet = false) {
+  if (S.loading) return; S.loading = true;
+  const page = S.page;
+  try {
+    const [o, d] = await Promise.all([GET('/overview'), LOADERS[page]()]);
+    if (page !== S.page) return;
+    S.d.overview = o; if (page !== 'overview') S.d[page] = d; S.updatedAt = Date.now();
+    renderNav(); renderAlerts(); renderPage(quiet);
+    if (S.drawer && !S.drawer.form) renderDrawer();
+  } catch (e) {
+    if (!quiet) $('view').innerHTML = `<div class="card">${empty('alert', "Couldn't load this page", esc(e.message), `<button class="btn secondary sm" id="retry">${ic('refresh')}Try again</button>`)}</div>`;
+    if ($('retry')) $('retry').onclick = () => load();
+  } finally { S.loading = false; }
+}
+function schedule() { clearInterval(timer); timer = setInterval(() => { if (!S.paused && !document.hidden && !$('dlg').open) load(true); }, 5000); }
+setInterval(() => {
+  $('liveText').textContent = S.paused ? 'Paused' : S.updatedAt ? `Live · ${Math.max(0, Math.round((Date.now() - S.updatedAt) / 1000))}s` : 'Live';
+  $('live').classList.toggle('paused', S.paused);
+}, 1000);
+$('live').onclick = () => { S.paused = !S.paused; $('live').setAttribute('data-tip', S.paused ? 'Paused - click to resume live updates' : 'Refreshes every 5 s - click to pause'); toast(S.paused ? 'Live updates paused' : 'Live updates on'); if (!S.paused) load(true); };
+$('refresh').onclick = () => load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.paused) load(true); });
+
+function go(page) {
+  if (!PAGES.some(p => p[0] === page)) page = 'overview';
+  if (S.drawer) closeDrawer();
+  S.page = page; ls.set('rvAdm.page', page); $('app').classList.remove('nav-open');
+  const p = PAGES.find(x => x[0] === page);
+  $('pageTitle').textContent = p[1]; $('pageSub').textContent = p[3]; $('pageIcon').innerHTML = ic(p[2]); document.title = `${p[1]} · Backend Admin`;
+  renderNav(); $('view').innerHTML = skeletonFor(page); renderToolbar(); load(); schedule();
+}
+function skeletonFor(page) {
+  if (page === 'overview') return `<div class="kpis">${skel(98, 8)}</div><div class="ov-grid"><div class="stack">${skel(260)}${skel(220)}</div><div class="stack">${skel(240)}${skel(180)}</div></div>`;
+  if (page === 'servers' || page === 'hosts') return `<div class="srv-grid">${skel(280, 3)}</div>`;
+  return `${skel(48)}${skel(360)}`;
+}
+
+/* ================= server helpers ================= */
+const modeName = n => (S.d.servers?.modes || S.d.matchmaking?.modes)?.find(m => m.name === n)?.display ?? shortMode(n);
+const isBR = sv => /^(battleroyale|deathmatch|possession|snowballfight)-/.test(String(sv.modes?.[0] || ''));
+const healthOf = id => S.d.overview?.servers.find(s => s.id === id) ?? { seats: [] };
+const procOf = (sv, port) => sv.control?.seats?.find(x => x.port === port)?.instance ?? null;
+const FLOW = { 0: 'open', 1: 'waiting', 2: 'countdown', 3: 'inmatch', 4: 'ending' };
+// One status for a seat: its heartbeat stage when it reports; otherwise what the host's supervisor says.
+function seatState(sv, seat) {
+  if (seat.online) return FLOW[seat.flow] ?? 'open';
+  return seat.state ?? 'offline';   // worked out by the backend: switched off, stopped, starting, restarting...
+}
+const stateGroup = st => st === 'inmatch' || st === 'ending' ? 'inmatch' : ['open', 'waiting', 'countdown'].includes(st) ? 'running' : ['stopped', 'modeoff', 'notadded'].includes(st) ? 'stopped' : st === 'offline' ? 'offline' : 'transition';
+const botsText = sv => { const o = sv.options || {};
+  if (!isBR(sv)) return o.BotMode === 2 && o.SpawnBot ? `${o.SpawnBot} bots` : 'No bots';
+  if (isCustom(sv)) return `${o.CustomBots || 'No'} bots, unless the host picks`;
+  return o.BotMode === 1 ? `Fill to ${o.MatchTarget || 'community target'}${o.SweatyBots ? ', smarter bots' : ''}` : o.BotMode === 2 && o.SpawnBot ? `${o.SpawnBot} per match` : 'No bots'; };
+const isCustom = sv => !!sv.modes?.length && sv.modes.every(m => /-restricted$/.test(m));
+const bargeText = sv => isBR(sv) ? `${sv.options?.WaitingCountdown ?? 120}s countdown${sv.options?.LaunchWhenFull ? ', early when full' : ''}` : 'No barge';
+const hostName = id => (S.d.servers?.boxes || S.d.hosts?.boxes)?.find(b => b.id === id)?.name ?? id;
+function seatPower(sv, seat) {
+  if (!sv.control) return '';
+  const s = seat.spare ? 'spare' : 'main', label = `${sv.name}${seat.spare ? ' warm spare' : ''}`;
+  if (!sv.control.online) return `<span class="faint small" title="The host's box agent isn't connected">host offline</span>`;
+  const p = procOf(sv, seat.port);
+  if (!p) return `<span class="faint small" title="The supervisor on this host has no server on port ${seat.port}">${seat.spare ? 'not set up' : 'being added'}</span>`;
+  if (seat.state === 'modeoff' && !p.running) return `<span class="faint small" title="Switch ${esc((sv.modes || []).map(modeName).join(', '))} on under Matchmaking to start it">switched off</span>`;
+  return p.running
+    ? `<button class="btn ghost icon sm" data-power="restart" data-sv="${esc(sv.id)}" data-seat="${s}" data-tip="Restart" aria-label="Restart ${esc(label)}">${ic('refresh')}</button><button class="btn ghost icon sm" data-power="stop" data-sv="${esc(sv.id)}" data-seat="${s}" data-tip="Stop" aria-label="Stop ${esc(label)}">${ic('stop')}</button>`
+    : `<button class="btn secondary sm" data-power="start" data-sv="${esc(sv.id)}" data-seat="${s}" aria-label="Start ${esc(label)}">${ic('play')}Start</button>`;
+}
+function seatUptime(sv, seat) {
+  const p = sv.control?.online ? procOf(sv, seat.port) : null;
+  if (p?.running) return { v: dur(p.uptimeSec), tip: 'process uptime, from the host' };
+  if (seat.reportingSec != null) return { v: dur(seat.reportingSec), tip: 'reporting without a gap (connect a host for process uptime)' };
+  return { v: '-', tip: '' };
+}
+function serverMenu(sv) {
+  const ctl = !!sv.control?.online, both = sv.sparePort ? ' + spare' : '';
+  return menu([
+    { label: 'Details', icon: 'info', act: 'srv-open', data: { id: sv.id } },
+    { label: 'Edit settings', icon: 'gear', act: 'srv-settings', data: { id: sv.id } },
+    { label: 'Config file', icon: 'file', act: 'srv-config', data: { id: sv.id } },
+    ctl && '-',
+    ctl && { label: `Start server${both}`, icon: 'play', act: 'srv-power', data: { id: sv.id, power: 'start', seat: 'both' } },
+    ctl && { label: `Restart server${both}`, icon: 'refresh', act: 'srv-power', data: { id: sv.id, power: 'restart', seat: 'both' } },
+    ctl && { label: `Stop server${both}`, icon: 'stop', act: 'srv-power', data: { id: sv.id, power: 'stop', seat: 'both' } },
+    '-',
+    { label: 'Issue a new secret', icon: 'key', act: 'srv-secret', data: { id: sv.id } },
+    { label: 'Remove server', icon: 'trash', act: 'srv-remove', data: { id: sv.id }, danger: true },
+  ], `Actions for ${sv.name}`);
+}
+
+/* ================= toolbars (built once per page; refreshes keep them) ================= */
+function renderToolbar() {
+  const t = $('toolbar');
+  if (S.page === 'servers') {
+    const u = S.ui.servers;
+    t.innerHTML = `<div class="toolbar">
+      <div class="search">${ic('search')}<input type="search" id="srvQ" placeholder="Search name, address, region   /" value="${esc(u.q)}" aria-label="Search servers"></div>
+      <select id="srvStatus" aria-label="Filter by status"><option value="all">All statuses</option><option value="running">Running</option><option value="inmatch">In match</option><option value="transition">Starting / restarting</option><option value="stopped">Stopped</option><option value="offline">Offline</option></select>
+      <select id="srvMode" aria-label="Filter by mode"><option value="all">All modes</option></select>
+      <select id="srvSort" aria-label="Sort servers"><option value="name">Sort by name</option><option value="players">Sort by players</option><option value="status">Sort by status</option><option value="heartbeat">Sort by last heartbeat</option></select>
+      <div class="grow"></div>
+      <div class="seg" role="group" aria-label="View"><button aria-pressed="${u.view === 'grid'}" data-view="grid" title="Grid">${ic('cards')}<span class="hide-sm">Grid</span></button><button aria-pressed="${u.view === 'table'}" data-view="table" title="Table">${ic('rows')}<span class="hide-sm">Table</span></button></div>
+      <button class="btn" data-act="srv-add">${ic('plus')}Add server</button></div>`;
+    $('srvStatus').value = u.status; $('srvSort').value = u.sort;
+    $('srvQ').oninput = debounce(() => { u.q = $('srvQ').value.trim().toLowerCase(); pServers(); }, 150);
+    $('srvStatus').onchange = () => { u.status = $('srvStatus').value; pServers(); };
+    $('srvMode').onchange = () => { u.mode = $('srvMode').value; pServers(); };
+    $('srvSort').onchange = () => { u.sort = $('srvSort').value; pServers(); };
+  } else if (S.page === 'hosts') {
+    t.innerHTML = `<div class="toolbar"><span class="muted small">A host runs the server kit's supervisor and the box agent, which connects out to this backend - nothing on the host has to be opened.</span><div class="grow"></div><button class="btn" data-act="host-add">${ic('plus')}Add host</button></div>`;
+  } else if (S.page === 'players') {
+    const u = S.ui.players;
+    t.innerHTML = `<div class="toolbar"><div class="search">${ic('search')}<input type="search" id="plQ" placeholder="Search name or number   /" value="${esc(u.q)}" aria-label="Search players"></div><div class="chips" id="plChips" role="group" aria-label="Filter players"></div></div>`;
+    $('plQ').oninput = debounce(() => { u.q = $('plQ').value.trim().toLowerCase(); pPlayers(); }, 120);
+  } else t.innerHTML = '';
+}
+
+/* ================= pages ================= */
+let lastPointer = 0;
+document.addEventListener('pointerdown', () => { lastPointer = Date.now(); }, true);
+function renderPage(quiet = false) {
+  const fn = { overview: pOverview, servers: pServers, hosts: pHosts, players: pPlayers, matchmaking: pMatchmaking, custom: pCustom, news: pNews, ingame: pIngame, settings: pSettings }[S.page];
+  if (quiet && ['news', 'ingame', 'settings'].includes(S.page)) return;           // never redraw a form someone is filling in
+  if (quiet && document.querySelector('.menu.open')) return;            // nor under an open menu
+  if (quiet && Date.now() - lastPointer < 2500) return;                 // nor right under a click (a switch flipped as the table is replaced)
+  const y = window.scrollY; fn(); if (quiet) window.scrollTo(0, y);
+}
+
+function pOverview() {
+  const o = S.d.overview; if (!o) return;
+  const off = o.seats.down, problems = (o.events.warn || 0) + (o.events.error || 0);
+  const lobbies = o.servers.reduce((a, s) => a + s.seats.filter(x => x.online && x.flow <= 2 && x.joinable).length, 0);
+  $('view').innerHTML = `
+    <div class="kpis">
+      ${kpi('server', 'Game servers', `${o.servers.length}<small> · ${plural(o.seats.total, 'instance')}</small>`, `<b class="g">${o.seats.online} running</b> · ${off ? `<b class="c">${off} offline</b>` : '0 offline'}${o.seats.resting ? ` · ${o.seats.resting} off` : ''}`)}
+      ${kpi('cpu', 'Host machines', `${o.hosts.connected}<small> / ${o.hosts.total}</small>`, o.hosts.total ? (o.hosts.connected === o.hosts.total ? 'all connected' : `<b class="w">${o.hosts.total - o.hosts.connected} not connected</b>`) : 'none added yet')}
+      ${kpi('users', 'Players online', o.online, `${o.inGame} in a server · ${o.registered} registered`)}
+      ${kpi('swordsdot', 'Active matches', o.seats.inMatch, `${plural(lobbies, 'open lobby', 'open lobbies')}`)}
+      ${kpi('clock', 'In matchmaking', o.queued, o.queued ? Object.entries(o.waiting).map(([k, v]) => `${v} ${esc(shortMode(k))}`).join(' · ') : 'nobody queued')}
+      ${kpi('activity', 'Backend uptime', dur(o.uptimeSec), `since ${new Date(Date.now() - o.uptimeSec * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`)}
+      ${kpi('alert', 'Problems · 24 h', problems, problems ? `<b class="c">${o.events.error || 0} errors</b> · <b class="w">${o.events.warn || 0} warnings</b>` : 'no warnings or errors')}
+      ${kpi('ban', 'Blocked players', o.blocked, o.blocked ? 'kept out of sign-in and servers' : 'none blocked')}
+    </div>
+    <div class="ov-grid">
+      <div class="stack">
+        ${o.custom?.matches.length ? card('Custom matches', `<div class="tbl-wrap"><table class="tbl"><tbody>${o.custom.matches.map(m => `<tr><td><b class="mono">${esc(m.code)}</b></td><td>${esc(m.label)}</td><td>${CM_STATE[m.state]?.() || ''}</td><td>${meter(m.players, m.maxPlayers)}</td></tr>`).join('')}</tbody></table></div>`, { flush: true, actions: '<button class="btn ghost sm" data-go="custom">Manage</button>' }) : ''}
+        ${card('Server fleet', o.servers.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Server</th><th>Status</th><th>Players</th><th class="hide-sm">Heartbeat</th></tr></thead><tbody>
+          ${o.servers.map(s => s.seats.map((seat, i) => { const st = seat.online ? FLOW[seat.flow] ?? 'open' : seat.state ?? 'offline';
+            return `<tr class="${i ? 'sub' : ''}"><td>${i ? `<span class="muted small">Warm spare</span> <span class="faint mono">:${seat.port}</span>` : `<b>${esc(s.name)}</b> <span class="faint mono">:${seat.port}</span>`}</td>
+              <td>${pill(st)}</td><td>${meter(seat.players, seat.maxPlayers)}</td><td class="muted small hide-sm num">${ago(seat.lastSeenSec)}</td></tr>`; }).join('')).join('')}
+          </tbody></table></div>` : empty('server', 'No game servers yet', 'Add one so players have somewhere to play.', `<button class="btn sm" data-go="servers">${ic('plus')}Add a server</button>`),
+          { sub: `${o.seats.online} running${off ? `, ${off} not reporting` : ''}${o.seats.resting ? `, ${o.seats.resting} off` : ''}`, flush: true, actions: `<button class="btn ghost sm" data-go="servers">Manage servers</button>` })}
+        ${card('Recent activity', o.recent.length ? feed(o.recent) : empty('activity', 'Nothing yet', 'Server, match, host and admin events show here.'), { flush: true, sub: 'since the backend started' })}
+      </div>
+      <div class="stack">
+        ${card('System health', `<ul class="checks">${o.checks.map(c => `<li class="${c.level}"><span class="c-i">${ic(c.level === 'ok' ? 'check' : c.level === 'warn' ? 'alert' : 'x')}</span><div class="grow"><b>${esc(c.label)}</b> <span class="sr">${c.level === 'ok' ? 'OK' : c.level}</span><div class="small muted">${esc(c.detail)}</div></div></li>`).join('')}</ul>`, { flush: true })}
+        ${card('Recent problems', o.problems.length ? feed(o.problems) : empty('check', 'All clear', 'No warnings or errors since the backend started.'), { flush: true })}
+        ${card('Recent matches', o.results.length ? `<ul class="feed">${o.results.slice(0, 6).map(r => { const w = (r.players || []).find(p => p.placement === 1);
+          return `<li><span class="ev-i info">${ic('trophy')}</span><div><b>${esc(r.server)}</b> <span class="muted">· ${esc(shortMode(r.mode))}</span><div class="small muted">${r.humans} player(s) + ${r.bots} bots${w ? ` · won by ${esc(w.name)}` : ''}</div></div><time>${esc(agoIso(r.at))}</time></li>`; }).join('')}</ul>`
+          : empty('trophy', 'No matches yet', 'Results show up when a server reports the end of a match.'), { flush: true })}
+      </div>
+    </div>`;
+}
+const EV_ICON = { match: 'swordsdot', host: 'cpu', admin: 'edit', player: 'users', security: 'lock', matchmaking: 'clock', server: 'server', backend: 'activity' };
+const feed = list => `<ul class="feed">${list.map(e => `<li><span class="ev-i ${e.level}">${ic(e.level === 'error' ? 'x' : e.level === 'warn' ? 'alert' : EV_ICON[e.kind] || 'dot')}</span><div>${esc(e.text)}${e.level !== 'info' ? `<span class="sr"> (${e.level})</span>` : ''}</div><time title="${esc(new Date(e.at).toLocaleString())}">${agoMs(e.at)}</time></li>`).join('')}</ul>`;
+
+function pServers() {
+  const d = S.d.servers; if (!d) return;
+  const u = S.ui.servers;
+  const modeSel = $('srvMode');
+  if (modeSel && modeSel.options.length <= 1) { modeSel.innerHTML = `<option value="all">All modes</option>` + d.modes.filter(m => !m.restricted).map(m => `<option value="${esc(m.name)}">${esc(m.display)}</option>`).join(''); modeSel.value = u.mode; }
+  const rows = d.servers.map(sv => ({ sv, seats: healthOf(sv.id).seats.map(seat => ({ ...seat, state: seatState(sv, seat) })) }));
+  const rank = { inmatch: 0, running: 1, transition: 2, stopped: 3, offline: 4 };
+  const total = r => r.seats.reduce((a, s) => a + s.players, 0);
+  const list = rows.filter(({ sv, seats }) => (!u.q || `${sv.name} ${sv.ip}:${sv.port} ${sv.region} ${sv.id}`.toLowerCase().includes(u.q))
+    && (u.mode === 'all' || (sv.modes || []).includes(u.mode))
+    && (u.status === 'all' || seats.some(s => stateGroup(s.state) === u.status)))
+    .sort({ name: (a, b) => a.sv.name.localeCompare(b.sv.name), players: (a, b) => total(b) - total(a),
+      status: (a, b) => Math.min(...a.seats.map(s => rank[stateGroup(s.state)])) - Math.min(...b.seats.map(s => rank[stateGroup(s.state)])),
+      heartbeat: (a, b) => (a.seats[0]?.lastSeenSec ?? 1e9) - (b.seats[0]?.lastSeenSec ?? 1e9) }[u.sort]);
+  if (!d.servers.length) { $('view').innerHTML = `<div class="card">${empty('server', 'No game servers yet', 'Add your first server. Pick its host and its Config file gets there by itself - or copy the file over by hand.', `<button class="btn" data-act="srv-add">${ic('plus')}Add server</button>`)}</div>`; return; }
+  const head = `<div class="small muted">${plural(list.length, 'server')}${list.length !== d.servers.length ? ` of ${d.servers.length}` : ''} · game servers reach this backend at <span class="mono">${esc(d.serverUrl)}</span></div>`;
+  if (!list.length) { $('view').innerHTML = head + `<div class="card">${empty('search', 'No servers match', 'Try another search or filter.')}</div>`; return; }
+  if (u.view === 'table') {
+    $('view').innerHTML = head + `<section class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Server</th><th>Status</th><th>Players</th><th class="hide-sm">Mode</th><th class="hide-sm">Region · host</th><th class="hide-sm">Uptime</th><th class="hide-sm">Heartbeat</th><th class="act"><span class="sr">Actions</span></th></tr></thead><tbody>
+      ${list.map(({ sv, seats }) => seats.map((seat, i) => { const up = seatUptime(sv, seat);
+        return `<tr class="${i ? 'sub' : ''}"><td>${i ? `<span class="muted small">Warm spare</span> <span class="faint mono">:${seat.port}</span>` : `<button class="btn link" data-act="srv-open" data-id="${esc(sv.id)}">${esc(sv.name)}</button><div class="faint mono">${esc(sv.ip)}:${seat.port}</div>`}</td>
+          <td>${pill(seat.state)}</td><td>${meter(seat.players, seat.maxPlayers)}</td>
+          <td class="hide-sm">${i ? '' : (sv.modes || []).map(m => `<span class="tag">${esc(modeName(m))}</span>`).join(' ')}</td>
+          <td class="hide-sm small">${i ? '' : `${esc(sv.region)}<div class="faint">${sv.box ? esc(hostName(sv.box)) : 'no host'}</div>`}</td>
+          <td class="hide-sm small num" ${up.tip ? `title="${esc(up.tip)}"` : ''}>${up.v}</td><td class="hide-sm small muted num">${ago(seat.lastSeenSec)}</td>
+          <td class="act"><span class="seat-acts">${seatPower(sv, seat)}${i ? '' : serverMenu(sv)}</span></td></tr>`; }).join('')).join('')}
+      </tbody></table></div></section>`;
+    return;
+  }
+  $('view').innerHTML = head + `<div class="srv-grid">${list.map(({ sv, seats }) => `<section class="card srv" aria-label="${esc(sv.name)}">
+    <div class="srv-h"><div class="grow"><button class="btn link" data-act="srv-open" data-id="${esc(sv.id)}">${esc(sv.name)}</button><div class="faint mono">${esc(sv.ip)}:${sv.port}${sv.sparePort ? ` · spare :${sv.sparePort}` : ''}</div></div>
+      ${(sv.modes || []).map(m => `<span class="tag">${esc(modeName(m))}</span>`).join(' ')}${serverMenu(sv)}</div>
+    ${seats.map(seat => { const up = seatUptime(sv, seat), p = sv.control?.online ? procOf(sv, seat.port) : null;
+      return `<div class="seat"><div class="seat-l"><b>${seat.spare ? 'Warm spare' : 'Main'}</b><span class="mono faint">:${seat.port}</span>${pill(seat.state)}</div><div class="seat-acts">${seatPower(sv, seat)}</div>
+      ${meter(seat.players, seat.maxPlayers)}
+      <div class="seat-meta"><span ${up.tip ? `title="${esc(up.tip)}"` : ''}>${ic('clock')} up ${up.v}</span><span>${ic('activity')} heartbeat ${ago(seat.lastSeenSec)}</span>${p?.crashes ? `<span style="color:var(--warn)">${ic('alert')} ${plural(p.crashes, 'crash', 'crashes')}</span>` : ''}${p?.waitingToRestart ? `<span>${ic('refresh')} restarts when empty</span>` : ''}</div></div>`; }).join('')}
+    <div class="srv-f"><span title="Region">${ic('flag')}<b>${esc(sv.region)}</b></span><span title="Host">${ic('cpu')}<b>${sv.box ? esc(hostName(sv.box)) : 'no host'}</b></span><span title="Bots">${ic('bot')}<b>${esc(botsText(sv))}</b></span><span title="Barge">${ic('clock')}<b>${esc(bargeText(sv))}</b></span></div>
+  </section>`).join('')}</div>`;
+}
+
+function pHosts() {
+  const d = S.d.hosts; if (!d) return;
+  if (!d.boxes.length) { $('view').innerHTML = `<div class="card">${empty('cpu', 'No hosts yet', 'Add the machine your game servers run on and run the box agent there. You can then start, stop and restart servers from this panel, and new settings reach them by themselves.', `<button class="btn" data-act="host-add">${ic('plus')}Add host</button>`)}</div>`; return; }
+  $('view').innerHTML = `<div class="host-grid">${d.boxes.map(b => { const h = b.host, mine = d.servers.filter(s => s.box === b.id);
+    const st = !b.online ? (b.lastSeenSec == null ? 'never' : 'disconnected') : b.supervisorUp ? 'connected' : 'nosup';
+    const memPct = h?.memTotalMb ? h.memUsedMb / h.memTotalMb * 100 : null;
+    return `<section class="card" aria-label="${esc(b.name)}">
+      <div class="card-h"><div class="grow"><h2>${esc(b.name)}</h2><div class="small faint">${h?.hostname ? esc(h.hostname) + ' · ' : ''}<span class="mono">${esc(b.id)}</span>${b.agent ? ' · ' + esc(b.agent) : ''}</div></div>${pill(st)}${menu([
+        { label: 'Issue a new key', icon: 'key', act: 'host-key', data: { id: b.id } }, '-', { label: 'Remove host', icon: 'trash', act: 'host-remove', data: { id: b.id }, danger: true }], `Actions for ${b.name}`)}</div>
+      <div class="card-b stack" style="gap:14px">
+        ${b.online && h ? `<div class="metrics">
+          <div class="metric"><div class="m-l"><span>CPU${h.cpus ? ` · ${h.cpus} cores` : ''}</span><b>${h.cpuPct == null ? '-' : Math.round(h.cpuPct) + '%'}</b></div>${pctMeter(h.cpuPct, h.cpuPct == null ? '' : `${Math.round(h.cpuPct)}%`, 'CPU use')}</div>
+          <div class="metric"><div class="m-l"><span>Memory</span><b>${h.memTotalMb ? `${(h.memUsedMb / 1024).toFixed(1)} / ${(h.memTotalMb / 1024).toFixed(1)} GB` : '-'}</b></div>${pctMeter(memPct, memPct == null ? '' : `${Math.round(memPct)}%`, 'Memory use')}</div>
+        </div>` : b.online ? `<div class="small muted">${ic('info')} This box agent doesn't report machine stats - update it to box-agent 2.</div>` : ''}
+        <dl class="kv">
+          <dt>Last heartbeat</dt><dd class="num">${ago(b.lastSeenSec)}</dd>
+          ${h ? `<dt>Addresses</dt><dd class="mono">${esc((h.addresses || []).join(', ') || '-')}</dd><dt>Host uptime</dt><dd class="num">${dur(h.uptimeSec)}</dd><dt>System</dt><dd>${esc(h.platform || '-')}</dd>${h.load ? `<dt>Load average</dt><dd class="num">${h.load.join(' · ')}</dd>` : ''}` : ''}
+          <dt>Network</dt><dd class="faint">not measured by the box agent</dd>
+          <dt>Servers here</dt><dd>${mine.length ? mine.map(s => `<span class="tag">${esc(s.name)}</span>`).join(' ') : '<span class="faint">none yet - pick this host in a server\'s settings</span>'}</dd>
+        </dl>
+      </div>
+      ${b.instances.length ? `<div class="tbl-wrap" style="border-top:1px solid var(--line)"><table class="tbl"><thead><tr><th>Instance</th><th>Port</th><th>State</th><th class="num">Players</th><th>Uptime</th></tr></thead><tbody>
+        ${b.instances.map(i => `<tr><td class="mono">${esc(i.id)}</td><td class="mono">${i.port}</td><td>${i.held ? pill('stopped') : i.running ? pill('open', 'Running') : (i.relaunchPending ? pill('restarting') : pill('stopped', 'Not running'))}${i.crashes ? ` <span class="small" style="color:var(--warn)">${plural(i.crashes, 'crash', 'crashes')}</span>` : ''}</td><td class="num">${i.players}</td><td class="num small">${i.running ? dur(i.uptimeSec) : '-'}</td></tr>`).join('')}
+      </tbody></table></div>` : ''}
+      ${b.results.length ? `<div class="card-f small muted">${ic(b.results[0].ok ? 'check' : 'alert')} Last command: ${esc(b.results[0].label)} - ${b.results[0].ok ? esc({ start: 'started', stop: 'stopped', restart: 'restarted', config: 'new settings delivered' }[b.results[0].kind] || 'done') : `<b style="color:var(--crit)">failed</b>: ${esc(b.results[0].message)}`} · ${agoMs(b.results[0].at)}${b.pending ? ` · ${b.pending} waiting` : ''}</div>` : b.pending ? `<div class="card-f small muted">${plural(b.pending, 'command')} waiting for the agent</div>` : ''}
+    </section>`; }).join('')}</div>`;
+}
+
+const P_FILTERS = [['all', 'All'], ['online', 'Online'], ['in-game', 'In a server'], ['queued', 'Queued'], ['blocked', 'Blocked'], ['launcher', 'Launcher'], ['game', 'Game only']];
+const plMatch = (p, f) => f === 'all' || (f === 'online' && ['online', 'in-game', 'queued'].includes(p.status)) || p.status === f || (f === 'launcher' && p.launcher) || (f === 'game' && !p.launcher);
+const plState = p => ({ blocked: 'blocked', queued: 'queued', 'in-game': 'ingame', online: 'online', offline: 'away' })[p.status] ?? 'away';
+function pPlayers() {
+  const d = S.d.players; if (!d) return;
+  const u = S.ui.players;
+  if ($('plChips')) $('plChips').innerHTML = P_FILTERS.map(([k, l]) => `<button class="chip" data-pfilter="${k}" aria-pressed="${u.filter === k}">${l}<span class="n">${d.players.filter(p => plMatch(p, k)).length}</span></button>`).join('');
+  if (!d.players.length) { $('view').innerHTML = `<div class="card">${empty('users', 'No players yet', 'Accounts appear here when players register in your launcher or sign in from the game.')}</div>`; return; }
+  const order = { 'in-game': 0, queued: 1, online: 2, offline: 3, blocked: 4 };
+  const list = d.players.filter(p => plMatch(p, u.filter) && (!u.q || p.name.toLowerCase().includes(u.q) || String(p.number).includes(u.q)))
+    .sort((a, b) => ({ name: () => a.name.localeCompare(b.name), status: () => (order[a.status] - order[b.status]) || (Date.parse(b.lastSeen || 0) - Date.parse(a.lastSeen || 0)),
+      joined: () => Date.parse(a.createdAt || 0) - Date.parse(b.createdAt || 0), seen: () => Date.parse(b.lastSeen || 0) - Date.parse(a.lastSeen || 0) }[u.sort]()) * u.dir);
+  $('view').innerHTML = `<section class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr>${sortTh('players', 'name', 'Player')}${sortTh('players', 'status', 'Status')}<th class="hide-sm">Where</th><th class="hide-sm">Account</th>${sortTh('players', 'joined', 'Joined', 'hide-sm')}${sortTh('players', 'seen', 'Last seen')}<th class="act"><span class="sr">Actions</span></th></tr></thead><tbody>
+    ${list.length ? list.map(p => `<tr class="click" data-player="${esc(p.name)}" tabindex="0" aria-label="${esc(p.name)} - open details"><td><div class="who"><div class="avatar" aria-hidden="true">${esc(initials(p.name))}</div><div class="ellipsis"><b>${esc(p.name)}</b><div class="faint small num">#${esc(p.number)}</div></div></div></td>
+      <td>${pill(plState(p))}</td><td class="small hide-sm">${p.where ? `${esc(p.where.server)}${p.where.inMatch ? ' · in match' : ''}` : '<span class="faint">-</span>'}</td>
+      <td class="hide-sm"><span class="tag">${p.launcher ? 'Launcher' : 'Game only'}</span></td><td class="small muted hide-sm">${esc(agoIso(p.createdAt))}</td><td class="small muted">${p.online ? 'now' : esc(agoIso(p.lastSeen))}</td>
+      <td class="act">${menu([{ label: 'Details', icon: 'info', act: 'pl-open', data: { name: p.name } }, { label: 'Rename', icon: 'edit', act: 'pl-rename', data: { name: p.name } }, '-',
+        p.blocked ? { label: 'Unblock', icon: 'check', act: 'pl-block', data: { name: p.name, on: '0' } } : { label: 'Block', icon: 'ban', act: 'pl-block', data: { name: p.name, on: '1' }, danger: true }], `Actions for ${p.name}`)}</td></tr>`).join('')
+      : `<tr><td colspan="7">${empty('search', 'No players match', 'Try another search or filter.')}</td></tr>`}
+  </tbody></table></div><div class="card-f small muted">${list.length} shown · ${d.total} registered${d.players.length < d.total ? ` (list limited to ${d.players.length})` : ''}</div></section>`;
+}
+
+// Custom matches: every one running, with its code, players and End match.
+const CM_STATE = { lobby: () => pill('waiting', 'Lobby open'), inmatch: () => pill('inmatch'), preparing: () => pill('starting', 'Getting ready'), offline: () => pill('offline', 'Server offline') };
+const cmInvite = code => `Join my Rumbleverse custom match: in the game open Settings > Social > Join, or the launcher's Custom match page, and enter ${code}`;
+function customMatchCard(m) {
+  return `<section class="card cm-card" aria-label="Custom match ${esc(m.code)}">
+    <div class="card-h"><div class="grow"><h2>${esc(m.label)}</h2><div class="small faint">made by ${esc(m.host)} · ${dur(m.ageSec)} ago</div></div>${CM_STATE[m.state]?.() || ''}</div>
+    <div class="card-b stack" style="gap:14px">
+      <div class="row" style="justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div class="small faint">Code</div><b class="mono cm-code">${esc(m.code.slice(0, 3))} ${esc(m.code.slice(3))}</b></div>
+        <div class="row" style="gap:8px"><button class="btn secondary sm" data-act="copy-text" data-text="${esc(m.code)}">${ic('copy')}Copy code</button><button class="btn secondary sm" data-act="copy-text" data-text="${esc(cmInvite(m.code))}">${ic('send')}Copy invite</button></div></div>
+      ${meter(m.players, m.maxPlayers)}
+      <dl class="kv"><dt>Server</dt><dd>${esc(m.server)} <span class="faint mono small">${esc(m.address)}</span></dd>
+        <dt>Bots</dt><dd>${m.bots || 'none'}</dd><dt>Time to join</dt><dd>${dur(m.countdown)}${m.launchWhenFull ? ', or when full' : ''}${m.launchIn > 0 ? ` · starts in <b>${m.launchIn}s</b>` : ''}</dd>
+        ${m.names.length ? `<dt>Joined</dt><dd>${m.names.map(esc).join(', ')}</dd>` : ''}</dl>
+      <div><button class="btn danger sm" data-act="cm-end" data-code="${esc(m.code)}" data-players="${m.players}">${ic('stop')}End match</button></div>
+    </div></section>`;
+}
+function pCustom() {
+  const c = S.d.custom; if (!c) return;
+  const up = c.servers.filter(x => x.online).length, free = c.servers.filter(x => x.free).length, on = c.modes.filter(m => m.enabled);
+  const add = `<button class="btn ${c.servers.length ? 'secondary' : ''}" data-act="mm-quick" data-mode="custom-match">${ic('plus')}Add server</button>`;
+  const create = `<button class="btn" data-act="cm-new" ${free ? '' : 'disabled title="Wait until a custom-match server is free"'}>${ic('plus')}New custom match</button>`;
+  $('view').innerHTML = `
+    <div class="kpis">
+      ${kpi('play', 'Running now', c.matches.length, c.matches.length ? `${c.matches.filter(m => m.state === 'inmatch').length} in a match` : 'none')}
+      ${kpi('users', 'Players in them', c.matches.reduce((a, m) => a + m.players, 0), 'players, without bots')}
+      ${kpi('server', 'Servers running', `${up}<small> / ${c.servers.length}</small>`, c.servers.length ? `${free} free for a new match` : 'add one to start')}
+      ${kpi('swords', 'Modes on', `${on.length}<small> / ${c.modes.length}</small>`, 'switch them on Matchmaking')}
+    </div>
+    <div class="row" style="justify-content:space-between;margin:2px 0 -4px"><h2 style="margin:0;font-size:16px">Live now</h2><div class="row" style="gap:8px">${c.servers.length ? create : ''}</div></div>
+    ${!free && c.servers.some(x => x.restarting) ? `<div class="card"><div class="card-b small">${ic('clock')} The custom-match server is restarting after its match and is free again in about a minute. You don't need another server.</div></div>` : ''}
+    ${c.matches.length ? `<div class="host-grid">${c.matches.map(customMatchCard).join('')}</div>`
+      : `<div class="card">${!c.servers.length ? empty('flag', 'No custom-match server yet', 'It runs private matches with a 6-digit code: Solos, Duos, Trios and Squads, one match at a time.', add)
+        : empty('flag', 'No custom match running', "Players create one in the launcher (Custom match) or in the game (Settings > Social). Or create one here.")}</div>`}
+    ${c.servers.length ? card('Custom-match servers', `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Server</th><th>Status</th><th class="num">Players</th><th>Match</th></tr></thead><tbody>
+      ${c.servers.map(x => `<tr><td><b>${esc(x.name)}</b> <span class="faint mono small">${esc(x.address)}</span></td><td>${!x.on ? pill('modeoff') : x.restarting ? pill('restarting') : !x.online ? pill('offline') : x.stopping ? pill('ending') : x.code ? pill('inmatch', 'In use') : x.free ? pill('open', 'Free') : pill('restarting', 'Getting ready')}</td><td class="num">${x.players}</td><td>${x.code ? `<span class="mono">${esc(x.code)}</span>` : '<span class="faint">-</span>'}</td></tr>`).join('')}</tbody></table></div>`,
+      { flush: true, sub: 'one match at a time each', actions: add.replace('class="btn secondary"', 'class="btn secondary sm"') }) : ''}
+    ${c.recent.length ? card('Recently ended', `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Code</th><th>Mode</th><th>Made by</th><th>Ended</th><th class="hide-sm">Lasted</th><th>Why</th></tr></thead><tbody>
+      ${c.recent.map(r => `<tr><td class="mono">${esc(r.code)}</td><td>${esc(r.label)}</td><td>${esc(r.host)}</td><td class="small">${ago(r.agoSec)}</td><td class="hide-sm small">${dur(r.lastedSec)}</td><td class="small muted">${esc(r.why)}</td></tr>`).join('')}</tbody></table></div>`, { flush: true, sub: 'since the backend started' }) : ''}`;
+}
+function pMatchmaking() {
+  const d = S.d.matchmaking, o = S.d.overview; if (!d || !o) return;
+  const seatsFor = m => o.servers.filter(s => s.modes.includes(m.name)).flatMap(s => s.seats);
+  const open = d.tickets.filter(t => ['QUEUED', 'SEARCHING'].includes(t.status));
+  const shown = S.ui.tickets.show === 'open' ? open : d.tickets;
+  const groups = [['Battle Royale', d.modes.filter(m => !m.restricted && m.type !== 'Playground')], ['Playground', d.modes.filter(m => m.type === 'Playground')], ['Custom matches', d.modes.filter(m => m.restricted)]];
+  $('view').innerHTML = `
+    <div class="kpis">
+      ${kpi('clock', 'Players in matchmaking', o.queued, open.length ? plural(open.length, 'open ticket') : 'nobody queued')}
+      ${kpi('swords', 'Modes on', d.modes.filter(m => m.enabled).length + `<small> / ${d.modes.length}</small>`, 'switch them below')}
+      ${kpi('swordsdot', 'Active matches', o.seats.inMatch, 'servers in a match now')}
+      ${kpi('server', 'Open lobbies', o.servers.reduce((a, s) => a + s.seats.filter(x => x.online && x.flow <= 2 && x.joinable).length, 0), 'servers taking players now')}
+    </div>
+    ${card('Modes', `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Mode</th><th class="hide-sm">Teams</th><th>Servers</th><th class="num">Waiting</th><th class="act">On</th></tr></thead><tbody>
+      ${groups.filter(g => g[1].length).map(([g, list]) => `<tr class="grp"><td colspan="5">${esc(g)}${g === 'Custom matches' && !d.custom.servers.length ? ` <button class="btn sm" style="margin-left:10px;text-transform:none;letter-spacing:0" data-act="mm-quick" data-mode="custom-match">${ic('plus')}Add server</button>` : ''}</td></tr>` + list.map(m => { const seats = seatsFor(m), up = seats.filter(x => x.online).length;
+        return `<tr><td><b>${esc(m.display)}</b>${m.restricted ? ' <span class="tag">Custom</span>' : ''} <span class="faint mono small hide-sm">${esc(m.name)}</span></td><td class="hide-sm small">${m.teamSize > 1 ? `teams of ${m.teamSize}` : 'solo'}</td>
+          <td class="small">${seats.length ? `${up} of ${seats.length} running` : m.restricted ? (d.custom.servers.length ? '' : `<span style="color:var(--warn)">${ic('alert')} no server</span>`) : `<span style="color:var(--warn)">${ic('alert')} no server</span> <button class="btn sm" style="margin-left:6px" data-act="mm-quick" data-mode="${esc(m.name)}" title="Adds a ${esc(m.display)} server on your host with its address and a free port, and switches the mode on">${ic('plus')}Add server</button>`}</td>
+          <td class="num">${d.waiting[m.name] || 0}</td><td class="act">${sw(`data-mode="${esc(m.name)}"`, m.enabled, `${m.display} (${g}) on`)}</td></tr>`; }).join('')).join('')}
+    </tbody></table></div>`, { flush: true, sub: 'off = hidden in the game; its servers stop on connected hosts (after their match)' })}
+    ${card('Tickets', shown.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Players</th><th>Mode</th><th>Status</th><th class="hide-sm">Age</th><th class="hide-sm">Placed on</th></tr></thead><tbody>
+      ${shown.map(t => `<tr><td><b>${esc(t.players.join(', '))}</b>${t.players.length > 1 ? ` <span class="faint small">party of ${t.players.length}</span>` : ''}</td><td>${esc(modeName(t.mode))}</td><td>${pill(t.status)}${t.reason && t.status !== 'COMPLETED' ? ` <span class="small faint">${esc(t.reason)}</span>` : ''}</td><td class="hide-sm num small">${dur(t.ageSec)}</td><td class="hide-sm small">${esc(t.placedOn || '-')}</td></tr>`).join('')}
+    </tbody></table></div>` : empty('clock', S.ui.tickets.show === 'open' ? 'Nobody is queued' : 'No tickets yet', 'Tickets appear when players press Play in the game.'),
+      { flush: true, actions: `<div class="seg" role="group" aria-label="Tickets to show"><button aria-pressed="${S.ui.tickets.show === 'open'}" data-tshow="open">Open</button><button aria-pressed="${S.ui.tickets.show === 'all'}" data-tshow="all">Recent</button></div>` })}`;
+}
+
+/* In-game news: the game's own main-menu notices. S.ui.ig = the working copy until Save. */
+function pIngame() {
+  const d = S.d.ingame; if (!d) return;
+  if (!d.available) { $('view').innerHTML = card('In-game news', empty('alert', 'The notice files are missing', 'UIMessageInterface/NewNotices.json is not in title storage.')); return; }
+  if (!S.ui.ig || S.ui.igFrom !== d.savedAt) { S.ui.ig = structuredClone({ items: d.items, settings: d.settings }); S.ui.igFrom = d.savedAt; }
+  const w = S.ui.ig, pics = d.pictures, prio = d.priorities;
+  const picName = path => pics.find(p => p.path === path)?.name || (path.split('/').pop().split('.')[0].replace(/_/g, ' ') || 'Original picture');
+  const picOpts = cur => { const all = pics.some(p => p.path === cur) || !cur ? pics : [{ path: cur, name: picName(cur) + ' (original)' }, ...pics];
+    return all.map(p => `<option value="${esc(p.path)}" ${p.path === cur ? 'selected' : ''}>${esc(p.name)}</option>`).join(''); };
+  const dt = iso => iso ? new Date(iso).toISOString().slice(0, 16) : '';
+  const variant = path => 'v' + ([...String(path)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 4);   // a look per picture
+  const shown = w.items.filter(n => n.on).length;
+  const gameField = (i, k, label) => `<label class="f">${label} (the game's own text, translated by the game)<div class="gametext"><span>The game's own text</span><button class="btn secondary sm" data-act="ig-own" data-i="${i}" data-k="${k}">${ic('edit')}Write my own</button></div></label>`;
+  const item = (n, i) => `<section class="card notice ${n.on ? 'on' : 'off'}">
+      <div class="n-art ${variant(n.picture)}" id="art${i}"><b>Notice ${i + 1}</b><span>${esc(picName(n.picture))}</span></div>
+      <div>
+        <div class="n-head"><h3>${esc(n.title || (n.titleIsGame ? `Notice ${i + 1} (the game's own text)` : `Notice ${i + 1}`))}</h3>
+          ${sw(`data-ig="on" data-i="${i}"`, n.on, 'Shown in the game')}<span class="small n-state" style="min-width:52px">${n.on ? 'Shown' : 'Hidden'}</span>
+          ${i > 0 ? `<button class="btn secondary icon sm" data-act="ig-up" data-i="${i}" title="Move up" aria-label="Move up">${ic('up')}</button>` : ''}
+          <button class="btn secondary icon sm" data-act="ig-del" data-i="${i}" title="Remove" aria-label="Remove">${ic('trash')}</button></div>
+        <div class="n-grid">
+          ${n.titleIsGame ? gameField(i, 'title', 'Title') : `<label class="f">Title<input type="text" maxlength="${d.max.title}" data-ig="title" data-i="${i}" value="${esc(n.title)}" placeholder="What players see in bold"></label>`}
+          ${n.messageIsGame ? gameField(i, 'message', 'Message') : `<label class="f">Message<textarea maxlength="${d.max.message}" data-ig="message" data-i="${i}" style="min-height:40px" placeholder="The notice text">${esc(n.message)}</textarea></label>`}
+          <div class="n-row3 wide">
+            <label class="f">Picture<select data-ig="picture" data-i="${i}">${picOpts(n.picture)}</select></label>
+            <label class="f">Priority<select data-ig="priority" data-i="${i}">${Object.entries(prio).map(([k, v]) => `<option value="${k}" ${n.priority === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+            <label class="f">Title colour<input type="color" data-ig="colour" data-i="${i}" value="${esc(n.colour)}" style="height:40px;padding:3px;border-radius:11px;border:1px solid var(--line-2);background:transparent;width:100%"></label>
+          </div>
+          <label class="f">Shown from (UTC, empty = the original date)<input type="datetime-local" data-ig="from" data-i="${i}" value="${dt(n.from)}"></label>
+          <label class="f">Until (UTC)<input type="datetime-local" data-ig="until" data-i="${i}" value="${dt(n.until)}"></label>
+        </div>
+      </div></section>`;
+  $('view').innerHTML = `
+    <div class="kpis">
+      ${kpi('cards', 'Notices shown', `${shown}`, `${plural(w.items.length, 'notice')} in the list`)}
+      ${kpi('refresh', 'Carousel turns every', `${w.settings.carouselSec}<small> s</small>`, 'in the game\'s main menu')}
+      ${kpi('clock', 'Pop-up at most every', `${w.settings.popupEveryHours}<small> h</small>`, w.settings.popups ? 'pop-ups on' : 'pop-ups off')}
+      ${kpi('edit', d.edited ? 'Your own notices' : 'Original notices', d.edited ? 'Saved' : 'Original', d.edited ? esc(new Date(d.savedAt).toLocaleString()) : 'nothing saved yet')}
+    </div>
+    ${card('How notices show', `<div class="row" style="gap:18px;flex-wrap:wrap;align-items:end">
+        <label class="f" style="flex:0 0 230px">Carousel turns every (seconds)<input type="number" min="2" max="60" data-igs="carouselSec" value="${w.settings.carouselSec}"></label>
+        <label class="f" style="flex:0 0 230px">Pop up at most every (hours)<input type="number" min="1" max="168" data-igs="popupEveryHours" value="${w.settings.popupEveryHours}"></label>
+        <div class="row" style="gap:10px;align-items:center;height:40px">${sw('data-igs="popups"', w.settings.popups, 'Pop-up notices')}<span>Pop-up notices</span></div>
+      </div>
+      <div class="ig-note">${ic('info')}<span>Players see a change the next time they start the game.${d.edited ? ` Saved ${esc(new Date(d.savedAt).toLocaleString())}.` : ' Showing the original notices.'}</span></div>`,
+      { sub: 'Configure how notices rotate and when players see them in-game.', actions: `<button class="btn" data-act="ig-save">${ic('check')}Save changes</button> <button class="btn secondary" data-act="ig-add" ${w.items.length >= d.max.notices ? 'disabled' : ''}>${ic('plus')}Add notice</button>${d.edited ? ` <button class="btn secondary" data-act="ig-reset">${ic('refresh')}Back to original</button>` : ''}` })}
+    ${w.items.length ? w.items.map(item).join('') : card('Notices', empty('cards', 'No notices', 'Add one, or go back to the original notices.'))}`;
+  const set = (i, k, v) => { w.items[i][k] = v; };
+  $('view').querySelectorAll('[data-ig]').forEach(el => {
+    const i = Number(el.dataset.i), k = el.dataset.ig;
+    el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' || el.type === 'color' ? 'change' : 'input', () => {
+      if (k === 'on') { set(i, 'on', el.checked); const c = el.closest('.notice'); c.classList.toggle('on', el.checked); c.classList.toggle('off', !el.checked); c.querySelector('.n-state').textContent = el.checked ? 'Shown' : 'Hidden'; return; }
+      if (k === 'from' || k === 'until') { set(i, k, el.value ? new Date(el.value + 'Z').toISOString() : ''); return; }
+      set(i, k, el.value);
+      if (k === 'picture') { const a = $('art' + i); a.className = 'n-art ' + variant(el.value); a.querySelector('span').textContent = picName(el.value); }
+      if (k === 'title') el.closest('.notice').querySelector('h3').textContent = el.value || `Notice ${i + 1}`;
+    });
+  });
+  $('view').querySelectorAll('[data-igs]').forEach(el => el.addEventListener('change', () => {
+    w.settings[el.dataset.igs] = el.type === 'checkbox' ? el.checked : Number(el.value);
+  }));
+}
+
+function pNews() {
+  const news = S.d.news?.news; if (!news) return;
+  const editing = S.ui.newsEdit, cur = editing != null ? news[editing] : null;
+  const prio = { ESNP_High: 'High', ESNP_Medium: 'Normal', ESNP_Low: 'Low' };
+  $('view').innerHTML = `<div class="news-grid">
+    ${card(cur ? 'Edit news item' : 'New news item', `<div class="stack" style="gap:12px">
+      <label class="f">Title<input type="text" id="nT" maxlength="120" value="${esc(cur?.title ?? '')}" placeholder="Servers are up!"></label>
+      <label class="f">Message<textarea id="nM" maxlength="2000" placeholder="What players should know">${esc(cur?.message ?? '')}</textarea></label>
+      <label class="f">Priority<select id="nP">${Object.entries(prio).map(([k, v]) => `<option value="${k}" ${(cur?.priority ?? 'ESNP_Medium') === k ? 'selected' : ''}>${v}${k === 'ESNP_High' ? ' - shown first' : ''}</option>`).join('')}</select></label>
+      <div class="row"><button class="btn" data-act="news-save">${ic(cur ? 'check' : 'send')}${cur ? 'Save changes' : 'Publish'}</button>${cur ? `<button class="btn secondary" data-act="news-cancel">Cancel</button>` : ''}</div></div>`)}
+    ${card('Launcher preview', `<div class="preview" aria-live="polite"><div class="p-pr" id="pvP">${prio[cur?.priority ?? 'ESNP_Medium']}</div><div class="p-t" id="pvT">${esc(cur?.title || 'Servers are up!')}</div><div class="p-m" id="pvM">${esc(cur?.message || 'What players should know')}</div></div>`)}
+  </div>
+  ${card('Published', news.length ? `<div class="tbl-wrap"><table class="tbl"><tbody>${news.map((n, i) => `<tr><td><b>${esc(n.title)}</b><div class="small muted" style="white-space:pre-wrap">${esc(n.message)}</div></td><td class="small hide-sm" style="width:110px">${esc(prio[n.priority] || 'Normal')}</td>
+    <td class="act">${menu([{ label: 'Edit', icon: 'edit', act: 'news-edit', data: { i } }, i > 0 && { label: 'Move up', icon: 'up', act: 'news-up', data: { i } }, '-', { label: 'Remove', icon: 'trash', act: 'news-del', data: { i }, danger: true }], `Actions for ${n.title}`)}</td></tr>`).join('')}</tbody></table></div>`
+    : empty('news', 'No news yet', 'Published items show in every player\'s launcher.'), { flush: true, sub: plural(news.length, 'item') })}`;
+  const pv = () => { $('pvT').textContent = $('nT').value || 'Servers are up!'; $('pvM').textContent = $('nM').value || 'What players should know'; $('pvP').textContent = prio[$('nP').value]; };
+  $('nT').oninput = $('nM').oninput = $('nP').onchange = pv;
+}
+
+function pSettings() {
+  const d = S.d.settings; if (!d) return; const s = d.settings, w = s.weather || {};
+  const WEATHER = ['Normal cycle', 'Day', 'Sunrise', 'Sunset', 'Night', 'Rain', 'Snow', 'Sunrise with rain', 'Sunrise with snow', 'Sunset with rain', 'Sunset with snow', 'Night with rain', 'Night with snow'];
+  const RAIN = ['Random each match', 'Light', 'Normal', 'Downpour'];
+  const theme = ls.get('rvAdm.theme') || 'dark';
+  const opt = (t, desc, ctl, id = '') => `<div class="opt"><div class="grow"><div class="o-t">${id ? `<label for="${id}">${t}</label>` : t}</div>${desc ? `<div class="o-d">${desc}</div>` : ''}</div>${ctl}</div>`;
+  $('view').innerHTML = `<div class="ov-grid"><div class="stack">
+    ${card('Community', `${opt('Community name', 'Shown in the game, the launcher and this panel.', `<input type="text" id="sRegion" maxlength="32" value="${esc(s.regionName)}" style="max-width:220px">`, 'sRegion')}
+      ${opt('Game-only sign-ins', 'Players may sign in from the game without your launcher (their name must be free).', sw('id="sGuests"', s.allowGameOnlyGuests, 'Game-only sign-ins'))}`)}
+    ${card('Game servers', `${opt('Backend address for game servers', `Written into every Config file as <span class="mono">BackendUrl</span>. Empty = this machine (<span class="mono">${esc(s.defaultServerBackendUrl)}</span>). Plain http only.`, `<input type="text" id="sUrl" value="${esc(s.serverBackendUrl)}" placeholder="automatic" style="max-width:240px">`, 'sUrl')}
+      ${opt('Players per match', 'People + bots, for servers whose own setting is 0. Sent live.', `<input type="number" id="sTarget" min="1" max="40" value="${esc(s.matchTarget)}" style="width:90px">`, 'sTarget')}
+      ${opt('Weather cycle on every server', 'Day to night with rain and snow fronts. Sent live; a server can also turn it on for itself.', sw('id="sWx"', w.cycle, 'Weather cycle on every server'))}
+      ${opt('Weather to show', '', `<select id="sWxS" style="max-width:200px">${WEATHER.map((t, i) => `<option value="${i}" ${w.show === i ? 'selected' : ''}>${t}</option>`).join('')}</select>`, 'sWxS')}
+      ${opt('Rain and snow strength', '', `<select id="sWxR" style="max-width:200px">${RAIN.map((t, i) => `<option value="${i}" ${w.rain === i ? 'selected' : ''}>${t}</option>`).join('')}</select>`, 'sWxR')}`)}
+    <div class="row"><button class="btn" data-act="settings-save">${ic('check')}Save settings</button><span class="small faint">Theme changes apply at once; the rest when you save.</span></div>
+  </div><div class="stack">
+    ${card('Invite players', `<p class="small muted" style="margin:0 0 12px">Players install the <b>rVclient Self-Host</b> launcher, then open this link - or type the address when it asks for a community.</p>
+      <dl class="kv"><dt>Address</dt><dd class="mono">${esc(s.inviteAddress)}</dd><dt>Link</dt><dd class="mono">${esc(s.inviteLink)}</dd></dl>
+      <div class="row" style="margin-top:12px"><button class="btn secondary sm" data-act="copy-text" data-text="${esc(s.inviteLink)}">${ic('copy')}Copy link</button><button class="btn secondary sm" data-act="copy-text" data-text="${esc(s.inviteAddress)}">${ic('copy')}Copy address</button></div>
+      <p class="small faint" style="margin:12px 0 0">Players on other networks need an address they can reach: set <span class="mono">publicGameUrl</span> (and <span class="mono">publicLauncherUrl</span>) in settings.json.</p>`)}
+    ${card('Appearance', opt('Theme', 'Stored in this browser.', `<select id="sTheme" style="max-width:160px"><option value="dark" ${theme === 'dark' ? 'selected' : ''}>Dark</option><option value="light" ${theme === 'light' ? 'selected' : ''}>Light</option><option value="system" ${theme === 'system' ? 'selected' : ''}>System</option></select>`, 'sTheme'))}
+    ${card('Admin access', d.auth.account ? `<div class="row" style="margin-bottom:10px">${pill('connected', 'Admin account')}<span class="small">${d.auth.user ? 'Signed in as <b>' + esc(d.auth.user) + '</b>' : 'Signed in with the admin key'}</span></div>
+      <p class="small muted" style="margin:0 0 12px">This page asks for your username and password. The <span class="mono">adminKey</span> in settings.json still works too (manage.mjs, and "use the admin key" on the sign-in page). Forgot the password: <span class="mono">node backend/manage.mjs admin reset-login</span>.</p>
+      <div class="row" style="gap:8px">${d.auth.user ? `<button class="btn secondary sm" data-act="auth-pass">${ic('key')}Change password</button>` : ''}<button class="btn secondary sm" data-act="auth-out">${ic('lock')}Sign out</button></div>`
+      : `<p class="small muted" style="margin:0">No admin account yet - reload this page to create one.</p>`)}
+    ${card('Connection', `<dl class="kv"><dt>Game API + servers</dt><dd class="mono">${esc(s.bind)}:${esc(s.gamePort)}</dd><dt>Launcher service</dt><dd class="mono">${esc(s.bind)}:${esc(s.launcherPort)}</dd>
+      <dt>Admin panel</dt><dd class="mono">127.0.0.1:${esc(s.adminPort)}</dd><dt>Public game URL</dt><dd class="mono">${esc(s.publicGameUrl || 'from each request')}</dd><dt>Behind a proxy</dt><dd>${s.trustProxy ? 'yes' : 'no'}</dd></dl>
+      <p class="small faint" style="margin:12px 0 0">Ports and proxy settings live in <span class="mono">settings.json</span>; restart the backend after changing them.</p>`)}
+  </div></div>`;
+  $('sTheme').onchange = () => { ls.set('rvAdm.theme', $('sTheme').value); applyTheme($('sTheme').value); };
+}
+
+/* ================= drawers ================= */
+function renderDrawer() {
+  const dr = S.drawer; if (!dr) return;
+  if (dr.kind === 'server') return drawerServer(dr);
+  if (dr.kind === 'server-new') return drawerServerNew(dr.mode || '');
+  if (dr.kind === 'player') return drawerPlayer(dr);
+}
+function drawerServer(dr) {
+  const d = S.d.servers; const sv = d?.servers.find(s => s.id === dr.id);
+  if (!sv) { closeDrawer(); return; }
+  const tabs = [['overview', 'Overview'], ['settings', 'Settings'], ['config', 'Config file']];
+  dr.form = dr.tab !== 'overview';
+  const h = healthOf(sv.id);
+  const sub = `<span class="mono">${esc(sv.ip)}:${sv.port}</span> · ${esc((sv.modes || []).map(modeName).join(', '))}`;
+  if (dr.tab === 'overview') {
+    drawerFrame({ title: sv.name, sub, tabs, tab: dr.tab, body: `${h.seats.map(seat => { const state = seatState(sv, seat), up = seatUptime(sv, seat), p = sv.control?.online ? procOf(sv, seat.port) : null;
+      return card(seat.spare ? `Warm spare · :${seat.port}` : `Main · :${seat.port}`, `<div class="row" style="margin-bottom:10px">${pill(state)}<div class="grow"></div><span class="seat-acts">${seatPower(sv, seat)}</span></div>${meter(seat.players, seat.maxPlayers)}
+        <dl class="kv" style="margin-top:12px"><dt>Uptime</dt><dd>${up.v} <span class="faint small">${esc(up.tip)}</span></dd><dt>Last heartbeat</dt><dd>${ago(seat.lastSeenSec)}</dd>${seat.stageSec != null ? `<dt>In this stage</dt><dd>${dur(seat.stageSec)}</dd>` : ''}
+        ${p ? `<dt>Host process</dt><dd><span class="mono">${esc(p.id)}</span>${p.crashes ? ` · ${plural(p.crashes, 'crash', 'crashes')}` : ''}${p.waitingToRestart ? ' · restarts when empty' : ''}</dd>` : ''}</dl>`); }).join('')}
+      ${card('Configuration', `<dl class="kv"><dt>Address</dt><dd class="mono">${esc(sv.ip)}:${sv.port}</dd><dt>Mode</dt><dd>${(sv.modes || []).map(m => esc(modeName(m))).join(', ')}</dd><dt>Region</dt><dd>${esc(sv.region)}</dd>
+        <dt>Host</dt><dd>${sv.box ? `${esc(hostName(sv.box))} ${sv.control?.online ? pill('connected') : pill('disconnected')}` : '<span class="faint">none - pick one in Settings to control it from here</span>'}</dd>
+        <dt>Max players</dt><dd>${sv.maxPlayers}</dd><dt>Bots</dt><dd>${esc(botsText(sv))}</dd><dt>Barge</dt><dd>${esc(bargeText(sv))}</dd><dt>Warm spare</dt><dd>${sv.sparePort ? `on · port ${sv.sparePort}` : 'off'}</dd></dl>`)}`,
+      foot: `<button class="btn secondary" data-act="srv-tab" data-tab2="config">${ic('file')}Config file</button><button class="btn" data-act="srv-tab" data-tab2="settings">${ic('gear')}Edit settings</button>` });
+  } else if (dr.tab === 'settings') {
+    const { groups, options } = S.d.options, br = isBR(sv), cur = sv.options || {};
+    const field = o => { const v = cur[o.key] ?? o.def, id = 'o-' + o.key;
+      const ctl = o.kind === 'switch' ? sw(`id="${id}" data-opt="${o.key}"`, v, o.label)
+        : o.kind === 'pick' ? `<select id="${id}" data-opt="${o.key}" style="max-width:190px">${o.options.map((t, i) => `<option value="${i}" ${Number(v) === i ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+        : `<input type="number" id="${id}" data-opt="${o.key}" min="${o.min}" max="${o.max}" value="${esc(v)}" style="width:90px">`;
+      return `<div class="opt" ${o.showIf ? `data-showif="${o.showIf[0]}=${o.showIf[1]}"` : ''}><div class="grow"><label class="o-t" for="${id}">${esc(o.label)}</label><div class="o-d">${esc(o.about)}${o.kind === 'number' ? ` (${o.min}-${o.max})` : ''}</div></div>${ctl}</div>`; };
+    drawerFrame({ title: sv.name, sub, tabs, tab: dr.tab, body: `<div class="form-grid"><label class="f">Name<input type="text" id="eName" maxlength="64" value="${esc(sv.name)}"></label><label class="f">Region<input type="text" id="eReg" maxlength="32" value="${esc(sv.region)}"></label>
+        <label class="f">Max players<input type="number" id="eMax" min="2" max="100" value="${esc(sv.maxPlayers)}"></label>
+        <label class="f">Host<select id="eBox"><option value="">None</option>${(d.boxes || []).map(b => `<option value="${esc(b.id)}" ${sv.box === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label></div>
+      ${groups.map(g => { const list = options.filter(o => o.group === g.id && (br || !o.battleRoyale) && (isCustom(sv) ? !(g.id === 'bots' && ['BotMode', 'MatchTarget', 'SpawnBot'].includes(o.key)) && o.key !== 'WarmSpare' : !o.custom)); return list.length ? `<div class="opt-group"><div class="opt-gh">${esc(g.title)} <span style="text-transform:none;letter-spacing:0;font-weight:400">· ${esc(g.about)}</span></div>${list.map(field).join('')}</div>` : ''; }).join('')}`,
+      foot: `<span class="small muted grow">${sv.control?.online ? 'Saving sends the Config file to the host; the server restarts once empty.' : 'After saving, copy the Config file to the server and restart it.'}</span><button class="btn secondary" data-act="drawer-close">Cancel</button><button class="btn" data-act="srv-save" data-id="${esc(sv.id)}">${ic('check')}Save</button>` });
+    showIfs();
+  } else {
+    drawerFrame({ title: sv.name, sub, tabs, tab: dr.tab, body: skel(260) });
+    GET('/servers/config?id=' + encodeURIComponent(sv.id)).then(c => {
+      if (S.drawer !== dr || dr.tab !== 'config') return;
+      dr.file = c;
+      const shown = dr.reveal ? c.file : c.file.replace(/^(BackendSecret=).*$/m, '$1•••••••••••• (hidden - Show secret)');
+      $('drawerBody').innerHTML = `<p class="small muted" style="margin:0">Save it in the server's <span class="mono">Binaries/Win64</span> folder as <b class="mono">${esc(c.fileName)}</b> and restart the server${sv.sparePort ? ' (the warm spare reads the same file)' : ''}.${sv.control?.online ? ' Or send it to the host directly.' : ''}</p>
+        <div class="row"><button class="btn secondary sm" data-act="cfg-reveal">${ic('eye')}${dr.reveal ? 'Hide secret' : 'Show secret'}</button><button class="btn secondary sm" data-act="cfg-copy">${ic('copy')}Copy</button><button class="btn secondary sm" data-act="cfg-download">${ic('download')}Download</button>
+          ${sv.control?.online ? `<button class="btn sm" data-act="cfg-send" data-id="${esc(sv.id)}">${ic('send')}Send to host</button>` : ''}</div><pre class="code">${esc(shown)}</pre>`;
+    }).catch(e => { $('drawerBody').innerHTML = empty('alert', "Couldn't load the file", esc(e.message)); });
+  }
+}
+// Settings that only make sense with another one's value (the bot numbers) follow it.
+const showIfs = () => document.querySelectorAll('[data-showif]').forEach(el => { const [k, v] = el.dataset.showif.split('='); const i = $('o-' + k); el.classList.toggle('hidden', !!i && i.value !== v); });
+document.addEventListener('change', e => { if (e.target.matches?.('[data-opt]')) showIfs(); });
+const MODE_PORT = { 'battleroyale-solo': 7777, 'playground-playground': 7778, 'battleroyale-duo': 7779, 'battleroyale-trio': 7780, 'battleroyale-quad': 7781, 'deathmatch-solo': 7782, 'possession-solo': 7783, 'snowballfight-solo': 7784 };
+function drawerServerNew(preMode = '') {
+  const d = S.d.servers; S.drawer.form = true;
+  const pub = (d?.modes || []).filter(m => !m.restricted);
+  drawerFrame({ title: 'Add a game server', sub: 'It joins matchmaking as soon as it reports with its secret.', body: `
+    <div class="form-grid"><label class="f">Name<input type="text" id="aName" maxlength="64" placeholder="Solo 1"></label><label class="f">Public address<input type="text" id="aIp" value="${esc(d?.defaultHost || '')}" placeholder="203.0.113.10"><span class="hint">What players connect to</span></label>
+      <label class="f">Port<input type="number" id="aPort" min="1" max="65435" value="7777"></label><label class="f">Max players<input type="number" id="aMax" min="2" max="100" value="40"></label>
+      <label class="f">Region<input type="text" id="aReg" maxlength="32" placeholder="${esc(S.d.overview?.region || '')}"></label>
+      <label class="f">Host<select id="aBox">${(d?.boxes || []).length ? '' : '<option value="">No host connected yet</option>'}${(d?.boxes || []).map(b => `<option value="${esc(b.id)}" data-addr="${esc(b.address || '')}">${esc(b.name)}${b.online ? '' : ' (not connected)'}${b.address ? ' - ' + esc(b.address) : ''}</option>`).join('')}<option value="none">None (copy the Config file by hand)</option></select><span class="hint">It's added and started there by itself</span></label></div>
+    <div><div style="margin-bottom:6px;font-size:12.5px;font-weight:550;color:var(--text-2)" id="aModesL">Mode</div><div class="chips" id="aModes" role="radiogroup" aria-labelledby="aModesL">${pub.map((m, i) => `<button class="chip" role="radio" data-amode="${esc(m.name)}" aria-pressed="${i === 0}" aria-checked="${i === 0}">${esc(m.display)}</button>`).join('')}</div></div>
+    <div class="opt"><div class="grow"><div class="o-t">Bots</div><div class="o-d">You can change this any time in the server's settings.</div></div><select id="aBots" style="max-width:200px"><option value="1">Fill the match with bots</option><option value="0">No bots</option><option value="2">A fixed number (10)</option></select></div>
+    <div class="opt"><div class="grow"><div class="o-t">Warm spare</div><div class="o-d">A second server on port + 100 takes players while this one restarts. Battle Royale only; about 2 GB more RAM.</div></div>${sw('id="aSpare"', true, 'Warm spare')}</div>`,
+    foot: `<button class="btn secondary" data-act="drawer-close">Cancel</button><button class="btn" data-act="srv-create">${ic('plus')}Add server</button>` });
+  // The host's own address, and the usual port for the picked mode (both can still be typed over).
+  const fillHost = () => { const o = $('aBox').selectedOptions[0]; if (o?.dataset.addr) $('aIp').value = o.dataset.addr; };
+  $('aBox').onchange = fillHost;
+  const online = (d?.boxes || []).filter(b => b.online);
+  if (online.length) $('aBox').value = online[0].id;
+  fillHost();
+  const pickPort = name => { const used = new Set((d?.servers || []).flatMap(x => [Number(x.port), Number(x.port) + 100])); let p = MODE_PORT[name] || 7785; while (used.has(p) || used.has(p + 100)) p++; $('aPort').value = p; if (!$('aName').value) $('aName').placeholder = (d?.modes || []).find(m => m.name === name)?.display || 'Server'; };
+  $('aModes').addEventListener('click', e => { const c = e.target.closest('[data-amode]'); if (c) setTimeout(() => pickPort(c.dataset.amode), 0); });
+  if (preMode) { const c = document.querySelector(`#aModes [data-amode="${preMode}"]`); if (c) { document.querySelectorAll('#aModes .chip').forEach(x => x.setAttribute('aria-pressed', String(x === c))); } pickPort(preMode); }
+  else pickPort(document.querySelector('#aModes .chip[aria-pressed=true]')?.dataset.amode);
+}
+async function drawerPlayer(dr) {
+  if (!$('drawerBody').innerHTML || $('drawerTitle').textContent !== dr.name) drawerFrame({ title: dr.name, body: skel(120) + skel(200) });
+  let r; try { r = await GET('/players/detail?name=' + encodeURIComponent(dr.name)); } catch (e) { if (S.drawer === dr) drawerFrame({ title: dr.name, body: empty('alert', "Couldn't load this player", esc(e.message)) }); return; }
+  if (S.drawer !== dr) return;
+  const p = r.player;
+  drawerFrame({ title: p.name, sub: `#${p.number} · ${p.launcher ? 'launcher account' : 'game-only account'}`, body: `
+    <div class="row">${pill(plState(p))}${p.where ? `<span class="small muted">${ic('server')} ${esc(p.where.server)} · joined ${ago(p.where.sinceSec)}${p.where.inMatch ? ' · in a match' : ''}</span>` : ''}${p.ticket ? `<span class="small muted">${ic('clock')} queued for ${esc(modeName(p.ticket.mode))} · ${dur(p.ticket.ageSec)}${p.ticket.party > 1 ? ` · party of ${p.ticket.party}` : ''}</span>` : ''}</div>
+    ${card('Account', `<dl class="kv"><dt>Player number</dt><dd class="num">#${p.number}</dd><dt>Joined</dt><dd>${esc(agoIso(p.createdAt))} <span class="faint small">${p.createdAt ? esc(new Date(p.createdAt).toLocaleString()) : ''}</span></dd><dt>Last seen</dt><dd>${p.online ? 'online now' : esc(agoIso(p.lastSeen))}</dd><dt>Friends</dt><dd>${p.friends}</dd><dt>Sign-in</dt><dd>${p.launcher ? 'Launcher' : 'Game only'}</dd></dl>`)}
+    ${card('Recent matches', r.matches.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Server</th><th class="num">Place</th><th class="num">KOs</th></tr></thead><tbody>${r.matches.map(m => `<tr><td class="small">${esc(agoIso(m.at))}</td><td class="small">${esc(m.server)}</td><td class="num">${m.placement || '-'}${m.placement === 1 ? ' ' + ic('trophy') : ''}</td><td class="num">${m.knockouts}</td></tr>`).join('')}</tbody></table></div>` : empty('trophy', 'No matches yet', 'Finished matches this player was in show here.'), { flush: true })}`,
+    foot: `<button class="btn secondary" data-act="pl-rename" data-name="${esc(p.name)}">${ic('edit')}Rename</button>${p.blocked ? `<button class="btn secondary" data-act="pl-block" data-name="${esc(p.name)}" data-on="0">${ic('check')}Unblock</button>` : `<button class="btn danger" data-act="pl-block" data-name="${esc(p.name)}" data-on="1">${ic('ban')}Block</button>`}` });
+}
+
+/* ================= actions ================= */
+function closeMenus(except) { document.querySelectorAll('.menu.open').forEach(m => { if (m !== except) { m.classList.remove('open'); document.querySelector(`[data-menu="${m.id}"]`)?.setAttribute('aria-expanded', 'false'); } }); }
+const refreshNow = () => load(true);
+async function ensureServers() { if (!S.d.servers) S.d.servers = await LOADERS.servers(); }
+const srvById = id => (S.d.servers || S.d.hosts)?.servers.find(s => s.id === id);
+
+async function act(el) {
+  const a = el.dataset.act, id = el.dataset.id;
+  try {
+    if (a === 'srv-add') { await ensureServers(); openDrawer({ kind: 'server-new' }); return; }
+    if (a === 'cm-end') {
+      if (!await confirmBox('End this custom match?', `Nobody can join with <b>${esc(el.dataset.code)}</b> any more. ${Number(el.dataset.players) ? `${plural(Number(el.dataset.players), 'player')} in it will go` : 'Anyone in it goes'} back to the menu.`, 'End match')) return;
+      await POST('/custom-matches/end', { code: el.dataset.code }); toast('Custom match ended'); refreshNow(); return;
+    }
+    if (a === 'cm-new') {
+      const v = await dialog({ title: 'Create a custom match', body: `<div class="stack" style="gap:10px"><label class="f">Mode<select id="cmMode">${S.d.custom.modes.filter(m => m.enabled).map(m => `<option value="${esc(m.name)}">${esc(m.display)}</option>`).join('')}</select></label>
+        <label class="f">Code (6 digits, empty = made up for you)<input type="text" id="cmCode" inputmode="numeric" maxlength="6" placeholder="123456"></label>
+        <label class="f">Players<input type="number" id="cmMax" min="2" max="40" value="40"></label><label class="f">Bots (players and bots together: 40 at most)<input type="number" id="cmBots" min="0" max="38" value="0"></label>
+        <label class="f">Barge countdown (seconds)<input type="number" id="cmSec" min="10" max="600" value="120"></label></div>`,
+        actions: [{ label: 'Cancel', kind: 'secondary', value: null }, { label: 'Create', value: 'go' }], read: () => ({ mode: $('cmMode').value, code: $('cmCode').value, maxPlayers: Number($('cmMax').value), bots: Number($('cmBots').value), countdown: Number($('cmSec').value) }) });
+      if (!v) return;
+      const r = await POST('/custom-matches/create', v);
+      await dialog({ title: 'Custom match created', body: `<p style="margin:0">Players join in the game: Settings > Social > Join, with this code:</p><p class="mono" style="font-size:30px;font-weight:700;margin:10px 0 0;letter-spacing:.12em">${esc(r.code)}</p>`, actions: [{ label: 'OK', value: true }] });
+      refreshNow(); return;
+    }
+    if (a === 'mm-quick') {
+      el.disabled = true;
+      const r = await api('POST', '/servers/quick-add', { mode: el.dataset.mode }).catch(e => ({ success: false, error: e.message }));
+      if (!r.success && /Pick which host/.test(r.error || '')) { await ensureServers(); openDrawer({ kind: 'server-new', mode: el.dataset.mode }); return; }
+      if (!r.success) { el.disabled = false; toast(r.error, true); return; }
+      toast(`${r.server.name} added on ${r.ip}:${r.port}${r.pushed ? ' - its host is starting it' : ''}. Players reach it on ${r.needsPort} (open it in your firewall if you have one).${r.noSpare ? ' Added without a warm spare: there was only memory for one.' : ''}`);
+      refreshNow(); return;
+    }
+    if (a === 'srv-open' || a === 'srv-settings' || a === 'srv-config') { await ensureServers(); openDrawer({ kind: 'server', id, tab: { 'srv-open': 'overview', 'srv-settings': 'settings', 'srv-config': 'config' }[a] }); return; }
+    if (a === 'srv-tab') { S.drawer.tab = el.dataset.tab2; S.drawer.file = null; renderDrawer(); return; }
+    if (a === 'drawer-close') { closeDrawer(); return; }
+    if (a === 'srv-create') {
+      const mode = document.querySelector('#aModes .chip[aria-pressed=true]')?.dataset.amode;
+      if (!mode) { toast('Pick a mode', true); return; }
+      el.disabled = true;
+      const { server, pushed, hostOnline, host } = await POST('/servers/add', { name: $('aName').value.trim(), ip: $('aIp').value.trim(), port: Number($('aPort').value), maxPlayers: Number($('aMax').value), region: $('aReg').value.trim(), box: $('aBox').value || undefined, modes: [mode], options: { WarmSpare: $('aSpare').checked, BotMode: Number($('aBots').value) } });
+      toast(`${server.name} added${pushed ? hostOnline ? ` - ${host} is starting it (about a minute)` : ` - ${host} starts it as soon as it connects` : ''}`);
+      S.d.servers = await LOADERS.servers(); openDrawer({ kind: 'server', id: server.id, ...(pushed ? {} : { tab: 'config' }) }); refreshNow(); return;
+    }
+    if (a === 'srv-save') {
+      const options = {}; document.querySelectorAll('#drawerBody [data-opt]').forEach(i => { options[i.dataset.opt] = i.type === 'checkbox' ? i.checked : Number(i.value); });
+      el.disabled = true;
+      const { pushed } = await POST('/servers/update', { id, name: $('eName').value.trim(), region: $('eReg').value.trim(), maxPlayers: Number($('eMax').value), box: $('eBox').value, options });
+      toast(pushed ? 'Saved - sent to the host, the server restarts once empty' : 'Saved - copy the new Config file to the server');
+      S.d.servers = await LOADERS.servers(); S.drawer.tab = pushed ? 'overview' : 'config'; S.drawer.file = null; renderDrawer(); refreshNow(); return;
+    }
+    if (a === 'srv-power') return power(srvById(id), el.dataset.power, el.dataset.seat);
+    if (a === 'srv-secret') {
+      const sv = srvById(id);
+      if (!await confirmBox('Issue a new secret?', `<b>${esc(sv.name)}</b> is refused until its Config file has the new secret.${sv.control?.online ? ' You can send the new file to its host straight after.' : ''}`, 'Issue new secret')) return;
+      await POST('/servers/new-secret', { id }); toast('New secret issued'); S.d.servers = await LOADERS.servers(); openDrawer({ kind: 'server', id, tab: 'config' }); return;
+    }
+    if (a === 'srv-remove') {
+      const sv = srvById(id);
+      if (!await confirmBox(`Remove ${sv.name}?`, 'It stops getting players straight away and its reports are refused. The process keeps running until you stop it on the host.', 'Remove server')) return;
+      await POST('/servers/remove', { id }); toast(`${sv.name} removed`); if (S.drawer?.id === id) closeDrawer(); refreshNow(); return;
+    }
+    if (a === 'cfg-reveal') { S.drawer.reveal = !S.drawer.reveal; S.drawer.file = null; renderDrawer(); return; }
+    if (a === 'cfg-copy') { await navigator.clipboard.writeText(S.drawer.file.file); toast('Copied (with the secret)'); return; }
+    if (a === 'cfg-download') { const f = S.drawer.file, u = URL.createObjectURL(new Blob([f.file], { type: 'text/plain' })); const l = document.createElement('a'); l.href = u; l.download = f.fileName; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); return; }
+    if (a === 'cfg-send') {
+      const r = await dialog({ title: 'Send the Config file to the host', body: '<p style="margin:0">When should the server restart to use it? Players on it are disconnected by a restart.</p>', actions: [{ label: 'Cancel', kind: 'secondary', value: undefined }, { label: 'Restart now', kind: 'secondary', value: 'now' }, { label: 'Once empty', value: 'empty' }] });
+      if (!r) return; await POST('/servers/push-config', { id, restart: r }); toast(r === 'now' ? 'Sent - restarting now' : 'Sent - restarts once empty'); refreshNow(); return;
+    }
+    if (a === 'copy-text') { try { await navigator.clipboard.writeText(el.dataset.text); toast('Copied'); } catch { toast('Copy failed - select the text instead', true); } return; }
+    if (a === 'host-add') {
+      const name = await askText('Add a host', 'Name', '', 'The machine your game servers run on, e.g. "Home PC" or "Frankfurt VPS".');
+      if (!name) return; const { box, backendUrl } = await POST('/boxes/add', { name }); refreshNow(); hostKeyDialog(box, backendUrl, `<b>${esc(box.name)}</b> is added.`); return;
+    }
+    if (a === 'host-key') {
+      if (!await confirmBox('Issue a new host key?', 'The box agent on that machine stops working until you run the new command there.', 'Issue new key')) return;
+      const { box, backendUrl } = await POST('/boxes/new-key', { id }); refreshNow(); hostKeyDialog(box, backendUrl, '<b>New key issued.</b>'); return;
+    }
+    if (a === 'host-remove') {
+      if (!await confirmBox('Remove this host?', 'Its box agent stops working. Its servers keep running and stay on your list, without start / stop from here.', 'Remove host')) return;
+      await POST('/boxes/remove', { id }); toast('Host removed'); refreshNow(); return;
+    }
+    if (a === 'pl-open') { openDrawer({ kind: 'player', name: el.dataset.name }); return; }
+    if (a === 'pl-rename') {
+      const to = await askText(`Rename ${el.dataset.name}`, 'New name', el.dataset.name, '3-20 letters, digits, spaces, dots, dashes or underscores.');
+      if (!to || to === el.dataset.name) return; await POST('/players/rename', { name: el.dataset.name, to }); toast(`Renamed to ${to}`);
+      if (S.drawer?.kind === 'player') { S.drawer.name = to; renderDrawer(); } refreshNow(); return;
+    }
+    if (a === 'pl-block') {
+      const on = el.dataset.on === '1', n = el.dataset.name;
+      if (on && !await confirmBox(`Block ${n}?`, 'They are signed out at once and can\'t sign in or join your servers until unblocked.', 'Block player')) return;
+      await POST('/players/block', { name: n, blocked: on }); toast(on ? `${n} blocked` : `${n} unblocked`); if (S.drawer?.kind === 'player') renderDrawer(); refreshNow(); return;
+    }
+    if (a === 'auth-out') { $('lockBtn').click(); return; }
+    if (a === 'auth-pass') {
+      const v = await dialog({ title: 'Change password', body: `<label class="f">Current password<input type="password" id="cpCur" autocomplete="current-password"></label>
+        <label class="f" style="margin-top:10px">New password<input type="password" id="cpNew" autocomplete="new-password" placeholder="At least 8 characters"></label>
+        <label class="f" style="margin-top:10px">New password again<input type="password" id="cpNew2" autocomplete="new-password"></label>`,
+        actions: [{ label: 'Cancel', kind: 'secondary', value: null }, { label: 'Change password', value: 'go' }], read: () => ({ cur: $('cpCur').value, n1: $('cpNew').value, n2: $('cpNew2').value }) });
+      if (!v || v === 'go') return;
+      if (v.n1 !== v.n2) { toast('The two new passwords are not the same', true); return; }
+      const j = await authPost('/auth/password', { current: v.cur, next: v.n1 });
+      if (!j.success) { toast(j.error, true); return; }
+      toast('Password changed - other signed-in browsers were signed out'); return;
+    }
+    if (a === 'alert-close') { alertClosed.add(el.dataset.key); renderAlerts(); return; }
+    if (a === 'ig-save') {
+      el.disabled = true;
+      try { const r = await POST('/ingame-news', S.ui.ig); toast(`In-game news saved - ${plural(r.shown, 'notice')} shown`); S.ui.igFrom = null; await load(); }
+      finally { el.disabled = false; } return;
+    }
+    if (a === 'ig-add') { const w = S.ui.ig, pic = S.d.ingame.pictures[0]?.path || w.items[0]?.picture || '';
+      w.items.push({ id: '', on: true, title: '', titleIsGame: false, message: '', messageIsGame: false, colour: '#fd9b12', picture: pic, priority: 'ESNP_Medium', from: '', until: '' }); pIngame(); return; }
+    if (a === 'ig-del') { S.ui.ig.items.splice(Number(el.dataset.i), 1); pIngame(); return; }
+    if (a === 'ig-up') { const it = S.ui.ig.items, i = Number(el.dataset.i); [it[i - 1], it[i]] = [it[i], it[i - 1]]; pIngame(); return; }
+    if (a === 'ig-own') { const n = S.ui.ig.items[Number(el.dataset.i)]; n[el.dataset.k + 'IsGame'] = false; pIngame(); return; }
+    if (a === 'ig-reset') {
+      if (!await confirmBox('Go back to the original notices?', 'Your saved in-game news is removed. Players see the original notices from their next game start.', 'Go back')) return;
+      await POST('/ingame-news/reset', {}); toast('Original notices restored'); S.ui.ig = null; S.ui.igFrom = null; await load(); return;
+    }
+    if (a === 'news-save') {
+      const news = S.d.news.news, item = { title: $('nT').value.trim(), message: $('nM').value, priority: $('nP').value, start: new Date().toISOString() };
+      if (!item.title) { toast('Give it a title', true); $('nT').focus(); return; }
+      const items = S.ui.newsEdit != null ? news.map((n, i) => i === S.ui.newsEdit ? { ...n, ...item, start: n.start } : n) : [item, ...news];
+      el.disabled = true; await POST('/news', { items }); toast(S.ui.newsEdit != null ? 'News updated' : 'News published'); S.ui.newsEdit = null; await load(); return;
+    }
+    if (a === 'news-cancel') { S.ui.newsEdit = null; pNews(); return; }
+    if (a === 'news-edit') { S.ui.newsEdit = Number(el.dataset.i); pNews(); $('nT').focus(); return; }
+    if (a === 'news-up') { const n = [...S.d.news.news], i = Number(el.dataset.i); [n[i - 1], n[i]] = [n[i], n[i - 1]]; await POST('/news', { items: n }); toast('Moved up'); await load(); return; }
+    if (a === 'news-del') { const n = S.d.news.news, i = Number(el.dataset.i);
+      if (!await confirmBox('Remove this news item?', `"${esc(n[i].title)}" disappears from every launcher.`, 'Remove')) return;
+      await POST('/news', { items: n.filter((_, k) => k !== i) }); toast('Removed'); await load(); return; }
+    if (a === 'settings-save') {
+      el.disabled = true;
+      await POST('/settings', { regionName: $('sRegion').value.trim(), allowGameOnlyGuests: $('sGuests').checked, serverBackendUrl: $('sUrl').value.trim(), matchTarget: Number($('sTarget').value),
+        weather: { cycle: $('sWx').checked, show: Number($('sWxS').value), rain: Number($('sWxR').value) } });
+      toast('Settings saved'); await load(); return;
+    }
+  } catch (e) { toast(e.message, true); el.disabled = false; }
+}
+async function power(sv, action, seat) {
+  if (!sv) return;
+  const what = `${sv.name}${seat === 'spare' ? ' (warm spare)' : seat === 'both' && sv.sparePort ? ' and its warm spare' : ''}`;
+  if (action !== 'start' && !await confirmBox(`${action === 'stop' ? 'Stop' : 'Restart'} ${what}?`,
+    action === 'stop' ? 'Anyone playing is disconnected. It stays off until you start it again.' : 'Anyone playing is disconnected; it is back in about a minute.', action === 'stop' ? 'Stop' : 'Restart')) return;
+  try { await POST('/servers/power', { id: sv.id, seat, action }); toast(`${action[0].toUpperCase() + action.slice(1)} sent to ${what}`); setTimeout(refreshNow, 1500); setTimeout(refreshNow, 5000); }
+  catch (e) { toast(e.message, true); }
+}
+async function hostKeyDialog(box, backendUrl, intro) {
+  const win = /win/i.test(navigator.platform) && /127\.0\.0\.1|localhost|192\.168\./.test(backendUrl);
+  const cmd = `sudo sh linux/install.sh --game /path/to/Rumbleverse --backend ${backendUrl} --box ${box.id} --key ${box.key}`;
+  const pre = t => `<pre class="code" style="white-space:pre-wrap;word-break:break-all;margin:4px 0 12px">${esc(t)}</pre>`;
+  const linux = `<b>Linux</b>: in the unpacked server kit, with your own game's folder or zip after <span class="mono">--game</span>:${pre(cmd)}`;
+  const windows = `<b>Windows</b>: run the kit's <span class="mono">windows\\Setup-Server.bat</span>; it asks for these:${pre(`Backend address: ${backendUrl}\nHost id: ${box.id}\nHost key: ${box.key}`)}`;
+  const again = `<b>Server kit already set up there?</b> Run this in its <span class="mono">RVBoxAgent</span> folder (Linux: <span class="mono">/opt/rvserver/game/Rumbleverse/Binaries/Win64/RVBoxAgent</span>), then restart it:${pre(`node box-agent.mjs --backend ${backendUrl} --box ${box.id} --key ${box.key}`)}`;
+  const r = await dialog({ title: `Connect ${box.name}`, body: `<p style="margin:0 0 10px">${intro} Set up the server kit on that machine:</p>${win ? windows + linux : linux + windows}${again}<p class="hint" style="margin:10px 0 0">The key is shown only now. Anyone with it can start and stop that host's servers.</p>`,
+    actions: [{ label: 'Copy Linux command', kind: 'secondary', value: 'copy' }, { label: 'Done', value: 'done' }] });
+  if (r === 'copy') { try { await navigator.clipboard.writeText(cmd); toast('Copied'); } catch { toast('Copy failed - select the text instead', true); } }
+}
+
+/* ================= events ================= */
+document.addEventListener('click', e => {
+  const t = e.target;
+  const mb = t.closest('[data-menu]');
+  if (mb) { const m = $(mb.dataset.menu), open = !m.classList.contains('open'); closeMenus(m); m.classList.toggle('open', open);
+    if (open) { m.classList.toggle('up', mb.getBoundingClientRect().bottom + 300 > innerHeight && mb.getBoundingClientRect().top > 320); m.querySelector('button')?.focus(); }
+    mb.setAttribute('aria-expanded', String(open)); e.stopPropagation(); return; }
+  if (!t.closest('.menu')) closeMenus();
+  const nav = t.closest('.nav-item[data-page]'); if (nav) { go(nav.dataset.page); return; }
+  const g = t.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  const actEl = t.closest('[data-act]'); if (actEl) { closeMenus(); act(actEl); return; }
+  const pw = t.closest('[data-power]'); if (pw) { power(srvById(pw.dataset.sv), pw.dataset.power, pw.dataset.seat); return; }
+  const vw = t.closest('[data-view]'); if (vw) { S.ui.servers.view = vw.dataset.view; ls.set('rvAdm.srvView', vw.dataset.view); document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b === vw))); pServers(); return; }
+  const srt = t.closest('[data-sort]'); if (srt) { const [pg, k] = srt.dataset.sort.split(':'); const u = S.ui[pg]; u.dir = u.sort === k ? -u.dir : 1; u.sort = k; renderPage(); return; }
+  const pf = t.closest('[data-pfilter]'); if (pf) { S.ui.players.filter = pf.dataset.pfilter; pPlayers(); return; }
+  const ts = t.closest('[data-tshow]'); if (ts) { S.ui.tickets.show = ts.dataset.tshow; pMatchmaking(); return; }
+  const am = t.closest('[data-amode]'); if (am) { am.parentElement.querySelectorAll('.chip').forEach(c => { c.setAttribute('aria-pressed', String(c === am)); c.setAttribute('aria-checked', String(c === am)); }); return; }
+  const tab = t.closest('[data-tab]'); if (tab && S.drawer) { S.drawer.tab = tab.dataset.tab; S.drawer.file = null; renderDrawer(); return; }
+  const pr = t.closest('tr[data-player]'); if (pr) { openDrawer({ kind: 'player', name: pr.dataset.player }); return; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (document.querySelector('.menu.open')) { closeMenus(); return; } if (S.drawer && !$('dlg').open) { closeDrawer(); return; } $('app').classList.remove('nav-open'); }
+  const m = e.target.closest?.('.menu');
+  if (m && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); const items = [...m.querySelectorAll('button')], i = items.indexOf(e.target); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('tr[data-player]')) { e.preventDefault(); e.target.click(); }
+  if (e.key === '/' && !e.target.closest?.('input, textarea, select') && !$('dlg').open) { const s = document.querySelector('#toolbar input[type=search]'); if (s) { e.preventDefault(); s.focus(); } }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.matches('input[data-mode]')) {
+    try { await POST('/modes/set', { name: t.dataset.mode, enabled: t.checked }); toast(`${modeName(t.dataset.mode)} ${t.checked ? 'on - its servers start on connected hosts' : 'off - its servers stop after their match'}`); refreshNow(); }
+    catch (err) { t.checked = !t.checked; toast(`Not saved - ${err.message}. The switch is back to how it was.`, true); }
+  }
+});
+$('scrim').onclick = closeDrawer; $('drawerClose').onclick = closeDrawer;
+
+/* ================= sign-in ================= */
+// The admin account (username + password, a session cookie the page can't read) or the admin key as a fallback.
+let auth = null;
+function showLock(msg, which) {
+  clearInterval(timer); key = ''; ss.del('rvAdminKey');
+  const form = which || (auth?.account ? 'fLogin' : auth && !auth.account ? 'fSetup' : 'fKey');
+  for (const f of ['fSetup', 'fLogin', 'fKey']) $(f).classList.toggle('hidden', f !== form);
+  $('backToLogin').classList.toggle('hidden', !auth?.account);
+  $('app').classList.add('hidden'); $('lock').classList.remove('hidden'); $('lockMsg').textContent = msg || '';
+  ({ fSetup: 'suUser', fLogin: 'liUser', fKey: 'key' })[form] && $(({ fSetup: 'suUser', fLogin: 'liUser', fKey: 'key' })[form]).focus();
+}
+function enter() { $('lock').classList.add('hidden'); $('app').classList.remove('hidden'); $('lockBtn').classList.toggle('hidden', !keyMode); $('openNote').classList.toggle('hidden', keyMode); go(S.page); }
+async function tryKey() {
+  $('lockMsg').textContent = '';
+  try { const r = await fetch('/overview', { headers: { 'x-admin-key': key } }); if (r.status === 401) throw new Error('That key is not right.'); if (!r.ok) throw new Error('The backend answered ' + r.status); }
+  catch (e) { $('lockMsg').textContent = e.message === 'Failed to fetch' ? 'The backend is not answering.' : e.message; key = ''; return; }
+  ss.set('rvAdminKey', key); keyMode = true; enter();
+}
+async function authPost(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+  return r.json().catch(() => ({ success: false, error: 'Unexpected answer from the backend' }));
+}
+$('fSetup').onsubmit = async e => {
+  e.preventDefault();
+  const user = $('suUser').value.trim(), p1 = $('suPass').value, p2 = $('suPass2').value;
+  if (p1 !== p2) { $('lockMsg').textContent = 'The two passwords are not the same.'; return; }
+  const j = await authPost('/auth/setup', { user, password: p1 });
+  if (!j.success) { $('lockMsg').textContent = j.error; return; }
+  auth = { ...auth, account: true, signedIn: true, user: j.user }; keyMode = true; enter(); toast(`Admin account ${j.user} created`);
+};
+$('fLogin').onsubmit = async e => {
+  e.preventDefault();
+  const j = await authPost('/auth/login', { user: $('liUser').value.trim(), password: $('liPass').value });
+  $('liPass').value = '';
+  if (!j.success) { $('lockMsg').textContent = j.error; return; }
+  auth = { ...auth, signedIn: true, user: j.user }; keyMode = true; enter();
+};
+$('fKey').onsubmit = e => { e.preventDefault(); key = $('key').value.trim(); if (key) tryKey(); };
+$('useKey').onclick = e => { e.preventDefault(); showLock('', 'fKey'); };
+$('usePass').onclick = e => { e.preventDefault(); showLock('', 'fLogin'); };
+$('lockBtn').onclick = async () => { await authPost('/auth/logout'); if (auth) auth.signedIn = false; showLock(); };
+(async () => {
+  try { auth = await (await fetch('/auth-mode')).json(); } catch { auth = null; }
+  if (auth?.success && !auth.account) { showLock(); return; }                       // first visit: create the admin account
+  if (auth?.success && auth.signedIn) { keyMode = true; enter(); return; }
+  if (key) tryKey(); else showLock();
+})();
+})();
+</script>
+</body>
+</html>

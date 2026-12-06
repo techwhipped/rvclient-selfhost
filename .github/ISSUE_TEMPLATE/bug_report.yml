@@ -1,0 +1,82 @@
+name: Bug report
+description: Something doesn't work the way it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Security problems don't go here** - see SECURITY.md (private reporting).
+        Account problems (bans, lost account, names) go through the launcher's Tickets or our Discord.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you start
+      options:
+        - label: I searched the existing issues and this isn't reported yet
+          required: true
+        - label: I'm on the latest RVClient release
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the launcher
+        2. Press Play in Duos with a party of two
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows
+        - Linux
+        - Steam Deck
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RVClient version
+      description: Launcher > Settings > Help & About
+      placeholder: "1.7.66"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      options:
+        - Launcher
+        - In game (Client.dll)
+        - Matchmaking / servers
+        - Voice or text chat
+        - Parties / friends / teams
+        - Setup (Linux / Mac)
+        - Hosting a server
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Windows: RVClient_v1.log (next to the game exe) and %LOCALAPPDATA%\Rumbleverse\Saved\Logs\Rumbleverse.log.
+        Linux / Steam Deck: the zip from ~/.local/share/rvclient-linux/collect-logs.sh.
+        macOS: launcher > Help & About > troubleshooting logs.
+        Remove anything you don't want public (username, PC name, addresses) before attaching.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, a video, your Wine/Proton version, what you already tried.

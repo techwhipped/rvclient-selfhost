@@ -1,0 +1,402 @@
+[
+ {
+  "name": "SheikUI Notice BattlePass BB S2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/SheikUI_Notice_BattlePass_BB_S2.SheikUI_Notice_BattlePass_BB_S2"
+ },
+ {
+  "name": "SheikUI Notice BattlePass TC-BB-XP S2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/SheikUI_Notice_BattlePass_TC-BB-XP_S2.SheikUI_Notice_BattlePass_TC-BB-XP_S2"
+ },
+ {
+  "name": "SheikUI Notices PlaygroundBot",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/SheikUI_Notices_PlaygroundBot.SheikUI_Notices_PlaygroundBot"
+ },
+ {
+  "name": "BattlePass 2v2Teams",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_BattlePass_2v2Teams.T_SheikUI_Notice_BattlePass_2v2Teams"
+ },
+ {
+  "name": "BattlePass ActionFig",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_BattlePass_ActionFig.T_SheikUI_Notice_BattlePass_ActionFig"
+ },
+ {
+  "name": "BattlePass AttentionGrabbers",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_BattlePass_AttentionGrabbers.T_SheikUI_Notice_BattlePass_AttentionGrabbers"
+ },
+ {
+  "name": "BattlePass DogSuit",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_BattlePass_DogSuit.T_SheikUI_Notice_BattlePass_DogSuit"
+ },
+ {
+  "name": "BattlePass HistGlad",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_BattlePass_HistGlad.T_SheikUI_Notice_BattlePass_HistGlad"
+ },
+ {
+  "name": "BattlePass PremiumSets",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_BattlePass_PremiumSets.T_SheikUI_Notice_BattlePass_PremiumSets"
+ },
+ {
+  "name": "BattlePass Rewards",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_BattlePass_Rewards.T_SheikUI_Notice_BattlePass_Rewards"
+ },
+ {
+  "name": "BattlePass SecondWind",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_BattlePass_SecondWind.T_SheikUI_Notice_BattlePass_SecondWind"
+ },
+ {
+  "name": "Challenge Weekly1 S2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Challenge_Weekly1_S2.T_SheikUI_Notice_Challenge_Weekly1_S2"
+ },
+ {
+  "name": "Challenge Weekly2 S2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Challenge_Weekly2_S2.T_SheikUI_Notice_Challenge_Weekly2_S2"
+ },
+ {
+  "name": "Challenge Weekly3 S2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Challenge_Weekly3_S2.T_SheikUI_Notice_Challenge_Weekly3_S2"
+ },
+ {
+  "name": "Challenge Weekly4 S2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Challenge_Weekly4_S2.T_SheikUI_Notice_Challenge_Weekly4_S2"
+ },
+ {
+  "name": "Challenge Weekly5 S2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Challenge_Weekly5_S2.T_SheikUI_Notice_Challenge_Weekly5_S2"
+ },
+ {
+  "name": "Challenge Weekly6 S2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Challenge_Weekly6_S2.T_SheikUI_Notice_Challenge_Weekly6_S2"
+ },
+ {
+  "name": "Challenges AccelerateFame",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Challenges_AccelerateFame.T_SheikUI_Notice_Challenges_AccelerateFame"
+ },
+ {
+  "name": "Challenges BustaMove",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Challenges_BustaMove.T_SheikUI_Notice_Challenges_BustaMove"
+ },
+ {
+  "name": "Challenges ChooseYourWeapon",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Challenges_ChooseYourWeapon.T_SheikUI_Notice_Challenges_ChooseYourWeapon"
+ },
+ {
+  "name": "Environment LowKeyKey",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Environment_LowKeyKey.T_SheikUI_Notice_Environment_LowKeyKey"
+ },
+ {
+  "name": "FestivalOfFights",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_FestivalOfFights.T_SheikUI_Notice_FestivalOfFights"
+ },
+ {
+  "name": "Gameplay Trios",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Gameplay_Trios.T_SheikUI_Notice_Gameplay_Trios"
+ },
+ {
+  "name": "LTM Snowball Fight Duos",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_LTM_Snowball_Fight_Duos.T_SheikUI_Notice_LTM_Snowball_Fight_Duos"
+ },
+ {
+  "name": "LTM Snowball Fight Trios",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_LTM_Snowball_Fight_Trios.T_SheikUI_Notice_LTM_Snowball_Fight_Trios"
+ },
+ {
+  "name": "Leagues FanMailCompletionist",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Leagues_FanMailCompletionist.T_SheikUI_Notice_Leagues_FanMailCompletionist"
+ },
+ {
+  "name": "Leagues Masks",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Leagues_Masks.T_SheikUI_Notice_Leagues_Masks"
+ },
+ {
+  "name": "Leagues SetLessCombo",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Leagues_SetLessCombo.T_SheikUI_Notice_Leagues_SetLessCombo"
+ },
+ {
+  "name": "Leagues TC Reward",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Leagues_TC_Reward.T_SheikUI_Notice_Leagues_TC_Reward"
+ },
+ {
+  "name": "Leagues Titlecards",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Leagues_Titlecards.T_SheikUI_Notice_Leagues_Titlecards"
+ },
+ {
+  "name": "Shop AlpineSet",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_AlpineSet.T_SheikUI_Notice_Shop_AlpineSet"
+ },
+ {
+  "name": "Shop ArtistSet",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_ArtistSet.T_SheikUI_Notice_Shop_ArtistSet"
+ },
+ {
+  "name": "Shop BeachBum",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_BeachBum.T_SheikUI_Notice_Shop_BeachBum"
+ },
+ {
+  "name": "Shop BoatCaptain",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_BoatCaptain.T_SheikUI_Notice_Shop_BoatCaptain"
+ },
+ {
+  "name": "Shop ClownSet",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_ClownSet.T_SheikUI_Notice_Shop_ClownSet"
+ },
+ {
+  "name": "Shop CyberPunk",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_CyberPunk.T_SheikUI_Notice_Shop_CyberPunk"
+ },
+ {
+  "name": "Shop KungFuMaster",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_KungFuMaster.T_SheikUI_Notice_Shop_KungFuMaster"
+ },
+ {
+  "name": "Shop ManateeSuit",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_ManateeSuit.T_SheikUI_Notice_Shop_ManateeSuit"
+ },
+ {
+  "name": "Shop MountainClimber",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_MountainClimber.T_SheikUI_Notice_Shop_MountainClimber"
+ },
+ {
+  "name": "Shop NY23",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_NY23.T_SheikUI_Notice_Shop_NY23"
+ },
+ {
+  "name": "Shop Quads",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_Quads.T_SheikUI_Notice_Shop_Quads"
+ },
+ {
+  "name": "Shop RumblesaurusRex",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_RumblesaurusRex.T_SheikUI_Notice_Shop_RumblesaurusRex"
+ },
+ {
+  "name": "Shop StarterPackKraken",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_StarterPackKraken.T_SheikUI_Notice_Shop_StarterPackKraken"
+ },
+ {
+  "name": "Shop SumoSet",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_SumoSet.T_SheikUI_Notice_Shop_SumoSet"
+ },
+ {
+  "name": "Shop SuperHeroStylist",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_SuperHeroStylist.T_SheikUI_Notice_Shop_SuperHeroStylist"
+ },
+ {
+  "name": "Shop TVHead",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/Season2/T_SheikUI_Notice_Shop_TVHead.T_SheikUI_Notice_Shop_TVHead"
+ },
+ {
+  "name": "Battlepass1",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Battlepass1.T_SheikUI_Notice_Battlepass1"
+ },
+ {
+  "name": "Battlepass4",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Battlepass4.T_SheikUI_Notice_Battlepass4"
+ },
+ {
+  "name": "ChallengesMaster",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_ChallengesMaster.T_SheikUI_Notice_ChallengesMaster"
+ },
+ {
+  "name": "Challenges Weekly08",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Challenges_Weekly08.T_SheikUI_Notice_Challenges_Weekly08"
+ },
+ {
+  "name": "Challenges Weekly09",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Challenges_Weekly09.T_SheikUI_Notice_Challenges_Weekly09"
+ },
+ {
+  "name": "Challenges Weekly1",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Challenges_Weekly1.T_SheikUI_Notice_Challenges_Weekly1"
+ },
+ {
+  "name": "Challenges Weekly10",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Challenges_Weekly10.T_SheikUI_Notice_Challenges_Weekly10"
+ },
+ {
+  "name": "Challenges Weekly11",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Challenges_Weekly11.T_SheikUI_Notice_Challenges_Weekly11"
+ },
+ {
+  "name": "Challenges Weekly12",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Challenges_Weekly12.T_SheikUI_Notice_Challenges_Weekly12"
+ },
+ {
+  "name": "Challenges Weekly2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Challenges_Weekly2.T_SheikUI_Notice_Challenges_Weekly2"
+ },
+ {
+  "name": "Challenges Weekly3",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Challenges_Weekly3.T_SheikUI_Notice_Challenges_Weekly3"
+ },
+ {
+  "name": "Challenges Weekly4",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Challenges_Weekly4.T_SheikUI_Notice_Challenges_Weekly4"
+ },
+ {
+  "name": "Challenges Weekly5",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Challenges_Weekly5.T_SheikUI_Notice_Challenges_Weekly5"
+ },
+ {
+  "name": "Community1",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Community1.T_SheikUI_Notice_Community1"
+ },
+ {
+  "name": "Community2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Community2.T_SheikUI_Notice_Community2"
+ },
+ {
+  "name": "Community5",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Community5.T_SheikUI_Notice_Community5"
+ },
+ {
+  "name": "Community Default",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Community_Default.T_SheikUI_Notice_Community_Default"
+ },
+ {
+  "name": "ContructionTest",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_ContructionTest.T_SheikUI_Notice_ContructionTest"
+ },
+ {
+  "name": "Leagues02",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Leagues02.T_SheikUI_Notice_Leagues02"
+ },
+ {
+  "name": "Leagues03",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Leagues03.T_SheikUI_Notice_Leagues03"
+ },
+ {
+  "name": "Leagues1",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Leagues1.T_SheikUI_Notice_Leagues1"
+ },
+ {
+  "name": "RMT1",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_RMT1.T_SheikUI_Notice_RMT1"
+ },
+ {
+  "name": "RMT CrossCountryZombie",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_RMT_CrossCountryZombie.T_SheikUI_Notice_RMT_CrossCountryZombie"
+ },
+ {
+  "name": "Shop General1",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_General1.T_SheikUI_Notice_Shop_General1"
+ },
+ {
+  "name": "Shop General2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_General2.T_SheikUI_Notice_Shop_General2"
+ },
+ {
+  "name": "Shop General3",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_General3.T_SheikUI_Notice_Shop_General3"
+ },
+ {
+  "name": "Shop SetPromo1",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo1.T_SheikUI_Notice_Shop_SetPromo1"
+ },
+ {
+  "name": "Shop SetPromo10",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo10.T_SheikUI_Notice_Shop_SetPromo10"
+ },
+ {
+  "name": "Shop SetPromo11",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo11.T_SheikUI_Notice_Shop_SetPromo11"
+ },
+ {
+  "name": "Shop SetPromo12",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo12.T_SheikUI_Notice_Shop_SetPromo12"
+ },
+ {
+  "name": "Shop SetPromo15",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo15.T_SheikUI_Notice_Shop_SetPromo15"
+ },
+ {
+  "name": "Shop SetPromo16",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo16.T_SheikUI_Notice_Shop_SetPromo16"
+ },
+ {
+  "name": "Shop SetPromo17",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo17.T_SheikUI_Notice_Shop_SetPromo17"
+ },
+ {
+  "name": "Shop SetPromo18",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo18.T_SheikUI_Notice_Shop_SetPromo18"
+ },
+ {
+  "name": "Shop SetPromo19",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo19.T_SheikUI_Notice_Shop_SetPromo19"
+ },
+ {
+  "name": "Shop SetPromo2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo2.T_SheikUI_Notice_Shop_SetPromo2"
+ },
+ {
+  "name": "Shop SetPromo20",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo20.T_SheikUI_Notice_Shop_SetPromo20"
+ },
+ {
+  "name": "Shop SetPromo21",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo21.T_SheikUI_Notice_Shop_SetPromo21"
+ },
+ {
+  "name": "Shop SetPromo22",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo22.T_SheikUI_Notice_Shop_SetPromo22"
+ },
+ {
+  "name": "Shop SetPromo24",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo24.T_SheikUI_Notice_Shop_SetPromo24"
+ },
+ {
+  "name": "Shop SetPromo25",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo25.T_SheikUI_Notice_Shop_SetPromo25"
+ },
+ {
+  "name": "Shop SetPromo28",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo28.T_SheikUI_Notice_Shop_SetPromo28"
+ },
+ {
+  "name": "Shop SetPromo3",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo3.T_SheikUI_Notice_Shop_SetPromo3"
+ },
+ {
+  "name": "Shop SetPromo4",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo4.T_SheikUI_Notice_Shop_SetPromo4"
+ },
+ {
+  "name": "Shop SetPromo5",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo5.T_SheikUI_Notice_Shop_SetPromo5"
+ },
+ {
+  "name": "Shop SetPromo6",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo6.T_SheikUI_Notice_Shop_SetPromo6"
+ },
+ {
+  "name": "Shop SetPromo8",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo8.T_SheikUI_Notice_Shop_SetPromo8"
+ },
+ {
+  "name": "Shop SetPromo9",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo9.T_SheikUI_Notice_Shop_SetPromo9"
+ },
+ {
+  "name": "Shop SetPromo Goth",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo_Goth.T_SheikUI_Notice_Shop_SetPromo_Goth"
+ },
+ {
+  "name": "Shop SetPromo Mariachi Muertos",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo_Mariachi_Muertos.T_SheikUI_Notice_Shop_SetPromo_Mariachi_Muertos"
+ },
+ {
+  "name": "Shop SetPromo TechCEO",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Shop_SetPromo_TechCEO.T_SheikUI_Notice_Shop_SetPromo_TechCEO"
+ },
+ {
+  "name": "Sunset1",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Sunset1.T_SheikUI_Notice_Sunset1"
+ },
+ {
+  "name": "Sunset2",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Sunset2.T_SheikUI_Notice_Sunset2"
+ },
+ {
+  "name": "Sunset3",
+  "path": "/Game/UI/Textures/FrontEnd/Notices/T_SheikUI_Notice_Sunset3.T_SheikUI_Notice_Sunset3"
+ }
+]

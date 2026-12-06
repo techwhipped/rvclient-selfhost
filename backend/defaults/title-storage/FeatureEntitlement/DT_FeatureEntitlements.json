@@ -1,0 +1,28 @@
+[
+	{
+		"Name": "RestrictedMatchCreation",
+		"FeatureName": "RestrictedMatchCreation",
+		"bIsEnabled": true,
+		"WalletAsset": "IGWalletAsset'/Game/Data/FeatureOwnership/WalletRestrictedMatchCreation.WalletRestrictedMatchCreation'",
+		"RarityTier": "EAIR_Tier1",
+		"Description": "NSLOCTEXT(\"[FADBE116402984A2CCD97ABD4AAFA524]\", \"8C5C291C449F9FC8D5AD9FA409B70D71\", \"Allows the player to have Restricted Match Creation option\")",
+		"LongDescription": "",
+		"StarterSetType": "SSE_None",
+		"FlavorSetType": "FE_None",
+		"Season": "ESI_None",
+		"Season1Set": "ES1AS_None"
+	},
+	{
+		"Name": "RestrictedMatchEntitlement",
+		"FeatureName": "RestrictedMatchEntitlement",
+		"bIsEnabled": true,
+		"WalletAsset": "IGWalletAsset'/Game/Data/FeatureOwnership/WalletRestrictedMatchCreation.WalletRestrictedMatchCreation'",
+		"RarityTier": "EAIR_Tier1",
+		"Description": "NSLOCTEXT(\"[FADBE116402984A2CCD97ABD4AAFA524]\", \"8C5C291C449F9FC8D5AD9FA409B70D71\", \"Allows the player to have Restricted Match Creation option\")",
+		"LongDescription": "",
+		"StarterSetType": "SSE_None",
+		"FlavorSetType": "FE_None",
+		"Season": "ESI_None",
+		"Season1Set": "ES1AS_None"
+	}
+]

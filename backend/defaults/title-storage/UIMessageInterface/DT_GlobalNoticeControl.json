@@ -1,0 +1,13 @@
+[
+	{
+		"Name": "GlobalNoticeControls",
+		"NoticesCarouselRotationInterval": 3,
+		"NoticesPopupInterval": 24,
+		"ResetTime":
+		{
+			"Hour": 0,
+			"Minute": 0
+		},
+		"bCanShowPopupNotices": true
+	}
+]

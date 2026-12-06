@@ -1,0 +1,14 @@
+LIBRARY dxgi
+EXPORTS
+    CreateDXGIFactory = RV_CreateDXGIFactory
+    CreateDXGIFactory1 = RV_CreateDXGIFactory1
+    CreateDXGIFactory2 = RV_CreateDXGIFactory2
+    DXGID3D10CreateDevice = RV_DXGID3D10CreateDevice
+    DXGID3D10CreateLayeredDevice = RV_DXGID3D10CreateLayeredDevice
+    DXGID3D10GetLayeredDeviceSize = RV_DXGID3D10GetLayeredDeviceSize
+    DXGID3D10RegisterLayers = RV_DXGID3D10RegisterLayers
+    DXGIDumpJournal = RV_DXGIDumpJournal
+    DXGIGetDebugInterface1 = RV_DXGIGetDebugInterface1
+    DXGIReportAdapterConfiguration = RV_DXGIReportAdapterConfiguration
+    DXGIDeclareAdapterRemovalSupport = RV_DXGIDeclareAdapterRemovalSupport
+    DXGIDisableVBlankVirtualization = RV_DXGIDisableVBlankVirtualization
