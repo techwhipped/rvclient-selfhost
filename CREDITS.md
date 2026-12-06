@@ -52,6 +52,8 @@ You ran the first, very rough builds, reported what broke and told us what neede
 
 Everyone who sent a pull request to the rVclient contributor repository, and everyone who reported a bug: thank you.
 
+Contributors with a GitHub account are linked next to their name. Missing yours? Open an issue or a pull request.
+
 ## Built with
 
 | Project | By | Used for | License |
