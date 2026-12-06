@@ -25,7 +25,7 @@ We have built on that foundation and improved it to get rVclient where it is tod
 **rfoster**: creator and lead developer of rVclient. The launcher, the game client (`Client.dll`), voice and text chat,
 the backend and the server network behind matchmaking.
 
-**MCha**: developer: matchmaking, servers, the Linux server and the in-game Servers tab.
+**MCha** ([@cmspam](https://github.com/cmspam)): developer: matchmaking, servers, the Linux server and the in-game Servers tab.
 Built the matchmaking that puts players waiting at the same time into one match, measured pings to every server, late
 joining by taking over a bot, warm spares and several servers per box, many server stability fixes, the in-game Servers
 tab and the Vulkan graphics option. Also tracked down the server freezes on slower machines, and brought the rVclient
