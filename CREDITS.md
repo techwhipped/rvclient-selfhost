@@ -15,7 +15,7 @@ ProjectKO is where the Rumbleverse revival began. gwog helped Aeyth at the start
 with multiplayer, and the ProjectKO source code is the foundation rVclient's server side (`RVServer/`) is built on.
 Beyond the code, gwog brought players together when the game had no home and kept the community going.
 
-**Aeyth**: part of the start of ProjectKO.
+**Aeyth** ([@Aeyth8](https://github.com/Aeyth8)): part of the start of ProjectKO.
 Aeyth was there at the start of ProjectKO, where the Rumbleverse revival began. Thank you for being part of that first step.
 
 We have built on that foundation and improved it to get rVclient where it is today.
