@@ -1,5 +1,8 @@
 # rVclient (self-host edition)
 
+![C++](https://img.shields.io/badge/C%2B%2B-Client.dll_/_Server.dll-00599C?logo=cplusplus&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-Node.js_backend-339933?logo=nodedotjs&logoColor=white) ![C#](https://img.shields.io/badge/C%23-.NET_8_launcher-512BD4?logo=dotnet&logoColor=white) ![PowerShell](https://img.shields.io/badge/PowerShell-Windows_setup-5391FE?logo=powershell&logoColor=white) ![Shell](https://img.shields.io/badge/Shell-Linux_setup-4EAA25?logo=gnubash&logoColor=white)
+![UI](https://img.shields.io/badge/UI-Avalonia-8B44AC?logo=avaloniaui&logoColor=white) ![Launcher](https://img.shields.io/badge/Launcher-Windows_%7C_Linux_%7C_macOS-0078D6?logo=windows&logoColor=white) ![Game servers](https://img.shields.io/badge/Game_servers-Windows_%7C_Linux_%2B_Wine-2496ED?logo=docker&logoColor=white) [![Release](https://img.shields.io/github/v/release/techwhipped/rvclient-selfhost?logo=github&logoColor=white)](https://github.com/techwhipped/rvclient-selfhost/releases/latest) [![License](https://img.shields.io/github/license/techwhipped/rvclient-selfhost)](LICENSE)
+
 rVclient brings Rumbleverse back to life. This repository holds everything you need to run your **own** Rumbleverse
 community: a backend you can run as it is (or build your own with an AI coding agent and the guide here), the players'
 launcher, the game-client mod (`Client.dll`), the dedicated-server mod (`Server.dll`), the loader that starts them,
