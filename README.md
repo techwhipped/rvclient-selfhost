@@ -83,6 +83,12 @@ or in any release, and nothing you build from it may include them.
 - Official rVclient launchers only connect to the official service. Your players use rVclient Self-Host, which never
   connects to it.
 
+## Contributing
+
+Anyone can open an issue or pull request. Merging needs an approved contributor (by GitHub account ID), signed
+commits that show **Verified**, passing checks and the owner's review. Nothing is merged automatically. See
+[CONTRIBUTING.md](CONTRIBUTING.md). Using, building and self-hosting the project need none of this.
+
 ## License and credits
 
 GPL-3.0 (see [`LICENSE`](LICENSE)). If you run a community with this, credit rVclient and keep your changes to this

@@ -28,5 +28,6 @@
 - [ ] `node --test server-kit/RVSupervisor/rv-supervisor.test.mjs` passes (supervisor changes)
 - [ ] New or changed launcher / game API messages are described in `BACKEND-AGENT-GUIDE.md` and covered by the conformance kit
 - [ ] I compiled and ran this myself - no unchecked AI output
+- [ ] Every commit is signed and shows **Verified** on GitHub ([CONTRIBUTING.md](https://github.com/techwhipped/rvclient-selfhost/blob/main/CONTRIBUTING.md#signing-your-commits))
 - [ ] No secrets, keys, game files, build output or local data (account files, logs) in this pull request
 - [ ] Docs updated if behaviour or setup changed
