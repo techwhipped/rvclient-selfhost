@@ -1,0 +1,49 @@
+# Code owners: a pull request that changes any of these paths needs the owner's approval before it can be merged
+# (the ruleset in .github/rulesets/ turns on "Require review from Code Owners"). Later lines win over earlier ones.
+# See CONTRIBUTING.md and .github/REPOSITORY-SETTINGS.md.
+
+# Everything else: the owner reviews too.
+*                               @techwhipped
+
+# Reference backend and the conformance kit that defines what a backend must answer
+/backend/                       @techwhipped
+/conformance/                   @techwhipped
+
+# Launcher (C#)
+/launcher/                      @techwhipped
+
+# Native DLLs and tools: Client.dll, Server.dll, RVLoader (dxgi.dll), text chat, update helper
+/RVGameClient/                  @techwhipped
+/RVServer/                      @techwhipped
+/RVLoader/                      @techwhipped
+/RVTextChat/                    @techwhipped
+/RVUpdateHelper/                @techwhipped
+*.vcxproj                       @techwhipped
+*.patch                         @techwhipped
+
+# Installers, server kit, supervisor and box agent
+/setup/                         @techwhipped
+/server-kit/                    @techwhipped
+/box-agent/                     @techwhipped
+/*.bat                          @techwhipped
+
+# Dependencies: project files, lock files and bundled third-party headers
+*.csproj                        @techwhipped
+*.sln                           @techwhipped
+package.json                    @techwhipped
+package-lock.json               @techwhipped
+packages.lock.json              @techwhipped
+Directory.Packages.props        @techwhipped
+NuGet.config                    @techwhipped
+**/include/                     @techwhipped
+**/odin_sdk/                    @techwhipped
+
+# GitHub workflows, this file, the contributor list and the checks themselves
+/.github/                       @techwhipped
+
+# Security policy, contributor rules and the agent guide
+/SECURITY.md                    @techwhipped
+/CONTRIBUTING.md                @techwhipped
+/NOT-INCLUDED.md                @techwhipped
+/AGENTS.md                      @techwhipped
+/BACKEND-AGENT-GUIDE.md         @techwhipped

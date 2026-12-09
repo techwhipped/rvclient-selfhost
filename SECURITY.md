@@ -21,6 +21,23 @@ account or take a server down, so please report it privately and give us the cha
 Include what the problem is, the steps to reproduce it on a setup of your own, which part it affects (launcher,
 `Client.dll`, game-server kit, setup scripts), the version or commit, and whether you think anyone has used it.
 
+## How this repository protects its code
+
+- **Merging needs a verified contributor.** Anyone can open a pull request, but it can only be merged when its author
+  is on the approved list (by GitHub account ID, not username), every commit carries a signature GitHub verified,
+  and every commit was written by an approved account. The **Contributor verified** check tests this on every pull
+  request. Details: [CONTRIBUTING.md](CONTRIBUTING.md#contributor-verification).
+- **The owner approves sensitive changes:** reference backend, conformance kit, launcher, native DLLs, server kit,
+  installers, dependencies, tests and workflows ([CODEOWNERS](.github/CODEOWNERS)). A new push cancels earlier approvals.
+- **Checks before merging:** tests and builds, CodeQL code scanning and dependency review must pass.
+- **Pull requests can't reach secrets or write access.** Workflows run with a read-only token, actions are pinned to
+  exact commits, and the repository holds no Actions secrets. The contributor check never runs a pull request's
+  code. Releases are built and published by the owner, never by a workflow.
+- **Nothing is merged automatically.**
+
+The settings behind this are listed in [.github/REPOSITORY-SETTINGS.md](.github/REPOSITORY-SETTINGS.md). None of it
+affects downloading, building or hosting the project.
+
 ## Self-hosted backends
 
 Each self-hosted backend belongs to the people who run it. Problems in **your own** backend are yours to fix; we

@@ -1,0 +1,7 @@
+{
+  "about": "Approved contributors: pull requests from these GitHub accounts can be merged (after the owner's review). Matched by the account's numeric ID, which never changes; the login is only for reading. Get an ID with: gh api users/<login> --jq .id . Only the repository owner edits this file. See CONTRIBUTING.md.",
+  "approved": [
+    { "id": 44936385, "login": "techwhipped", "role": "owner", "approved": "2026-12-09" }
+  ],
+  "ownerOnly": [".github/"]
+}

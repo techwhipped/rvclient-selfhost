@@ -1,0 +1,33 @@
+name: contributor check
+# Is the pull request's author an approved contributor, and is every commit signed and verified? (CONTRIBUTING.md)
+# pull_request_target so it also runs for pull requests from forks - which is why it is locked down:
+#   - it checks out the BASE branch only (just .github/), never the pull request's code, and runs only our script;
+#   - read-only token, no secrets; it can't merge, approve, label or comment.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: contributor-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: Contributor verified
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: node .github/scripts/verify-contributor.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}

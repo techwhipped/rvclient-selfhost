@@ -1,0 +1,58 @@
+name: test
+# Tests and builds on every push to main and every pull request. Read-only: it never publishes, signs or writes.
+# Client.dll and Server.dll need the game SDK, which is generated from your own copy of the game and never committed
+# (BUILDING.md), so CI can't build those two. CodeQL (security.yml) still scans their source.
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  policy:
+    name: Workflow rules and contributor check tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 24 }
+      - run: node .github/scripts/lint-workflows.mjs .github/workflows
+      - run: node --test .github/scripts/contributor-policy.test.mjs
+  backend:
+    name: Backend, supervisor and conformance tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 24 }
+      - run: node --test backend/test/*.test.mjs server-kit/RVSupervisor/rv-supervisor.test.mjs
+      - run: for f in setup/install-linux.sh server-kit/linux/install.sh server-kit/linux/entrypoint.sh; do sh -n "$f"; done
+      - name: Conformance milestones A-B against a fresh reference backend
+        run: |
+          node backend/server.mjs --data "$RUNNER_TEMP/backend-data" --quiet > "$RUNNER_TEMP/backend.log" 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:9977/ && break; sleep 0.5; done
+          node conformance/run.mjs --game http://127.0.0.1:9977 --launcher ws://127.0.0.1:7778 --milestone B || { cat "$RUNNER_TEMP/backend.log"; exit 1; }
+  windows:
+    name: Launcher and tools build
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: dotnet build launcher -c Release
+      - name: Build RVLoader, RVTextChat and RVUpdateHelper
+        shell: pwsh
+        run: |
+          $msb = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          foreach ($p in 'RVLoader\RVLoader.vcxproj', 'RVTextChat\RVTextChat.vcxproj', 'RVUpdateHelper\RVUpdateHelper.vcxproj') {
+            & $msb $p -p:Configuration=Release -p:Platform=x64 -m -v:m -nologo
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: PowerShell scripts parse
+        shell: pwsh
+        run: |
+          foreach ($f in git ls-files '*.ps1') { $e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$e); if ($e) { $e; exit 1 } }
