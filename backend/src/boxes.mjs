@@ -7,6 +7,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { fail, ok } from './http.mjs';
 import { text, newId, newSecret } from './util.mjs';
+import { isPublic, bestAddress } from './net-address.mjs';
 
 const ONLINE_MS = 15_000;        // an agent that asked within this time is online
 const KEEP_RESULTS = 30;
@@ -97,15 +98,14 @@ export function makeBoxes({ settings, saveSettings, limits, log, events = { add(
 
     // The address players should use for a box's servers, worked out for the host (12-06: "auto select the IP their VPS
     // uses"): where its agent connects from when that is a public address (the usual VPS case), else a public address
-    // the agent reports on its own network cards, else its first LAN address (a home server, or backend and box on one PC).
-    const isPrivate = a => /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|::1$|f[cd]|fe80)/i.test(a);
+    // the agent reports on its own network cards, else its LAN address (a home server, or backend and box on one PC).
+    // VPN overlays (Radmin, Hamachi, Tailscale) and VirtualBox's host-only network are never picked (net-address.mjs).
     function addressOf(boxId) {
         const s = live.get(boxId);
         if (!s) return '';
         const v4 = a => /^\d{1,3}(\.\d{1,3}){3}$/.test(a);
-        if (s.from && v4(s.from) && !isPrivate(s.from)) return s.from;
-        const own = (s.host?.addresses ?? []).filter(v4);
-        return own.find(a => !isPrivate(a)) ?? own.find(a => !a.startsWith('127.')) ?? (s.from && v4(s.from) ? s.from : '');
+        if (s.from && isPublic(s.from)) return s.from;
+        return bestAddress(s.host?.addresses ?? []) || (s.from && v4(s.from) ? s.from : '');
     }
 
     return {

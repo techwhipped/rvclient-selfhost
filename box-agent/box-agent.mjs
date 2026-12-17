@@ -108,7 +108,17 @@ function hostInfo() {
     return { hostname: os.hostname().slice(0, 64), platform: `${os.platform()} ${os.release()}`.slice(0, 32), cpus: os.cpus().length, cpuPct,
         memTotalMb: Math.round(os.totalmem() / 1048576), memUsedMb: Math.round((os.totalmem() - os.freemem()) / 1048576), uptimeSec: Math.round(os.uptime()),
         load: os.platform() === 'win32' ? null : os.loadavg().map(v => Math.round(v * 100) / 100),
-        addresses: Object.values(os.networkInterfaces()).flat().filter(a => a && !a.internal && a.family === 'IPv4').map(a => a.address).slice(0, 8) };
+        addresses: hostAddresses() };
+}
+// The IPv4 addresses players could use: virtual machine / container switches left out (VirtualBox, VMware, Hyper-V,
+// WSL, Docker: only this PC is on them), real network cards first, VPN overlays (Tailscale, Radmin, Hamachi,
+// ZeroTier, WireGuard) after them - the backend gives those only to players who come in over that VPN.
+function hostAddresses() {
+    const vm = /^(docker|br-|veth|virbr|podman|cni|lxc|vEthernet|VirtualBox|VMware|Hyper-V|WSL)/i;
+    const vpn = /^(Radmin|Hamachi|ZeroTier|zt|Tailscale|tailscale|wg|WireGuard|utun|tun|tap)/i;
+    const list = Object.entries(os.networkInterfaces()).filter(([name]) => !vm.test(name))
+        .flatMap(([name, l]) => (l ?? []).filter(a => a && !a.internal && a.family === 'IPv4' && !a.address.startsWith('169.254.')).map(a => ({ a: a.address, vpn: vpn.test(name) })));
+    return [...list.filter(x => !x.vpn), ...list.filter(x => x.vpn)].map(x => x.a).slice(0, 8);
 }
 
 const restartWhenEmpty = new Map();   // port -> since (ms)

@@ -10,6 +10,7 @@ import { readJson, sendJson, ok, fail } from './http.mjs';
 import { newSecret, cleanName, text } from './util.mjs';
 import { saveSettings } from './settings.mjs';
 import { makeAdminLogin } from './admin-login.mjs';
+import { VIRTUAL_ADAPTER, bestAddress } from './net-address.mjs';
 import { CUSTOM_MODES, cleanCode, isCustomServer } from './custom.mjs';
 import { memoryFor, memoryProblem, memoryTips, whyNotRunning } from './server-trouble.mjs';
 import { OPTION_GROUPS, SERVER_OPTIONS, checkOptions, configFile, configFileName, optionsOf, SPARE_OFFSET, modeKey, gameModeOf, DEFAULT_PORT } from './server-options.mjs';
@@ -24,13 +25,12 @@ export function startAdmin({ settings, settingsFile, store, fleet, boxes, events
     const isOnline = p => realtime.online(p.pid) || launcher.online(p.pid);
     // This machine's own address, used whenever the owner hasn't set one: 127.0.0.1 when the backend only listens
     // locally; its public address when it has one (a VPS, which may have a private network too); otherwise its address on the
-    // home network. Container and VM networks are no use to anyone else.
+    // home network. Container, VM and VPN networks (Radmin, Hamachi, Tailscale...) are never picked (net-address.mjs).
     const defaultHost = () => {
         if (/^127\.|^localhost$/.test(settings.bind)) return '127.0.0.1';
         if (settings.bind && settings.bind !== '0.0.0.0') return settings.bind;
-        const v4 = Object.entries(networkInterfaces()).filter(([n]) => !/^(docker|br-|veth|virbr|podman|cni|lxc|vEthernet|VirtualBox|VMware)/i.test(n)).flatMap(([, l]) => l).filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a.address);
-        const usable = v4.filter(a => !/^169\.254\./.test(a));
-        return usable.find(a => !/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(a)) ?? usable.find(a => a.startsWith('192.168.')) ?? usable[0] ?? '127.0.0.1';
+        const v4 = Object.entries(networkInterfaces()).filter(([n]) => !VIRTUAL_ADAPTER.test(n)).flatMap(([, l]) => l).filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a.address);
+        return bestAddress(v4) || '127.0.0.1';
     };
     // What players type in the rVclient Self-Host launcher, and the link that fills it in for them.
     const invite = () => {

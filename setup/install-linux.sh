@@ -143,10 +143,10 @@ echo "running in the container rvserver"
 
 # ---------------------------------------------------------------- the address players use
 pub_iface=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 \
-    | grep -Ev '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.|169\.254\.)' | head -n 1 || true)
+    | grep -Ev '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.|169\.254\.|25\.|26\.)' | head -n 1 || true)   # not a VPN (Tailscale, Hamachi, Radmin)
 if [ -z "$ADDRESS" ] && [ -n "$pub_iface" ]; then ADDRESS=$pub_iface; fi   # a VPS: its own public address
 if [ -z "$ADDRESS" ]; then
-    lan=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | grep -E '^192\.168\.' | head -n 1 || true)
+    lan=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | grep -E '^192\.168\.' | grep -v '^192\.168\.56\.' | head -n 1 || true)   # not VirtualBox's host-only network
     pub=$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true)
     echo "This machine is behind a router. Players on the internet use its public address $pub (forward the ports, see the end);"
     echo "players on your own network can use $lan."
