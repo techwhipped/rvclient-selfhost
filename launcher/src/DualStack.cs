@@ -13,6 +13,27 @@ public static class DualStack
 {
     private const int Ipv4HeadStartMs = 250;
 
+    /// <summary>
+    /// The IPv4 address this launcher last reached each host NAME on. The game gets it (RVCLIENT_HOST_OVERRIDE) so it
+    /// connects to the same place, even when its own name lookup fails or differs: a Tailscale (MagicDNS) or home
+    /// network name the game can't resolve, a router handing out a stale address, a DNS filter. TLS still checks the
+    /// real name, so nothing is trusted that wasn't before.
+    /// </summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, IPAddress> Reached = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>"host=ip;host=ip" for the hosts of these URLs that were reached by name over IPv4, or "".</summary>
+    public static string HostPinsFor(params string[] urls)
+    {
+        var pins = new List<string>();
+        foreach (var u in urls)
+        {
+            if (!Uri.TryCreate(u, UriKind.Absolute, out var uri) || uri.HostNameType != UriHostNameType.Dns) continue;
+            if (Reached.TryGetValue(uri.Host, out var ip) && !pins.Exists(p => p.StartsWith(uri.Host + "=", StringComparison.OrdinalIgnoreCase)))
+                pins.Add($"{uri.Host}={ip}");
+        }
+        return string.Join(';', pins);
+    }
+
     /// <summary>A handler for HttpClient / ClientWebSocket that connects with Happy Eyeballs.</summary>
     public static SocketsHttpHandler Handler() => new()
     {
@@ -41,6 +62,12 @@ public static class DualStack
             {
                 race.Cancel();   // stop the other family; a socket it still gets is closed
                 foreach (var t in tries) _ = t.ContinueWith(x => { if (x.Status == TaskStatus.RanToCompletion) x.Result.Dispose(); }, TaskScheduler.Default);
+                if (literal == null && done.Result.RemoteEndPoint is IPEndPoint ep)
+                {
+                    var a = ep.Address.IsIPv4MappedToIPv6 ? ep.Address.MapToIPv4() : ep.Address;
+                    if (a.AddressFamily == AddressFamily.InterNetwork) Reached[host] = a;
+                    else Reached.TryRemove(host, out _);   // reached over IPv6: the game does its own lookup
+                }
                 return new NetworkStream(done.Result, ownsSocket: true);
             }
             last = done.Exception?.GetBaseException() ?? last;

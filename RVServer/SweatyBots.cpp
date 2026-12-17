@@ -70,6 +70,7 @@ namespace Cfg
 	int ChaserPenaltyM = 150;   // score distance a human gains for each bot already chasing them
 	int CloseBotM = 50;         // a bot this close competes with the best-scoring human
 	bool Probe = true;          // evidence lines for checking the bots against the goals (cheap)
+	int ReportSec = 120;        // the periodic report (timing + probe lines) every this many seconds; was 30 (2026-12-14: ~25 lines a time)
 	bool MeshCheck = false;     // TEST RIG: once the ring's mesh is built, log mesh columns at fixed points and ledge-top coverage
 	int MeshMapX = 0, MeshMapY = 0;   // TEST RIG: mesh map centre (uu), with MeshMapM
 	int MeshMapM = 0;           // TEST RIG: mesh map half-size in metres (0 = off)
@@ -116,6 +117,7 @@ namespace Cfg
 		{ "SweatyBotsCloseBotM", nullptr, &CloseBotM, 0, 500 },
 		{ "SweatyBotsTestMatch", &TestMatch, nullptr, 0, 0 },
 		{ "SweatyBotsProbe", &Probe, nullptr, 0, 0 },
+		{ "SweatyBotsReportSec", nullptr, &ReportSec, 10, 3600 },
 		{ "SweatyBotsMeshCheck", &MeshCheck, nullptr, 0, 0 },
 		{ "SweatyBotsMeshMapX", nullptr, &MeshMapX, -200000, 200000 },
 		{ "SweatyBotsMeshMapY", nullptr, &MeshMapY, -200000, 200000 },
@@ -223,11 +225,12 @@ namespace Report
 
 	static void Maybe(ULONGLONG now)
 	{
-		if (!s_Next) { s_Next = now + 30000; return; }
+		const ULONGLONG every = (ULONGLONG)Cfg::ReportSec * 1000;
+		if (!s_Next) { s_Next = now + every; return; }
 		if (now < s_Next) return;
-		s_Next = now + 30000;
-		Logf("30 s: our time %.3f ms a frame on average, %.2f ms at most (%d frames); slowest step %s %.2f ms",
-			s_Ticks ? s_TickMsSum / s_Ticks : 0.0, s_TickMsMax, s_Ticks, s_SlowName[0] ? s_SlowName : "-", s_SlowMs);
+		s_Next = now + every;
+		Logf("%d s: our time %.3f ms a frame on average, %.2f ms at most (%d frames); slowest step %s %.2f ms",
+			Cfg::ReportSec, s_Ticks ? s_TickMsSum / s_Ticks : 0.0, s_TickMsMax, s_Ticks, s_SlowName[0] ? s_SlowName : "-", s_SlowMs);
 		s_SlowMs = 0; s_SlowName = "";
 		ReportLines();
 		s_TickMsSum = s_TickMsMax = 0; s_Ticks = 0;

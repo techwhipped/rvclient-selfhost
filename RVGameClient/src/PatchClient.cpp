@@ -899,14 +899,23 @@ static unsigned long long __fastcall Hook_IsLocalPartyLeader(void* pm)
 {
 	typedef bool(__cdecl* FnCozIsLeader)(void);
 	static FnCozIsLeader s_IsLeader = nullptr;
+	static FnCozIsLeader s_IsInParty = nullptr;
 	if (!s_IsLeader)
 	{
 		if (HMODULE cozmo = GetModuleHandleW(L"Cozmo.dll"))
+		{
 			s_IsLeader = (FnCozIsLeader)GetProcAddress(
 				cozmo, "?IsPartyLeader@Party@Cozmo@@YA_NXZ");
+			s_IsInParty = (FnCozIsLeader)GetProcAddress(
+				cozmo, "?IsInParty@Party@Cozmo@@YA_NXZ");
+		}
 	}
+	// Not in any party = playing solo = "leader or solo" (owner 2026-12-16). The game asks for its 1-member party
+	// before sign-in has finished; that first request never completes, the retry lands ~20 s later, and the main
+	// menu - drawn in between with "not the leader" - kept saying "Waiting On Party Leader" until a party event
+	// (an invite) redrew it. Someone IN a party still gets the real answer.
 	const unsigned long long r = s_IsLeader
-		? (s_IsLeader() ? 1ull : 0ull)
+		? ((s_IsLeader() || (s_IsInParty && !s_IsInParty())) ? 1ull : 0ull)
 		: (g_OrigIsLocalPartyLeader ? g_OrigIsLocalPartyLeader(pm) : 0ull);
 	s_LeaderCalls.fetch_add(1, std::memory_order_relaxed);
 	s_LeaderLast.store(static_cast<int>(r), std::memory_order_relaxed);

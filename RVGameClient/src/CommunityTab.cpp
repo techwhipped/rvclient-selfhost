@@ -163,13 +163,16 @@ namespace
 		g_State.Version = ++g_StateVersion;
 	}
 
-	// A fresh list keeps the last ping of each address until the next round.
+	// Carry a ping through a list refresh only while it describes the same route.
 	void PublishServers(std::vector<UiServer> Servers, int TotalPlayers)
 	{
 		std::lock_guard<std::mutex> Lock(g_StateMx);
 		for (UiServer& New : Servers)
 			for (const UiServer& Old : g_State.Servers)
-				if (Old.Ip == New.Ip && Old.PingMs >= 0)
+				if (Old.Ip == New.Ip && Old.Port == New.Port && Old.Anycast == New.Anycast &&
+					Old.PortHidden == New.PortHidden && Old.PingMs >= 0 &&
+					std::equal(Old.Endpoints.begin(), Old.Endpoints.end(), New.Endpoints.begin(), New.Endpoints.end(),
+						[](const auto& A, const auto& B) { return A.Ip == B.Ip && A.Port == B.Port; }))
 				{
 					New.PingMs = Old.PingMs;
 					break;
@@ -201,6 +204,8 @@ namespace
 		std::string Key;
 		int Ms = -1;
 		std::string Method;
+		bool Anycast = false;
+		bool PortHidden = false;
 	};
 
 	// The pings are keyed by endpoint ("ip:port", "[ipv6]:port"). A row keeps
@@ -213,14 +218,14 @@ namespace
 			int Best = -1;
 			for (const MeasuredPing& P : Pings)
 			{
-				if (P.Ms < 0) continue;
+				if (P.Ms < 0 || P.Anycast != S.Anycast || P.PortHidden != S.PortHidden) continue;
 				bool Match = false;
 				for (const ServerBrowserModel::Endpoint& E : S.Endpoints)
 					if (EndpointKey(E.Ip, E.Port) == P.Key) { Match = true; break; }
 				if (!Match && EndpointKey(S.Ip, S.Port) == P.Key) Match = true;
 				if (Match && (Best < 0 || P.Ms < Best)) Best = P.Ms;
 			}
-			if (Best >= 0) S.PingMs = Best;
+			S.PingMs = Best;
 		}
 		g_State.Version = ++g_StateVersion;
 	}
@@ -1192,6 +1197,8 @@ namespace
 				const PingTarget& T = Targets[Index];
 				MeasuredPing& P = Pings[Index];
 				P.Key = T.Key;
+				P.Anycast = T.Anycast;
+				P.PortHidden = T.StandIn;
 				// IPv6: only the game port's own answer counts (see ServerProbe::Endpoint) - matchmaking puts a
 				// player on an IPv6 address only when it has a number for it.
 				if (T.IpIndex >= 0 && IpMs[T.IpIndex] >= 0 && T.Ip.find(':') == std::string::npos)
@@ -6118,14 +6125,24 @@ namespace CommunityTab
 					return S.Ip + ":" + std::to_string(S.Port);
 		return std::string();
 	}
-	// Remembered across list refreshes: an address once flagged stays anycast for this session.
+	// In a match the peer can disappear from the list. Keep its last route until the list says otherwise.
 	bool IsAnycastIp(const std::string& Ip)
 	{
 		static std::vector<std::string> s_Known;
 		std::lock_guard<std::mutex> Lock(g_StateMx);
+		const auto Known = std::find(s_Known.begin(), s_Known.end(), Ip);
+		bool Listed = false;
 		for (const UiServer& S : g_State.Servers)
-			if (S.Anycast && !S.Ip.empty() && std::find(s_Known.begin(), s_Known.end(), S.Ip) == s_Known.end() && s_Known.size() < 64)
-				s_Known.push_back(S.Ip);
-		return std::find(s_Known.begin(), s_Known.end(), Ip) != s_Known.end();
+		{
+			if (S.Ip != Ip) continue;
+			Listed = true;
+			if (!S.Anycast) continue;
+			if (Known == s_Known.end() && s_Known.size() < 64) s_Known.push_back(Ip);
+			return true;
+		}
+		if (Known == s_Known.end()) return false;
+		if (!Listed) return true;
+		s_Known.erase(Known);
+		return false;
 	}
 }

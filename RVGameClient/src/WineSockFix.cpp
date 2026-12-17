@@ -25,6 +25,9 @@
 #include <vector>
 #include <string>
 #include "MinHook.h"
+#include <winhttp.h>
+#include <windns.h>
+#pragma comment(lib, "dnsapi.lib")   // DnsRecordListFree (host override)
 #include "Logger.h"
 #include "StatsOverlay.h"
 
@@ -271,7 +274,9 @@ namespace
 // still checks the real name). Unset - Windows, play.sh - nothing changes.
 namespace
 {
-    struct HostPin { std::string host; std::string ip; };
+    // port: "" = unchanged; otherwise (e.g. "8443") the game's HTTPS connections to this host go to that port
+    // (a relay's second port, for a network or antivirus that intercepts 443 - two players, 2026-12-16).
+    struct HostPin { std::string host; std::string ip; std::string port; };
     std::vector<HostPin> gPins;
 
     const HostPin* PinFor(const char* name)
@@ -296,11 +301,19 @@ namespace
 
     void PinLog(const HostPin& p)
     {
-        if (nPin.fetch_add(1) < 3) WLog("lookup of " + p.host + " -> " + p.ip + " (from the launcher)");
+        if (nPin.fetch_add(1) < 3)
+            WLog("lookup of " + p.host + " -> " + p.ip + (p.port.empty() ? "" : " port " + p.port) + " (from the launcher)");
     }
+    // A lookup that names the HTTPS port (a socket library passes it as the service) moves to the pin's port.
+    bool IsHttpsSvc(const char* svc) { return svc && (strcmp(svc, "443") == 0 || _stricmp(svc, "https") == 0); }
+    bool IsHttpsSvcW(const wchar_t* svc) { return svc && (wcscmp(svc, L"443") == 0 || _wcsicmp(svc, L"https") == 0); }
     int WSAAPI HkGai(PCSTR node, PCSTR svc, const ADDRINFOA* hints, PADDRINFOA* res)
     {
-        if (const HostPin* p = PinFor(node)) { PinLog(*p); return oGai(p->ip.c_str(), svc, hints, res); }
+        if (const HostPin* p = PinFor(node))
+        {
+            PinLog(*p);
+            return oGai(p->ip.c_str(), !p->port.empty() && IsHttpsSvc(svc) ? p->port.c_str() : svc, hints, res);
+        }
         return oGai(node, svc, hints, res);
     }
     int WSAAPI HkGaiW(PCWSTR node, PCWSTR svc, const ADDRINFOW* hints, PADDRINFOW* res)
@@ -308,8 +321,8 @@ namespace
         if (const HostPin* p = PinForW(node))
         {
             PinLog(*p);
-            const std::wstring ip(p->ip.begin(), p->ip.end());
-            return oGaiW(ip.c_str(), svc, hints, res);
+            const std::wstring ip(p->ip.begin(), p->ip.end()), port(p->port.begin(), p->port.end());
+            return oGaiW(ip.c_str(), !port.empty() && IsHttpsSvcW(svc) ? port.c_str() : svc, hints, res);
         }
         return oGaiW(node, svc, hints, res);
     }
@@ -319,10 +332,75 @@ namespace
         if (const HostPin* p = PinForW(node))
         {
             PinLog(*p);
-            const std::wstring ip(p->ip.begin(), p->ip.end());
-            return oGaiExW(ip.c_str(), svc, ns, id, hints, res, tv, ov, cr, h);
+            const std::wstring ip(p->ip.begin(), p->ip.end()), port(p->port.begin(), p->port.end());
+            return oGaiExW(ip.c_str(), !port.empty() && IsHttpsSvcW(svc) ? port.c_str() : svc, ns, id, hints, res, tv, ov, cr, h);
         }
         return oGaiExW(node, svc, ns, id, hints, res, tv, ov, cr, h);
+    }
+    // Windows' WinHTTP (the game's REST calls) looks names up with DnsQueryEx, not getaddrinfo (a test 2026-12-16:
+    // the getaddrinfo pins above never saw a WinHTTP lookup). For a pinned name: the IPv4 query is answered with a
+    // record Windows itself made (its own answer for "localhost") carrying the pinned address, so WinHTTP frees it
+    // as usual; the IPv6 query gets "no records". IPv4 pins only.
+    using DnsQueryEx_t = DNS_STATUS (WINAPI*)(PDNS_QUERY_REQUEST, PDNS_QUERY_RESULT, PDNS_QUERY_CANCEL);
+    DnsQueryEx_t oDqx = nullptr;
+    DNS_STATUS WINAPI HkDqx(PDNS_QUERY_REQUEST req, PDNS_QUERY_RESULT res, PDNS_QUERY_CANCEL cancel)
+    {
+        const HostPin* p = req && res ? PinForW(req->QueryName) : nullptr;
+        in_addr a4{};
+        if (p && inet_pton(AF_INET, p->ip.c_str(), &a4) == 1)
+        {
+            if (req->QueryType == DNS_TYPE_AAAA)
+            {
+                res->QueryStatus = DNS_INFO_NO_RECORDS;
+                res->pQueryRecords = nullptr;
+                return DNS_INFO_NO_RECORDS;
+            }
+            if (req->QueryType == DNS_TYPE_A)
+            {
+                DNS_QUERY_REQUEST q{};
+                q.Version = DNS_QUERY_REQUEST_VERSION1;
+                q.QueryName = L"localhost";
+                q.QueryType = DNS_TYPE_A;
+                q.QueryOptions = DNS_QUERY_STANDARD;
+                DNS_QUERY_RESULT tmp{};
+                tmp.Version = DNS_QUERY_REQUEST_VERSION1;
+                if (oDqx(&q, &tmp, nullptr) == ERROR_SUCCESS && tmp.pQueryRecords)
+                {
+                    int n = 0;
+                    for (PDNS_RECORD r = tmp.pQueryRecords; r; r = r->pNext)
+                        if (r->wType == DNS_TYPE_A) { r->Data.A.IpAddress = a4.S_un.S_addr; ++n; }
+                    if (n > 0)
+                    {
+                        PinLog(*p);
+                        res->QueryStatus = ERROR_SUCCESS;
+                        res->QueryOptions = tmp.QueryOptions;
+                        res->pQueryRecords = tmp.pQueryRecords;
+                        return ERROR_SUCCESS;
+                    }
+                    DnsRecordListFree(tmp.pQueryRecords, DnsFreeRecordList);
+                }
+                // No record to reuse: the normal lookup.
+            }
+        }
+        return oDqx(req, res, cancel);
+    }
+    // WinHTTP (the game's REST calls) takes the port in WinHttpConnect, not in the lookup.
+    using WinHttpConnect_t = HINTERNET (WINAPI*)(HINTERNET, LPCWSTR, INTERNET_PORT, DWORD);
+    WinHttpConnect_t oWhc = nullptr;
+    std::atomic<int> nPort{ 0 };
+    HINTERNET WINAPI HkWhc(HINTERNET session, LPCWSTR server, INTERNET_PORT port, DWORD reserved)
+    {
+        if (const HostPin* p = PinForW(server))
+            if (!p->port.empty() && (port == INTERNET_DEFAULT_HTTPS_PORT || port == INTERNET_DEFAULT_PORT))
+            {
+                const INTERNET_PORT alt = (INTERNET_PORT)atoi(p->port.c_str());
+                if (alt > 0)
+                {
+                    if (nPort.fetch_add(1) < 3) WLog("connect to " + p->host + " on port " + p->port + " (from the launcher)");
+                    return oWhc(session, server, alt, reserved);
+                }
+            }
+        return oWhc(session, server, port, reserved);
     }
 }
 
@@ -345,7 +423,16 @@ namespace WineSockFix
             const size_t eq = item.find('=');
             if (eq != std::string::npos && eq > 0)
             {
-                HostPin pin{ item.substr(0, eq), item.substr(eq + 1) };
+                HostPin pin{ item.substr(0, eq), item.substr(eq + 1), "" };
+                // "ip:port" (IPv4 only - an IPv6 address has colons of its own).
+                const size_t colon = pin.ip.find(':');
+                if (colon != std::string::npos && pin.ip.find(':', colon + 1) == std::string::npos)
+                {
+                    pin.port = pin.ip.substr(colon + 1);
+                    pin.ip = pin.ip.substr(0, colon);
+                    const int pn = atoi(pin.port.c_str());
+                    if (pn <= 0 || pn > 65535) pin.port.clear();
+                }
                 in_addr a4{}; in6_addr a6{};
                 if (inet_pton(AF_INET, pin.ip.c_str(), &a4) == 1 || inet_pton(AF_INET6, pin.ip.c_str(), &a6) == 1)
                     gPins.push_back(pin);
@@ -358,7 +445,24 @@ namespace WineSockFix
         Hook("getaddrinfo", (LPVOID)HkGai, &oGai);
         Hook("GetAddrInfoW", (LPVOID)HkGaiW, &oGaiW);
         Hook("GetAddrInfoExW", (LPVOID)HkGaiExW, &oGaiExW);
-        for (const auto& p : gPins) WLog("host override from the launcher: " + p.host + " = " + p.ip);
+        {
+            LoadLibraryW(L"dnsapi.dll");
+            LPVOID target = nullptr;
+            MH_STATUS st = MH_CreateHookApiEx(L"dnsapi", "DnsQueryEx", (LPVOID)HkDqx, (LPVOID*)&oDqx, &target);
+            if (st == MH_OK) st = MH_EnableHook(target);
+            if (st != MH_OK) WLog("handler DnsQueryEx failed (" + std::to_string((int)st) + ")");
+        }
+        bool anyPort = false;
+        for (const auto& p : gPins) anyPort |= !p.port.empty();
+        if (anyPort)
+        {
+            LoadLibraryW(L"winhttp.dll");
+            LPVOID target = nullptr;
+            MH_STATUS st = MH_CreateHookApiEx(L"winhttp", "WinHttpConnect", (LPVOID)HkWhc, (LPVOID*)&oWhc, &target);
+            if (st == MH_OK) st = MH_EnableHook(target);
+            if (st != MH_OK) WLog("handler WinHttpConnect failed (" + std::to_string((int)st) + ")");
+        }
+        for (const auto& p : gPins) WLog("host override from the launcher: " + p.host + " = " + p.ip + (p.port.empty() ? "" : " port " + p.port));
     }
 
     void Install()

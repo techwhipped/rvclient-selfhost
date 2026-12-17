@@ -23,6 +23,7 @@ import { makeLauncherService } from './src/launcher-service.mjs';
 import { startAdmin } from './src/admin.mjs';
 import { makeBoxes } from './src/boxes.mjs';
 import { makeEvents } from './src/events.mjs';
+import { joinAddressFor } from './src/join-address.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -40,10 +41,21 @@ const social = makeSocial({ store, realtime, limits });
 const groups = makeGroups({ store, realtime, limits, log, dataDir });
 const fleet = makeFleet({ settings, store, limits, log, events, waitingFor: mode => matchmaker.waiting()[mode] ?? 0 });
 const custom = makeCustom({ settings, fleet, dataDir, events, log });
-const matchmaker = makeMatchmaker({ settings, fleet, groups, realtime, limits, log, events, dataDir, custom, nameOf: pid => store.player(pid)?.name ?? '', prefsOf: pid => store.player(pid)?.prefs });
+// Where each signed-in game last called from, for joinAddress (a tailnet / LAN / same-PC player gets the host's address there).
+const playerAddress = new Map(), joinSaid = new Set();
+const joinAddress = (pid, ip) => {
+    const sv = settings.servers.find(s => s.ip === ip && s.box);
+    const host = sv ? boxes.hostOf(sv.box) : null;
+    const to = host ? joinAddressFor(playerAddress.get(pid), ip, host.addresses, host.local) : ip;
+    const said = `${pid}|${to}`;   // once per player and address (the game asks for its ticket every few seconds)
+    if (to !== ip && !joinSaid.has(said)) { if (joinSaid.size > 5000) joinSaid.clear(); joinSaid.add(said); log('info', 'player joins on the host address of their own network', { player: pid, server: ip, address: to }); }
+    return to;
+};
+const matchmaker = makeMatchmaker({ settings, fleet, groups, realtime, limits, log, events, dataDir, custom, joinAddress, nameOf: pid => store.player(pid)?.name ?? '', prefsOf: pid => store.player(pid)?.prefs });
 fleet.setCustom(custom, matchmaker.placedAt);
 custom.onRestart(sv => { if (sv.box) boxes.enqueue(sv.box, { kind: 'restart', port: Number(sv.port), label: sv.name }); });
-const gameApi = makeGameApi({ settings, store, social, groups, matchmaker, realtime, limits, dir: here, dataDir, log });
+const gameApi = makeGameApi({ settings, store, social, groups, matchmaker, realtime, limits, dir: here, dataDir, log,
+    noteAddress: (pid, address) => { if (playerAddress.size > 20000) playerAddress.clear(); playerAddress.set(pid, address); } });
 const boxes = makeBoxes({ settings, saveSettings: () => saveSettings(settingsFile, settings), limits, log, events,
     playersByPort: boxId => fleet.playersByPort(boxId) });
 fleet.setHostOnline(boxId => boxes.isOnline(boxId));

@@ -8,7 +8,7 @@
 namespace RVClient
 {
     // Semantic "major.minor.patch". No leading 'v', no suffix.
-    constexpr char kVersion[] = "1.7.91";
+    constexpr char kVersion[] = "1.7.94";
 
     // Release channel: "stable", or "beta.N" for a beta (pre-release) build - a beta is always numbered for the NEXT
     // stable version (kVersion "1.7.68" + "beta.1" = tag v1.7.68-beta.1). The zip's rvclient.version carries the same

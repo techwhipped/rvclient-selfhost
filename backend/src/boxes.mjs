@@ -110,6 +110,8 @@ export function makeBoxes({ settings, saveSettings, limits, log, events = { add(
 
     return {
         routes, enqueue, isOnline, instanceAt, addressOf,
+        // Every address a box reports, and whether it runs on this backend's PC (connects from 127.0.0.1) - join-address.mjs.
+        hostOf(boxId) { const s = live.get(boxId); return s ? { addresses: s.host?.addresses ?? [], local: /^127\./.test(s.from ?? '') } : null; },
         // A command for this port still waiting for the box to take or answer it?
         pendingFor: (boxId, port) => { const s = live.get(boxId); return !!s && [...s.queue, ...s.sent.values()].some(c => Number(c.port) === Number(port)); },
         list() {

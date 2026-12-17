@@ -171,3 +171,39 @@ and five wrong passwords in a row slow further tries down.
 - Keep `settings.json` (server secrets, box keys, admin key) and `admin-login.json` out of git, and back up the data folder.
 - Add your own rate limits and moderation; see [`NOT-INCLUDED.md`](NOT-INCLUDED.md) for what this repository leaves
   to you.
+
+## 6. Friends can't connect (Tailscale, VPS, home network)
+
+Two things now happen by themselves:
+
+- **The game goes where the launcher went.** If your address is a name (a Tailscale MagicDNS name, a dynamic-DNS name, your
+  domain), the launcher passes the IPv4 address it reached your community on to the game. A game that can't look the
+  name up itself, or gets a different answer (an old router cache, a DNS filter, Wine), still connects. The certificate
+  check is unchanged. The game log says `host override from the launcher: <name> = <address>`.
+- **Each player joins your servers on their own network's address.** The backend sees where a player comes from and
+  gives them the host's address on that same network:
+
+  | The player is on | They join on |
+  |---|---|
+  | The internet | The server's address in the panel (as before) |
+  | Your tailnet (100.64.0.0/10) | The host's Tailscale address |
+  | Your home network (same /24) | The host's LAN address: no router "NAT loopback" needed |
+  | Hamachi (25.x) / Radmin VPN (26.x) | The host's address on that VPN |
+  | The PC that runs the backend and the servers | 127.0.0.1 |
+
+  This works for servers added on a **connected host** (Hosts page), because the host reports its addresses. The
+  backend log says `player joins on the host address of their own network` the first time it happens for a player.
+  Behind a reverse proxy, set `trustProxy: true`, or every player looks like they come from the proxy.
+
+If it still fails:
+
+- **Tailscale:** you and your friends need to be in the same tailnet (or share the machine with them). Invite them with
+  your Tailscale address, for example `100.x.y.z:9977`. Nothing needs forwarding in your router for tailnet players, but
+  Windows Firewall must allow UDP 7777-7999 for the Tailscale network (it may count as a *Public* network).
+- **VPS:** open UDP 7777-7999 (and your backend's TCP ports) in the provider's firewall **and** on the machine (`ufw`).
+  The server's address in the panel should be the VPS's public address (it is filled in by itself when the host
+  connects from it).
+- **Home PC with friends on the internet:** forward UDP 7777-7999 and the backend's TCP ports to the PC, and use your
+  public address (the setup shows it) in the invite.
+- **Still stuck:** the player's game log (`%LOCALAPPDATA%\Rumbleverse\Saved\Logs`) shows which address and port the
+  game tried; the backend's console shows whether the player signed in at all.

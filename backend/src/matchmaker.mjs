@@ -11,7 +11,7 @@ const GIVE_UP_MS = 10 * 60_000;
 const EPOCH = '1970-01-01T00:00:00Z';
 const OPEN = new Set(['QUEUED', 'SEARCHING']);
 
-export function makeMatchmaker({ settings, fleet, groups, realtime, limits, log, events = { add() {} }, dataDir = null, custom = null, nameOf = () => '', prefsOf = () => null }) {
+export function makeMatchmaker({ settings, fleet, groups, realtime, limits, log, events = { add() {} }, dataDir = null, custom = null, nameOf = () => '', prefsOf = () => null, joinAddress = (pid, ip) => ip }) {
     const tickets = new Map();   // TicketId -> ticket
     // Kept in <data>/tickets.json: a backend restart (an update, or the OS restarting services) keeps everyone's search -
     // the same ticket id, still searching, its 10 minutes counted from when they pressed Play.
@@ -28,15 +28,18 @@ export function makeMatchmaker({ settings, fleet, groups, realtime, limits, log,
     }
     if (restored) log('info', `kept ${restored} matchmaking ticket(s) from before the restart`);
 
-    const view = t => ({
+    // A finished ticket's server address, for this player (join-address.mjs: their own network's address of that host).
+    const connFor = (t, pid) => !t.connection ? { GameSessionArn: '', DnsName: '', IpAddress: '', Port: 0, EstimatedWaitTime: 0, MatchedPlayerSessions: [] }
+        : pid ? { ...t.connection, IpAddress: joinAddress(pid, t.connection.IpAddress, t.connection.Port) || t.connection.IpAddress } : t.connection;
+    const view = (t, pid = null) => ({
         TicketId: t.TicketId, ConfigurationName: t.ConfigurationName, MatchVersion: t.matchVersion, Status: t.Status,
         StatusReason: t.StatusReason, StatusMessage: t.StatusMessage, StartTime: t.StartTime, EndTime: t.EndTime ?? EPOCH,
         EstimatedWaitTime: 5000, Players: t.players.map(PlayerId => ({ PlayerId, PlayerAttributes: {}, LatencyInMs: {}, DtlsKey: '' })),
-        GameSessionConnectionInfo: t.connection ?? { GameSessionArn: '', DnsName: '', IpAddress: '', Port: 0, EstimatedWaitTime: 0, MatchedPlayerSessions: [] },
+        GameSessionConnectionInfo: connFor(t, pid),
         ClosedPlayersList: t.closedList, AllowCrossPlay: t.crossPlay, HotfixVersion: t.hotfix, CreateRestrictedGameSession: t.custom?.create === true,
         RestrictedSessionGameCode: t.custom?.code ?? '', RequestorId: t.owner, TimeToRestrictGameSession: t.custom?.minutes ?? 0, RestrictedSessionOpenToPublic: t.custom?.open === true, Spectator: false,
     });
-    const tell = t => { for (const pid of t.players) realtime.push(pid, '/matchmaking', 'matchmaking_updated', view(t)); };
+    const tell = t => { for (const pid of t.players) realtime.push(pid, '/matchmaking', 'matchmaking_updated', view(t, pid)); };
     const close = (t, status, why = '') => { t.Status = status; t.StatusReason = why; t.StatusMessage = why; t.EndTime = isoNow(); tell(t); saver.touch();
         if (status !== 'COMPLETED' && t.custom?.create && !t.replacedBySame) custom?.dropIfUnused(t.custom.code, t.owner); };
     const openTicketOf = pid => [...tickets.values()].find(t => OPEN.has(t.Status) && t.players.includes(pid)) ?? null;
@@ -64,7 +67,7 @@ export function makeMatchmaker({ settings, fleet, groups, realtime, limits, log,
         const taken = clientId ? tickets.get(clientId) : null;
         if (taken && !taken.players.includes(pid)) return fail('Invalid ticket id');
         const existing = openTicketOf(pid);
-        if (existing && (!clientId || existing.TicketId === clientId)) return answer(existing);
+        if (existing && (!clientId || existing.TicketId === clientId)) return answer(existing, pid);
         if (existing) { existing.replacedBySame = !!cust?.create && existing.custom?.code === cust.code; close(existing, 'CANCELLED', 'Replaced by a new ticket'); }
         if (!limits.take('matchmaking', pid)) return fail('Slow down');
         const g = groups.groupOf(pid);
@@ -84,15 +87,15 @@ export function makeMatchmaker({ settings, fleet, groups, realtime, limits, log,
         tickets.set(t.TicketId, t);
         saver.touch();
         setImmediate(() => tell(t));
-        return answer(t);
+        return answer(t, pid);
     }
 
-    const answer = t => { const v = view(t); return ok({ TicketId: t.TicketId, ticket_id: t.TicketId, ticket: v, MatchmakingTicket: v }); };
+    const answer = (t, pid = null) => { const v = view(t, pid); return ok({ TicketId: t.TicketId, ticket_id: t.TicketId, ticket: v, MatchmakingTicket: v }); };
 
     function describe(pid, body) {
         const ids = [body.ticket_id, body.TicketId, ...(Array.isArray(body.ticket_ids) ? body.ticket_ids : []),
             ...(Array.isArray(body.TicketIdList) ? body.TicketIdList : [])].filter(v => typeof v === 'string');
-        const list = [...tickets.values()].filter(t => t.players.includes(pid) && (!ids.length || ids.includes(t.TicketId))).map(view);
+        const list = [...tickets.values()].filter(t => t.players.includes(pid) && (!ids.length || ids.includes(t.TicketId))).map(t => view(t, pid));
         return ok({ TicketList: list, ticketList: list });
     }
 
@@ -133,7 +136,7 @@ export function makeMatchmaker({ settings, fleet, groups, realtime, limits, log,
         resend(pid) {
             const t = [...tickets.values()].filter(x => x.players.includes(pid) && (OPEN.has(x.Status) || (x.Status === 'COMPLETED' && Date.now() - Date.parse(x.EndTime) < 60_000)))
                 .sort((a, b) => b.created - a.created)[0];
-            if (t) realtime.push(pid, '/matchmaking', 'matchmaking_updated', view(t));
+            if (t) realtime.push(pid, '/matchmaking', 'matchmaking_updated', view(t, pid));
         },
         flush: () => saver.flush(),
         // Tickets for the admin panel: open ones, then the last finished ones.

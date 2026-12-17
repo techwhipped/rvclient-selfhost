@@ -160,6 +160,9 @@ public static class Game
             var psi = Platform.GameStartInfo(exe, args);
             psi.UseShellExecute = false;
             if (token.Length > 0) psi.Environment["RVCLIENT_LOGIN_TOKEN"] = token;   // the game signs in as this account
+            // The game connects to the address this launcher reached the community on (see DualStack.HostPinsFor).
+            var pins = DualStack.HostPinsFor(s.GameApiUrl, s.LauncherUrl);
+            if (pins.Length > 0) { psi.Environment["RVCLIENT_HOST_OVERRIDE"] = pins; Log.Info($"the game uses the addresses this launcher reached: {pins}"); }
             Log.Info($"starting {psi.FileName} {string.Join(' ', args)}");
             Process.Start(psi);
             return null;

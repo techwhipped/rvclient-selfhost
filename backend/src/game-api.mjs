@@ -14,7 +14,7 @@ const PUBLIC = new Set(['/health', '/login/get-preauth-info', '/login/get-login-
 const QUIET_OK = new Set(['/telemetry/post-events', '/touch/touch', '/test/ping', '/test/open-ping', '/stats/update-stats',
     '/playerpresence/touch-presence', '/accounts/accept-legal-doc', '/accounts/clear-accepted-legal-docs']);
 
-export function makeGameApi({ settings, store, social, groups, matchmaker, realtime, limits, dir, dataDir, log }) {
+export function makeGameApi({ settings, store, social, groups, matchmaker, realtime, limits, dir, dataDir, log, noteAddress = () => {} }) {
     // Game sign-ins: token digest -> { pid, expires }. Kept in <data>/game-sessions.json (digests only, never a token) so
     // a backend restart doesn't sign every running game out - found 12-06: a restart mid-match gave the player LN-210
     // ("error communicating with Epic Online Services") when the match ended. Ubuntu's own updates restart services too.
@@ -178,6 +178,7 @@ export function makeGameApi({ settings, store, social, groups, matchmaker, realt
         const me = store.player(session.pid);
         if (!me || me.blocked) return [403, fail('Not allowed')];
         if (!limits.take('gameRequest', me.pid)) return [429, fail('Too many requests')];
+        noteAddress(me.pid, address);
         if (QUIET_OK.has(route)) return [200, ok()];
         const target = () => store.player(text(body.player_id ?? body.cozmo_id ?? body.playerId ?? body.id) ?? '');
 

@@ -527,6 +527,26 @@ bool LoadTestViewers = false;
 // dedicated-server tick cap never applies: it runs flat out (~470 frames/s on the dev PC) and repeats
 // the per-frame replication work every frame. Applied with "t.MaxFPS N" once per world.
 int ServerMaxFPS = 30;               // ON by default since 2026.10.2.23; =0 = uncapped
+// Frame cap while nobody is on the server (Config IdleMaxFPS=, 0 = off; 2026-12-14). An empty warm spare,
+// Playground or waiting lobby still ran 30 frames a second and used 40-100% of a core each (a live server
+// 2026-12-14: four empty servers used ~2.8 cores while the one match with 13 players used ~1). With no
+// client connection and nobody on the way (PendingJoinCount) for IdleAfterSec, and the world older than
+// IdleWarmupSec (the boot's map load runs per frame, so it keeps full speed), the cap drops to this; the
+// first connection or announced join puts ServerMaxFPS back the same frame.
+int IdleMaxFPS = 5;
+int IdleAfterSec = 20;
+int IdleWarmupSec = 180;
+static bool g_IdleFpsActive = false;   // the idle cap is in force now ([HITCH] does not count its long frames)
+// How often an object near a player that has sent nothing for 2 s is looked at (Config QuietNearReplicateMs=,
+// 66 or less = the old 15x a second for all of them). See the AdaptiveReplication schedule.
+int QuietNearReplicateMs = 100;
+// Bots near a player update as often as players do (Config BotNearRateHz=, 0 = off = the old 5 Hz everywhere;
+// BotNearRangeM= the distance, default 50). Bots are throttled to 5 Hz to save bandwidth, so a bot in a close
+// fight reached the player only every 200 ms: in the fight measurements every bot gap was over 100 ms (local
+// 25-bot test 2026-12-16: players 0 of 36,752, bots 2,075 of 2,075) - the "slight latency" on jump-grabs against
+// bots (a player, a live server 2026-12-16). Bots far from every player keep 5 Hz.
+int BotNearRateHz = 0;
+int BotNearRangeM = 50;
 // When a frame is worth a [HITCH] line (Config HitchFrameMs= and HitchWorkMs=). The defaults are the
 // values this kit has always used: only a badly long frame makes a line. For tuning they go down:
 // HitchFrameMs=40 HitchWorkMs=10 logs every frame that breaks 30 fps, and 20/8 every frame that
@@ -1475,6 +1495,39 @@ void LoadConfig()
 				continue;
 			if (SweatyBots::ConfigLine(line.c_str()))
 				continue;   // a SweatyBots key (SweatyBots.cpp reads its own keys)
+			if (ConfigKey(line, "IdleMaxFPS")) {   // outside the chain below (compiler nesting limit)
+				IdleMaxFPS = ConfigInt(line, IdleMaxFPS);
+				if (IdleMaxFPS < 0 || IdleMaxFPS > 1000) IdleMaxFPS = 0;
+				continue;
+			}
+			if (ConfigKey(line, "BotNearRateHz")) {   // outside the chain below (compiler nesting limit)
+				BotNearRateHz = ConfigInt(line, BotNearRateHz);
+				if (BotNearRateHz < 0) BotNearRateHz = 0;
+				if (BotNearRateHz > 60) BotNearRateHz = 60;
+				continue;
+			}
+			if (ConfigKey(line, "BotNearRangeM")) {
+				BotNearRangeM = ConfigInt(line, BotNearRangeM);
+				if (BotNearRangeM < 10) BotNearRangeM = 10;
+				if (BotNearRangeM > 200) BotNearRangeM = 200;
+				continue;
+			}
+			if (ConfigKey(line, "QuietNearReplicateMs")) {
+				QuietNearReplicateMs = ConfigInt(line, QuietNearReplicateMs);
+				if (QuietNearReplicateMs < 0) QuietNearReplicateMs = 0;
+				if (QuietNearReplicateMs > 500) QuietNearReplicateMs = 500;
+				continue;
+			}
+			if (ConfigKey(line, "IdleAfterSec")) {
+				IdleAfterSec = ConfigInt(line, IdleAfterSec);
+				if (IdleAfterSec < 0) IdleAfterSec = 0;
+				continue;
+			}
+			if (ConfigKey(line, "IdleWarmupSec")) {
+				IdleWarmupSec = ConfigInt(line, IdleWarmupSec);
+				if (IdleWarmupSec < 0) IdleWarmupSec = 0;
+				continue;
+			}
 			if (ConfigKey(line, "PlaygroundSettleMs")) {   // outside the chain below (compiler nesting limit)
 				PlaygroundSettleMs = ConfigInt(line, PlaygroundSettleMs);
 				if (PlaygroundSettleMs < 0) PlaygroundSettleMs = 0;
@@ -5452,6 +5505,27 @@ static bool ActorNearAnyPlayer(AActor* a, const std::vector<FVector>& viewers)
 	return false;
 }
 
+// BotNearRateHz: is this actor within rangeCm of any player's view target (the same list as above).
+static bool ActorWithinOfViewers(AActor* a, const std::vector<FVector>& viewers, float rangeCm)
+{
+	FVector loc;
+	if (ActorRootLocLeaf(a, &loc) != 1) return false;
+	const float r2 = rangeCm * rangeCm;
+	for (const FVector& v : viewers)
+	{
+		const float dx = loc.X - v.X, dy = loc.Y - v.Y, dz = loc.Z - v.Z;
+		if (dx * dx + dy * dy + dz * dz < r2) return true;
+	}
+	return false;
+}
+// [BOTRATE] counts: bot schedulings at the near rate / at their own rate, reported every 60 s.
+static unsigned long long g_BotNearSched = 0, g_BotFarSched = 0, g_BotNearPulled = 0;
+static ULONGLONG g_BotRateNextLog = 0;
+// Bots last scheduled at their own (slow) rate. One that walks into range while it waits would
+// otherwise sit out the rest of its 200 ms wait (live a live server 12-16: 9-19% of near-bot gaps over 100 ms);
+// these are re-checked every frame and pulled forward at once.
+static std::unordered_set<AActor*> g_BotFarWaiting;
+
 void ServerReplicateActors_BuildConsiderList(UIpNetDriver* NetDriver, UWorld* World, vector<TSharedPtr<FNetworkObjectInfo>>& OutConsiderList, float ServerTickTime = 0.0333)
 {
 	float WorldTimeSeconds = GameplayStatics->GetTimeSeconds(GWorld);
@@ -5496,7 +5570,14 @@ void ServerReplicateActors_BuildConsiderList(UIpNetDriver* NetDriver, UWorld* Wo
 		}
 
 		if (WorldTimeSeconds <= ActorInfo->NextUpdateTime)
-			continue;
+		{
+			// BotNearRateHz: a waiting slow-rate bot that is now within range is looked at this frame.
+			if (g_BotFarWaiting.empty() || !g_BotFarWaiting.count(Actor) || !AdaptiveReplication || BotNearRateHz <= 0
+				|| !ActorWithinOfViewers(Actor, viewers, BotNearRangeM * 100.0f))
+				continue;
+			++g_BotNearPulled;
+		}
+		if (!g_BotFarWaiting.empty()) g_BotFarWaiting.erase(Actor);   // re-added below if still far
 
 		if (ActorInfo->LastNetReplicateTime == 0) { ActorInfo->LastNetReplicateTime = WorldTimeSeconds; ActorInfo->OptimalNetUpdateDelta = 1.0f / Actor->NetUpdateFrequency; }
 		const float LastReplicateDelta = WorldTimeSeconds - ActorInfo->LastNetReplicateTime;
@@ -5531,11 +5612,34 @@ void ServerReplicateActors_BuildConsiderList(UIpNetDriver* NetDriver, UWorld* Wo
 				// stayed INVISIBLE to that player (live reports 2026-10-03, kits 2.21-2.23).
 				delta = (std::min)(delta, 0.1f);
 			else if (Actor->IsA(APawn::StaticClass()) || Actor->NetUpdateFrequency <= 0.0f)
+			{
 				delta = Actor->NetUpdateFrequency > 0.0f ? 1.0f / Actor->NetUpdateFrequency : 0.0f;
+				// BotNearRateHz: a throttled bot (5 Hz) within BotNearRangeM of a player gets the near rate.
+				// Only the schedule changes - NetUpdateFrequency, the far rate and players stay as they were.
+				if (BotNearRateHz > 0 && Actor->NetUpdateFrequency > 0.0f && Actor->NetUpdateFrequency < (float)BotNearRateHz
+					&& IsBotCharacter(Actor))
+				{
+					if (ActorWithinOfViewers(Actor, viewers, BotNearRangeM * 100.0f)) { delta = 1.0f / BotNearRateHz; ++g_BotNearSched; }
+					else
+					{
+						++g_BotFarSched;
+						if (g_BotFarWaiting.size() > 4096) g_BotFarWaiting.clear();
+						g_BotFarWaiting.insert(Actor);
+					}
+				}
+			}
 			else if (delta > 0.066f && ActorNearAnyPlayer(Actor, viewers))
+			{
 				// Within reach of a player (crates, items, doors): stay quick - an idle crate's slow
 				// schedule (up to 0.5 s) made breaking it show late (a live server 2026-10-03). Far ones slow down.
 				delta = max(Actor->NetUpdateFrequency > 0.0f ? 1.0f / Actor->NetUpdateFrequency : 0.0f, 0.066f);   // 15x a second
+				// QuietNearReplicateMs (2026-12-14): one that has sent nothing for over ScaleDownStartTime
+				// is looked at a little less often (default 100 ms = 10x a second). Most of these calls send
+				// nothing ([REPLSTATS] "calls that sent nothing" 2.6 of 7.8 ms a frame, a live server 10 players); a
+				// crate that changes sends on its next look and is back on its quick rate after that.
+				if (QuietNearReplicateMs > 66 && LastReplicateDelta > ScaleDownStartTime)
+					delta = max(delta, (float)QuietNearReplicateMs / 1000.0f);
+			}
 			ActorInfo->NextUpdateTime = WorldTimeSeconds + FRand() * ServerTickTime + delta;
 		}
 		else
@@ -5544,6 +5648,23 @@ void ServerReplicateActors_BuildConsiderList(UIpNetDriver* NetDriver, UWorld* Wo
 		OutConsiderList.push_back(ActorInfo);
 	}
 	g_ReplWorldTime = WorldTimeSeconds;
+	if (BotNearRateHz > 0)
+	{
+		const ULONGLONG nowMs = GetTickCount64();
+		if (!g_BotRateNextLog) g_BotRateNextLog = nowMs + 60000;
+		else if (nowMs >= g_BotRateNextLog)
+		{
+			if (g_BotNearSched || g_BotFarSched)
+			{
+				char bl[240];
+				_snprintf_s(bl, sizeof(bl), _TRUNCATE, "[BOTRATE] 60 s: bot updates scheduled at %d Hz (within %d m of a player) %llu, at their own rate %llu, pulled forward on coming into range %llu",
+					BotNearRateHz, BotNearRangeM, g_BotNearSched, g_BotFarSched, g_BotNearPulled);
+				CrashLog(bl);
+			}
+			g_BotNearSched = g_BotFarSched = g_BotNearPulled = 0;
+			g_BotRateNextLog = nowMs + 60000;
+		}
+	}
 
 	// Affected static interactables in the Playground book area loaded before the
 	// net driver was ready, so they were never registered in ActiveNetworkObjects.
@@ -6285,6 +6406,19 @@ void ServerBot(ASheikCharacter* SheikCharacter, APlayerState* PlayerState, uint3
 		uint32_t toSpawn = Num > BotsSpawnedSoFar ? Num - BotsSpawnedSoFar : 0;
 		if (toSpawn > kBatchSize)
 			toSpawn = kBatchSize;
+		// One batch per 100 ms for the whole server, not per call (2026-12-14). ServerBotTick calls this
+		// once for EVERY player in the PlayerArray each frame, so the 5-per-tick batch above became
+		// 5 x players in one frame: with 7 players on the barge, 23 bots spawned in one frame and the
+		// match started with a 1-1.7 s [FREEZE] / [HITCH] (a live server solo 2026-12-14 13:26:11). 5 bots every
+		// 100 ms still has a full lobby of bots in well under a second.
+		{
+			static ULONGLONG s_LastBotBatchMs = 0;
+			const ULONGLONG nowMs = GetTickCount64();
+			if (toSpawn > 0 && BotsSpawnedSoFar > 0 && nowMs - s_LastBotBatchMs < 100)
+				toSpawn = 0;
+			if (toSpawn > 0)
+				s_LastBotBatchMs = nowMs;
+		}
 
 		for (uint32_t i = 0; i < toSpawn; i++)
 		{
@@ -12380,7 +12514,17 @@ static void AssignPartyTeams()
 		char sbuf[256];
 		sprintf_s(sbuf, "[PARTYTEAM] tick: %d client connection(s), %d with PartyId, %d unresolved, %d party team(s) built",
 			conns.Count(), connsWithParty, unresolved, teamsBuilt);
-		CrashLog(sbuf);
+		// Written when it changes, and at least once a minute as the "this code runs" heartbeat (2026-12-14:
+		// the same three lines every 10 s were 472 of a match's ~2,900 log lines).
+		static std::string s_LastSummary;
+		static ULONGLONG s_LastSummaryWrite = 0;
+		const bool writeSummary = s_LastSummary != sbuf || summaryNow - s_LastSummaryWrite >= 60000;
+		if (writeSummary)
+		{
+			s_LastSummary = sbuf;
+			s_LastSummaryWrite = summaryNow;
+			CrashLog(sbuf);
+		}
 
 		// Native-state visibility while players are connected: show what the
 		// ENGINE itself built (not just our closed teams). A Duos run should
@@ -12388,7 +12532,7 @@ static void AssignPartyTeams()
 		// the reference the Playground party path replicates. TeamMode comes
 		// straight off the game mode (0x434), so the real mode is visible
 		// regardless of the hardcoded keepalive label.
-		if (conns.Count() > 0)
+		if (writeSummary && conns.Count() > 0)
 		{
 			unsigned char tm = 0;
 			char tbuf[128];
@@ -14745,6 +14889,100 @@ static void NoteActorReplicated(FNetworkObjectInfo* info, AActor* a)
 // ---- [REPLSTATS]: where replication time goes, every 30 s while players are on ----
 // Counters are plain ints bumped in the loop. Once per 30 s ONE frame is timed per object class
 // (which classes cost the most), so the measuring itself costs next to nothing.
+// Phase 1 fight telemetry. These facts never feed the replication scheduler.
+enum class FightKind : uint8_t { Human, Bot, Unknown };
+static FightKind FightIdentity(bool playerController, bool hasState, bool botState, bool linked)
+{
+	if (!linked || (hasState && playerController == botState)) return FightKind::Unknown;
+	if (!playerController) return FightKind::Bot;
+	return hasState ? FightKind::Human : FightKind::Unknown;
+}
+struct FightHistogram
+{
+	int bins[101] = {};
+	long long count = 0, over100 = 0;
+	double worst = 0;
+	void Add(double gap)
+	{
+		if (!(gap >= 0 && gap < 5000.0)) return;
+		++bins[gap >= 500.0 ? 100 : (int)(gap / 5.0)];
+		++count;
+		if (gap > 100.0) ++over100;
+		if (gap > worst) worst = gap;
+	}
+	int Upper(double fraction) const
+	{
+		if (!count) return 0;
+		const long long want = (long long)(count * fraction);
+		long long seen = 0;
+		for (int i = 0; i < 100; ++i)
+			if ((seen += bins[i]) > want) return (i + 1) * 5;
+		return 5000; // final bucket covers [500, 5000), not just [500, 505)
+	}
+};
+struct FightHistory
+{
+	double call = 0, write = 0;
+	FightKind kind = FightKind::Unknown;
+	bool nearby = false;
+};
+struct FightGroup
+{
+	FightHistogram calls, band[2], writes;
+	long long attempts = 0, sent = 0, first = 0, entries = 0;
+};
+struct FightMeasurements
+{
+	FightHistogram all;
+	FightGroup groups[3];
+	void Record(FightHistory& last, FightKind kind, float d2, bool wrote, double now)
+	{
+		auto& g = groups[(int)kind];
+		const bool nearNow = d2 < 8000.f * 8000.f;
+		const bool fresh = last.call <= 0 || now - last.call >= 5000.0 || now < last.call;
+		const bool changed = last.kind != kind;
+		if (!nearNow || fresh || !last.nearby || changed) last.write = 0;
+		if (nearNow)
+		{
+			++g.attempts;
+			if (fresh) ++g.first;
+			else
+			{
+				// Preserve the old end-of-gap distance rule. Mark re-entry separately.
+				if (!last.nearby) ++g.entries;
+				const double gap = now - last.call;
+				all.Add(gap);
+				auto& bucket = changed ? groups[(int)FightKind::Unknown] : g;
+				bucket.calls.Add(gap);
+				bucket.band[d2 < 5000.f * 5000.f ? 0 : 1].Add(gap);
+			}
+			if (wrote)
+			{
+				++g.sent;
+				if (last.write > 0) g.writes.Add(now - last.write);
+				last.write = now;
+			}
+		}
+		last.call = now;
+		last.kind = kind;
+		last.nearby = nearNow;
+	}
+};
+// End of engine-independent fight counters.
+static FightKind ClassifyFightPawn(AActor* a)
+{
+	__try
+	{
+		if (!IsLiveActor(a)) return FightKind::Unknown;
+		auto* pawn = (APawn*)a; // caller already tested APawn
+		auto* ctrl = pawn->Controller;
+		auto* ps = pawn->PlayerState;
+		if (!IsLiveActor(ctrl) || (ps && !IsLiveActor(ps))) return FightKind::Unknown;
+		return FightIdentity(ctrl->IsA(APlayerController::StaticClass()), ps != nullptr, ps && ps->bIsABot,
+			ctrl->Pawn == pawn && (!ps || (ps->PawnPrivate == pawn && ctrl->PlayerState == ps)));
+	}
+	__except (EXCEPTION_EXECUTE_HANDLER) { return FightKind::Unknown; }
+}
 struct ReplStats
 {
 	int frames = 0; double replMs = 0, replMax = 0;
@@ -14753,10 +14991,7 @@ struct ReplStats
 	// Fight first (FightFirstReplication): replicate calls made in the first pass, and how many of those
 	// passes were for a player the budget had deferred.
 	long long fightCalls = 0, fightDeferred = 0;
-	// Nearby characters (within 80 m of the player they are sent to): the time between two replicate
-	// calls for the same character to the same player, in 5 ms steps up to 500 ms. This is how stale an
-	// opponent in a fight can be - the number the budget and the per-character rates are judged by.
-	int gapBins[101] = {}; long long gaps = 0, gapsOver100 = 0; double gapMax = 0;
+	FightMeasurements fight;
 	// Where the replication time goes, from the frames that are timed (one in 16): the per-player
 	// channel table, the distance checks, replicate calls that sent something and those that did not.
 	int timedFrames = 0; double tTotal = 0, tChMap = 0, tRel = 0, tSent = 0, tEmpty = 0;
@@ -14766,7 +15001,7 @@ static ReplStats g_Rs;
 // a match full of 60 ms frames used to leave nothing in the log. Counted in the TickFlush detour.
 static int g_FrameOver[4] = {};
 // Last replicate call per (channel, character), for the gap above. Same key and cap as g_CharSentOnce.
-static std::unordered_map<uint64_t, double> g_CharLastCall;
+static std::unordered_map<uint64_t, FightHistory> g_CharLastCall;
 struct ReplClassSample { int considered = 0; int calls = 0; double ms = 0; };
 static std::unordered_map<UClass*, ReplClassSample> g_RsClasses;
 // Per-object facts that don't depend on the player: worked out once per frame, not once per player.
@@ -14798,7 +15033,7 @@ static bool PickupHeldByCharacter(AActor* a)
 {
 	return a && a->IsA(AIGInteractablePickup::StaticClass()) && AttachedToCharacter(a);
 }
-struct ReplActorPre { bool skip; bool exempt; bool pooled; bool held; bool isPC; bool isPawn; bool isPlayerPawn; bool anyPawn; FVector loc; };
+struct ReplActorPre { bool skip; bool exempt; bool pooled; bool held; bool isPC; bool isPawn; bool isPlayerPawn; bool anyPawn; FightKind fightKind; FVector loc; };
 static std::vector<ReplActorPre> g_ReplPre;
 // Fight first: the consider-list indexes of this frame's characters and held pickups, and what the first
 // pass already sent to the player being worked on (one byte per consider-list entry).
@@ -14806,23 +15041,11 @@ static std::vector<int32> g_FightIdx;
 static std::vector<uint8_t> g_FightSent;
 // One replicate call for a character was made to a player: note the gap since the last one when the
 // character is within 80 m of that player (d2 is the squared distance in cm).
-static inline void NoteCharCall(UActorChannel* ch, AActor* actor, float d2)
+static inline void NoteCharCall(UActorChannel* ch, AActor* actor, float d2, FightKind kind, bool wrote)
 {
 	const double now = PerfNowMs();
 	if (g_CharLastCall.size() > 200000) g_CharLastCall.clear();
-	double& last = g_CharLastCall[CharSentKey(ch, actor)];
-	if (last > 0.0 && d2 < 8000.f * 8000.f)
-	{
-		const double gap = now - last;
-		if (gap < 5000.0)   // longer: the character was out of the list (dead, far away), not late
-		{
-			const int bin = gap >= 500.0 ? 100 : (int)(gap / 5.0);
-			g_Rs.gapBins[bin]++; g_Rs.gaps++;
-			if (gap > 100.0) g_Rs.gapsOver100++;
-			if (gap > g_Rs.gapMax) g_Rs.gapMax = gap;
-		}
-	}
-	last = now;
+	g_Rs.fight.Record(g_CharLastCall[CharSentKey(ch, actor)], kind, d2, wrote, now);
 }
 static std::string ReplClassNameLeaf(UClass* c)
 {
@@ -14890,18 +15113,28 @@ static void ReplStatsReport()
 	CrashLog(buf);
 	// A second line (CrashLog lines are max 512 characters): the fight, the time split, short stutters.
 	{
-		auto pct = [&r](double p) {
-			if (r.gaps <= 0) return 0;
-			long long want = (long long)(r.gaps * p), seen = 0;
-			for (int i = 0; i <= 100; i++) { seen += r.gapBins[i]; if (seen > want) return (i + 1) * 5; }
-			return 505;
-		};
+		const auto& all = r.fight.all;
 		const double tf = r.timedFrames > 0 ? (double)r.timedFrames : 1.0;
 		const double tOther = r.tTotal - r.tChMap - r.tRel - r.tSent - r.tEmpty;
 		_snprintf_s(buf, sizeof(buf), _TRUNCATE,
 			"[REPLSTATS] fight: nearby character gaps %lld, typical %d ms, 95%% under %d ms, worst %.0f ms, over 100 ms: %lld | fight first=%s, calls per frame %.1f, deferred players served per frame %.2f",
-			r.gaps, pct(0.5), pct(0.95), r.gapMax, r.gapsOver100, FightFirstReplication ? "on" : "off", r.fightCalls / f, r.fightDeferred / f);
+			all.count, all.Upper(0.5), all.Upper(0.95), all.worst, all.over100, FightFirstReplication ? "on" : "off", r.fightCalls / f, r.fightDeferred / f);
 		CrashLog(buf);
+		// Bounded to three additional lines per reporting window. A write is not a client acknowledgement.
+		const char* const labels[] = { "humans", "bots", "unknown" };
+		for (int i = 0; i < 3; ++i)
+		{
+			const auto& g = r.fight.groups[i];
+			const auto& a = g.band[0];
+			const auto& b = g.band[1];
+			_snprintf_s(buf, sizeof(buf), _TRUNCATE,
+				"[REPLSTATS] fight %s: gaps %lld, typical %d ms, 95%% under %d ms, worst %.0f ms, over 100 ms: %lld"
+				" | gaps/p95ms/over100: <50m %lld/%d/%lld, 50-80m %lld/%d/%lld | calls %lld, wrote %lld, write gaps %lld p95 %d ms | first %lld, reentries %lld",
+				labels[i], g.calls.count, g.calls.Upper(.5), g.calls.Upper(.95), g.calls.worst, g.calls.over100,
+				a.count, a.Upper(.95), a.over100, b.count, b.Upper(.95), b.over100,
+				g.attempts, g.sent, g.writes.count, g.writes.Upper(.95), g.first, g.entries);
+			CrashLog(buf);
+		}
 		_snprintf_s(buf, sizeof(buf), _TRUNCATE,
 			"[REPLSTATS] time per frame (%d timed): total %.1f ms = channel table %.1f, distance checks %.1f, calls that sent %.1f, calls that sent nothing %.1f, rest %.1f"
 			" | frames over 40 ms: %d, 50 ms: %d, 66 ms: %d, 100 ms: %d",
@@ -15015,10 +15248,11 @@ void ServerReplicateActors(UIpNetDriver* NetDriver, UWorld* World)
 		pre.isPC = a->IsA(APlayerController::StaticClass());
 		const bool anyPawn = a->IsA(APawn::StaticClass());
 		pre.anyPawn = anyPawn;
+		pre.fightKind = anyPawn ? ClassifyFightPawn(a) : FightKind::Unknown;
 		pre.isPawn = CharacterRateByDistance && anyPawn;
 		pre.isPlayerPawn = CharacterViewDistance > 0 && CurrentGameMode == EGameMode::Solos && anyPawn
 			&& !IsBotPawnFast(a);   // (not CacheBot: that map holds EVERY character, players too)
-		if (anyPawn) { g_Rs.pawnsAll++; if (pre.isPlayerPawn) g_Rs.playerPawns++; }
+		if (anyPawn) { g_Rs.pawnsAll++; if (pre.fightKind == FightKind::Human) g_Rs.playerPawns++; }
 		// (every character has its place read: the nearby-character gap in [REPLSTATS] needs it too)
 		const bool fightActor = FightFirstReplication && (anyPawn || pre.held);
 		if (anyPawn || fightActor)
@@ -15096,7 +15330,7 @@ void ServerReplicateActors(UIpNetDriver* NetDriver, UWorld* World)
 			if (ok)
 			{
 				if (written > 0) { g_Rs.repWrote++; NoteActorReplicated(ConsiderList[ai].Get(), Actor); g_PerfConnBits[Connection] += written; }
-				if (pre.anyPawn) NoteCharCall(Channel, Actor, d2);
+				if (pre.anyPawn) NoteCharCall(Channel, Actor, d2, pre.fightKind, written > 0);
 				if (pre.isPawn)
 				{
 					if (g_CharSentOnce.size() > 200000) g_CharSentOnce.clear();
@@ -15308,6 +15542,7 @@ void ServerReplicateActors(UIpNetDriver* NetDriver, UWorld* World)
 					if (Channel)
 					{
 						g_Rs.opened++;
+						if (pre.anyPawn) g_CharLastCall.erase(CharSentKey(Channel, Actor));
 						SetChannelActor(Channel, Actor);
 						// Record it now so the rest of this tick sees it. (The map is
 						// rebuilt from OpenChannels next tick anyway, but a join opens
@@ -15359,7 +15594,7 @@ void ServerReplicateActors(UIpNetDriver* NetDriver, UWorld* World)
 				if (ok)
 				{
 					if (written > 0) { g_Rs.repWrote++; NoteActorReplicated(ActorInfo.Get(), Actor); g_PerfConnBits[Connection] += written; }
-					if (pre.anyPawn) NoteCharCall(Channel, Actor, pawnD2);
+					if (pre.anyPawn) NoteCharCall(Channel, Actor, pawnD2, pre.fightKind, written > 0);
 					if (pre.isPawn)
 					{
 						if (g_CharSentOnce.size() > 200000) g_CharSentOnce.clear();   // worst case: one extra full-rate send
@@ -20779,7 +21014,7 @@ static void KeepBRRoundOnEndScreen();
 // KO, launch); after a grace time:
 //   1. a swap "in progress" > 3 s          -> finish it as interrupted (the game's own path)
 //   2. a held item pooled / gone / attached to nothing -> clear ItemInHand
-//   3. an item hanging on the character that isn't held -> drop it through the inventory's own drop
+//   3. a verified stray item root attached to this character -> detach without writing an inventory slot
 //   4. a knocked-out character still holding an item -> drop it
 // Each is logged [HELDITEM]; it is only CORRECTED with Config HeldItemFix=true (else "would correct").
 // ---------------------------------------------------------------------------
@@ -20787,6 +21022,10 @@ struct FHeldItemWatch
 {
 	ULONGLONG swapSince = 0, danglingSince = 0, straySince = 0, deadSince = 0, slotlessSince = 0;
 	AActor* stray = nullptr;
+	USceneComponent* strayRoot = nullptr;
+	USceneComponent* strayParent = nullptr;
+	AActor* heldAtStart = nullptr;
+	int32_t socketIndex = 0, socketNumber = 0;
 	int fixes = 0;
 };
 static std::unordered_map<AIGCharacter*, FHeldItemWatch> g_HeldWatch;
@@ -20803,11 +21042,30 @@ static void HeldItemPlayerName(AController* c, wchar_t* out, int cap)
 	}
 	__except (EXCEPTION_EXECUTE_HANDLER) { out[0] = 0; }
 }
+// An Outer can itself be a component. IsLiveActor reads actor fields, so establish
+// the type first, even when the pointer is present in the global object array.
+static bool HeldObjectLive(UObject* o)
+{
+	if (!o || !IsLiveObjectPtr(o)) return false;
+	auto* slot = UObject::GetGlobalObjects().GetItemByIndex(o->InternalIndex);
+	return slot && slot->Object == o && !slot->IsPendingKill() && !slot->IsUnreachable();
+}
+static bool HeldSceneLive(USceneComponent* c)
+{
+	return HeldObjectLive(c) && c->IsA(USceneComponent::StaticClass());
+}
+static AActor* HeldItemOwnerActor(UObject* o)
+{
+	for (int i = 0; i < 6 && HeldObjectLive(o); ++i, o = o->Outer)
+		if (o->IsA(AActor::StaticClass()))
+			return IsLiveActor((AActor*)o) ? (AActor*)o : nullptr;
+	return nullptr;
+}
 static AActor* HeldItemAttachedTo(AActor* a)
 {
 	USceneComponent* root = a ? a->RootComponent : nullptr;
-	USceneComponent* parent = root ? root->AttachParent : nullptr;
-	return parent ? reinterpret_cast<AActor*>(parent->Outer) : nullptr;
+	if (!HeldSceneLive(root) || !HeldSceneLive(root->AttachParent)) return nullptr;
+	return HeldItemOwnerActor(root->AttachParent);
 }
 static void HeldItemLog(AController* c, const char* what, AActor* item, FHeldItemWatch& w)
 {
@@ -20823,6 +21081,53 @@ static void HeldItemLog(AController* c, const char* what, AActor* item, FHeldIte
 		w.fixes == 5 ? " - 5th time this match (repeated: possible deliberate glitch)" : "");
 	CrashLog(buf);
 }
+// ---- [HELDDIAG] (2026-12-11, a live server solo: a player drawn with a chair on the arm while doing an Uppercut, seen on
+// every screen and his own; the sweep below never flagged it). Log only: what mesh a component draws, the actor
+// that really owns it, and the socket it hangs on - so the next report names the leftover exactly.
+static std::string HeldDiagMeshName(USceneComponent* c)
+{
+	if (!c || !IsLiveObjectPtr((UObject*)c)) return "";
+	UObject* mesh = nullptr;
+	if (c->IsA(UStaticMeshComponent::StaticClass())) mesh = (UObject*)((UStaticMeshComponent*)c)->StaticMesh;
+	else if (c->IsA(USkinnedMeshComponent::StaticClass())) mesh = (UObject*)((USkinnedMeshComponent*)c)->SkeletalMesh;
+	return mesh && IsLiveObjectPtr(mesh) ? mesh->GetName() : "";
+}
+static std::string HeldDiagSocket(USceneComponent* c)
+{
+	if (!c) return "";
+	try { return c->AttachSocketName.GetName(); } catch (...) { return "?"; }
+}
+static bool HeldDiagHandSocket(const std::string& s)
+{
+	std::string l = s;
+	for (char& ch : l) ch = (char)tolower((unsigned char)ch);
+	return l.find("hand") != std::string::npos || l.find("weapon") != std::string::npos || l.find("prop") != std::string::npos
+		|| l.find("item") != std::string::npos || l.find("grip") != std::string::npos || l.find("carry") != std::string::npos;
+}
+// An item root may be socketless when its parent is the actual hand anchor.
+// Unknown sockets and master-pose followers are diagnostic evidence only.
+static bool HeldItemHandAnchor(USceneComponent* root, AIGCharacter* ch)
+{
+	if (root->IsA(USkinnedMeshComponent::StaticClass()) && ((USkinnedMeshComponent*)root)->MasterPoseComponent.IsValid())
+		return false;
+	auto* c = root;
+	for (int depth = 0; depth <= 8; ++depth)
+	{
+		if (HeldDiagHandSocket(HeldDiagSocket(c))) return true;
+		c = c->AttachParent;
+		if (!HeldSceneLive(c) || c == ch->Mesh || c == ch->RootComponent || HeldItemOwnerActor(c) != ch) break;
+	}
+	return false;
+}
+struct FHeldDiagWatch
+{
+	AIGCharacter* character = nullptr;
+	ULONGLONG since = 0, seen = 0;
+	std::string mesh, socket;
+	bool logged = false;
+};
+static std::unordered_map<USceneComponent*, FHeldDiagWatch> g_HeldDiag;
+
 static void HeldItemSweepInner()
 {
 	if (!GWorld || !GWorld->NetDriver) return;
@@ -20849,17 +21154,26 @@ static void HeldItemSweepInner()
 	}
 	for (UObject* o : Lap::Get(Lap::Characters))
 		if (o && IsLiveActor((AActor*)o) && o->IsA(AIGCharacter::StaticClass())) chars.insert((AIGCharacter*)o);
+	// Collect claims before scanning attachments. Iteration order must not decide
+	// whether a pickup in another player's (or bot's) inventory can be detached.
+	std::unordered_set<AActor*> claimed;
+	for (AIGCharacter* ch : chars)
+	{
+		auto* inv = ch->Inventory;
+		if (HeldObjectLive(inv) && inv->IsA(UIGInventory::StaticClass()) && inv->ItemInHand)
+			claimed.insert(inv->ItemInHand);
+	}
 	std::unordered_set<AIGCharacter*> live;
 	for (AIGCharacter* ch : chars)
 	{
 		AController* pc = ((APawn*)ch)->Controller;
 		UIGInventory* inv = ch->Inventory;
-		if (!inv) continue;
+		if (!HeldObjectLive(inv) || !inv->IsA(UIGInventory::StaticClass())) continue;
 		live.insert(ch);
 		FHeldItemWatch& w = g_HeldWatch[ch];
 
 		AIGInteractablePickup* held = inv->ItemInHand;
-		const bool heldLive = held && IsLiveActor((AActor*)held);
+		const bool heldLive = HeldObjectLive(held) && held->IsA(AIGInteractablePickup::StaticClass()) && IsLiveActor(held);
 		if (heldLive) g_HeldPickupSeen[(AActor*)held] = now;
 
 		// The case the four checks below cannot see: the game hides the item but leaves it in the hand.
@@ -20880,13 +21194,10 @@ static void HeldItemSweepInner()
 			}
 		}
 
-		// Everything hanging off the character, at any depth. This used to look at the direct children
-		// of the mesh and the root only, so an item attached anywhere else - a hand or weapon anchor
-		// component, or below another attached actor - was never seen: it stayed attached for the whole
-		// match while the character held nothing, and every client drew it in the hand. The walk is
-		// depth-guarded because the graph belongs to the engine.
+		// Follow this character's anchors only. A carried pawn's entire subtree,
+		// including its held pickup, belongs to that pawn's own sweep.
 		AActor* stray = nullptr;
-		AActor* other = nullptr;
+		bool checkedHand = false, emptyHand = false;
 		{
 			USceneComponent* stack[64];
 			int8_t depthOf[64];
@@ -20897,56 +21208,89 @@ static void HeldItemSweepInner()
 			{
 				USceneComponent* p = stack[--sp];
 				const int d = depthOf[sp];
-				if (!p || d >= 8) continue;
+				if (d >= 8 || !HeldSceneLive(p) || HeldItemOwnerActor(p) != ch) continue;
 				for (int32 k = 0; k < p->AttachChildren.Count(); k++)
 				{
 					USceneComponent* c = p->AttachChildren[k];
-					if (!c) continue;
-					AActor* owner = reinterpret_cast<AActor*>(c->Outer);
-					if (owner && owner != (AActor*)ch && IsLiveActor(owner))
+					if (!HeldSceneLive(c) || c->AttachParent != p) continue;
+					AActor* owner = HeldItemOwnerActor(c);
+					if (!owner) continue;
+					if (owner != ch)
 					{
-						bool leftover = owner->IsA(AIGInteractableCommon::StaticClass());
-						if (!leftover)
+						if (owner->IsA(APawn::StaticClass())) continue;
+						const bool pickup = owner->IsA(AIGInteractablePickup::StaticClass());
+						if (pickup) g_HeldPickupSeen[owner] = now;
+						if (claimed.count(owner)) continue;
+
+						const std::string leaf = ReplClassNameLeaf(owner->Class);
+						const bool item = owner->IsA(AIGInteractableCommon::StaticClass());
+						const bool box = leaf.find("Box") != std::string::npos || leaf.find("Crate") != std::string::npos;
+						if (owner->RootComponent == c && (item || box) && HeldItemHandAnchor(c, ch))
 						{
-							// A world box or crate actor is a leftover too. The pickup classes are covered
-							// above; the placed box classes are not. This is the "box drawn on the arm while
-							// nothing was held" report: an attached box that is not the held item.
-							const std::string leaf = ReplClassNameLeaf(owner->Class);
-							if (leaf.find("Box") != std::string::npos || leaf.find("Crate") != std::string::npos) leftover = true;
-							else other = owner;
+							if (!stray || owner == w.stray) stray = owner;
 						}
-						if (leftover)
+						else if (!owner->bHidden)
 						{
-							// A pickup in the hand is tracked so its channel stays open. Anything else
-							// attached - an old pickup, a pooled one, or a placed prop the game hung on the
-							// character - is a leftover, whatever its class says.
-							if (owner->IsA(AIGInteractablePickup::StaticClass()))
+							// A separately attached mesh is evidence, not permission to move
+							// its actor (the root might be somewhere else entirely).
+							static std::unordered_set<USceneComponent*> s_Logged;
+							if (s_Logged.size() < 100 && s_Logged.insert(c).second)
 							{
-								g_HeldPickupSeen[owner] = now;
-								if (owner != (AActor*)held) stray = owner;
+								wchar_t name[64]; HeldItemPlayerName(pc, name, 64);
+								char ob[480];
+								_snprintf_s(ob, sizeof(ob), _TRUNCATE, "[HELDDIAG] '%s' %s %s [outer %s, owner %s, mesh '%s', socket '%s', cached pickup mesh %d] - logged, not changed",
+									U8(name), item ? (owner->RootComponent == c ? "unverified item root" : "non-root item component") : "other attachment", ReplClassNameLeaf(c->Class).c_str(),
+									ReplClassNameLeaf(c->Outer->Class).c_str(), leaf.c_str(), HeldDiagMeshName(c).c_str(), HeldDiagSocket(c).c_str(),
+									pickup && ((AIGInteractablePickup*)owner)->CachedSkeletalMeshComponent.Get() == c);
+								CrashLog(ob);
 							}
-							else stray = owner;
+						}
+						continue;
+					}
+					// [HELDDIAG] the character's OWN mesh components hanging on a socket (the sweep skips them): a
+					// sample of each kind so the socket names are known, and a hand-type one is a candidate leftover.
+					if (c != (USceneComponent*)ch->Mesh && c->bVisible && !c->bHiddenInGame)
+					{
+						const std::string sock = HeldDiagSocket(c);
+						if (!sock.empty() && sock != "None")
+						{
+							const std::string mesh = HeldDiagMeshName(c);
+							if (!mesh.empty())
+							{
+								static std::unordered_set<std::string> s_SeenKinds;
+								static int s_KindLines = 0;
+								if (s_KindLines < 80 && s_SeenKinds.insert(ReplClassNameLeaf(c->Class) + "|" + sock + "|" + mesh).second)
+								{
+									s_KindLines++;
+									wchar_t nm[64]; HeldItemPlayerName(pc, nm, 64);
+									char kb[300];
+									_snprintf_s(kb, sizeof(kb), _TRUNCATE, "[HELDDIAG] '%s' own %s on socket '%s' draws '%s' (hand item now: %s)",
+										U8(nm), ReplClassNameLeaf(c->Class).c_str(), sock.c_str(), mesh.c_str(),
+										heldLive ? ReplClassNameLeaf(held->Class).c_str() : "none");
+									CrashLog(kb);
+								}
+								// A glove on the first socket must not mask a second prop.
+								// Check inventory and montage only once for this character.
+								if (HeldDiagHandSocket(sock) && !held && !inv->bIsSwapping && !ch->bPendingItemDrop)
+								{
+									if (!checkedHand)
+									{
+										checkedHand = true;
+										emptyHand = !inv->GetItemInSlot(EIGInventorySlot::HandSlot).ItemClass && !ch->GetCurrentMontage();
+									}
+									if (emptyHand)
+									{
+										auto& watch = g_HeldDiag[c];
+										if (watch.character != ch || watch.mesh != mesh || watch.socket != sock)
+											watch = { ch, now, now, mesh, sock, false };
+										watch.seen = now;
+									}
+								}
+							}
 						}
 					}
 					if (sp < 64) { stack[sp] = c; depthOf[sp++] = (int8_t)(d + 1); }
 				}
-			}
-		}
-
-		// Anything else the game attached to a character: one line per actor per process, never
-		// changed. A visible box the sweep did not recognize is named here by class.
-		if (other && !other->bHidden)
-		{
-			static std::unordered_set<AActor*> s_OtherLogged;
-			static int s_OtherLines = 0;
-			if (s_OtherLogged.size() < 200 && s_OtherLogged.insert(other).second && s_OtherLines < 100)
-			{
-				s_OtherLines++;
-				wchar_t name[64]; HeldItemPlayerName(pc, name, 64);
-				char ob[220];
-				_snprintf_s(ob, sizeof(ob), _TRUNCATE, "[HELDITEM] '%s' non-item actor attached (%s, %p) - logged, not changed",
-					U8(name), ReplClassNameLeaf(other->Class).c_str(), (void*)other);
-				CrashLog(ob);
 			}
 		}
 
@@ -20973,6 +21317,7 @@ static void HeldItemSweepInner()
 		// 4. knocked out while holding
 		if (heldLive && ch->bIsDead)
 		{
+			w.straySince = 0;
 			if (!w.deadSince) w.deadSince = now;
 			else if (now - w.deadSince > 2000)
 			{
@@ -20985,8 +21330,9 @@ static void HeldItemSweepInner()
 		w.deadSince = 0;
 
 		// 2. held item that is pooled, gone, or attached to nothing
-		const AActor* heldOn = heldLive ? HeldItemAttachedTo((AActor*)held) : nullptr;
-		const bool dangling = held && (!heldLive || held->bRepIsInPool || !heldOn);
+		// An unresolved parent is not evidence of detachment.
+		const bool dangling = held && (!heldLive || held->bRepIsInPool || !held->RootComponent
+			|| (HeldSceneLive(held->RootComponent) && !held->RootComponent->AttachParent));
 		if (dangling)
 		{
 			if (!w.danglingSince) w.danglingSince = now;
@@ -21047,45 +21393,69 @@ static void HeldItemSweepInner()
 			}
 		}
 
-		// 3. an item hanging on the character that isn't the held one. A stashed item is data in the
-		// inventory (class, durability, id), not an actor, so there is never a legitimate second
-		// attached pickup: this holds whether the hand is empty or holds something else. Held gets a
-		// longer grace, because a swap that is under way is already skipped above.
-		if (stray)
+		// 3. A real, unclaimed item root on the same anchor for a full grace
+		// period. Never manufacture ItemInHand to make an empty slot droppable.
+		if (stray && !dangling && !unslotted && inv->ItemInHand == held && !ch->bPendingItemDrop
+			&& !ch->GetCurrentMontage() && (held || !inv->GetItemInSlot(EIGInventorySlot::HandSlot).ItemClass)
+			&& HeldItemOwnerActor(stray) == stray && HeldItemAttachedTo(stray) == ch)
 		{
-			if (w.stray != stray) { w.stray = stray; w.straySince = now; }
-			else if (now - w.straySince > (held ? 5000 : 2000))
+			auto* root = stray->RootComponent;
+			auto* pickup = stray->IsA(AIGInteractablePickup::StaticClass()) ? (AIGInteractablePickup*)stray : nullptr;
+			if (HeldItemOwnerActor(root) != stray || (pickup && (pickup->bIsBeingSwapped
+				|| pickup->bIsInProcessOfBeingUsed || pickup->bIsActiveProjectile
+				|| (pickup->CachedInteractingCharacter && pickup->CachedInteractingCharacter != ch))))
 			{
+				w.straySince = 0;
+				continue;
+			}
+			if (!w.straySince || w.stray != stray || w.strayRoot != root || w.strayParent != root->AttachParent
+				|| w.heldAtStart != held || w.socketIndex != root->AttachSocketName.ComparisonIndex || w.socketNumber != root->AttachSocketName.Number)
+			{
+				w.stray = stray;
+				w.strayRoot = root;
+				w.strayParent = root->AttachParent;
+				w.heldAtStart = held;
+				w.socketIndex = root->AttachSocketName.ComparisonIndex;
+				w.socketNumber = root->AttachSocketName.Number;
+				w.straySince = now;
+			}
+			else if (now - w.straySince >= (held ? 5000 : 3000))
+			{
+				w.stray = nullptr; w.straySince = 0;
 				if (HeldItemFix)
 				{
-					if (!held && stray->IsA(AIGInteractablePickup::StaticClass()))
-					{
-						inv->ItemInHand = (AIGInteractablePickup*)stray;   // let the inventory drop it the normal way
-						inv->DropItemFromSlot(EIGInventorySlot::HandSlot);
-						if (inv->ItemInHand == (AIGInteractablePickup*)stray)
-						{
-							inv->ItemInHand = nullptr;
-							stray->K2_DetachFromActor(EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld);
-							inv->OnRep_ItemInHand();
-						}
-					}
-					else
-					{
-						// Another item is held: detach the leftover where it is and leave the held
-						// item and the inventory alone.
-						stray->K2_DetachFromActor(EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld);
-					}
+					stray->K2_DetachFromActor(EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld, EDetachmentRule::KeepWorld);
+					if (!IsLiveActor(stray) || !IsLiveActor(ch) || stray->RootComponent != root
+						|| !HeldSceneLive(root) || root->AttachParent) continue;
 					stray->ForceNetUpdate();
 					ch->ForceNetUpdate();
 				}
 				HeldItemLog(pc, held ? "second item attached while another is held" : "item stuck on the character but not held", stray, w);
-				w.stray = nullptr; w.straySince = 0;
 			}
 		}
 		else { w.stray = nullptr; w.straySince = 0; }
 	}
 	for (auto it = g_HeldWatch.begin(); it != g_HeldWatch.end(); )
 		it = live.count(it->first) ? std::next(it) : g_HeldWatch.erase(it);
+	for (auto it = g_HeldDiag.begin(); it != g_HeldDiag.end(); )
+	{
+		auto& d = it->second;
+		if (d.seen != now) { it = g_HeldDiag.erase(it); continue; }
+		static int s_PropLines = 0;
+		if (!d.logged && now - d.since >= 3000 && s_PropLines < 100
+			&& IsLiveActor(d.character) && HeldSceneLive(it->first) && HeldItemOwnerActor(it->first) == d.character)
+		{
+			d.logged = true;
+			++s_PropLines;
+			wchar_t nm[64]; HeldItemPlayerName(d.character->Controller, nm, 64);
+			char pb[320];
+			_snprintf_s(pb, sizeof(pb), _TRUNCATE, "[HELDDIAG] '%s' EMPTY HAND but own %s still drawn on socket '%s': '%s' for %llu s - logged, not changed",
+				U8(nm), ReplClassNameLeaf(it->first->Class).c_str(), d.socket.c_str(), d.mesh.c_str(),
+				(unsigned long long)((now - d.since) / 1000));
+			CrashLog(pb);
+		}
+		++it;
+	}
 }
 static void HeldItemSweep()
 {
@@ -21463,15 +21833,41 @@ static void TickFlushCustomLogic(UIpNetDriver* NetDriver, UWorld* World, float D
 	}
 	{
 		static UWorld* s_FpsWorld = nullptr;
+		static ULONGLONG s_WorldSinceMs = 0, s_EmptySinceMs = 0;
 		if (ServerMaxFPS > 0 && World && World != s_FpsWorld && KismetSystemLibrary)
 		{
 			s_FpsWorld = World;
+			s_WorldSinceMs = GetTickCount64();
+			s_EmptySinceMs = 0;
+			g_IdleFpsActive = false;
 			const std::wstring cmd = L"t.MaxFPS " + std::to_wstring(ServerMaxFPS);
 			KismetSystemLibrary->ExecuteConsoleCommand(World, FString(cmd.c_str()), nullptr);
-			char b[160];
-			sprintf_s(b, "[MAXFPS] server frame cap set: t.MaxFPS %d; [HITCH] logs a frame over %d ms, or our logic over %d ms",
-				ServerMaxFPS, HitchFrameMs, HitchWorkMs);
+			char b[200];
+			sprintf_s(b, "[MAXFPS] server frame cap set: t.MaxFPS %d (empty: %d after %d s, not in the first %d s); [HITCH] logs a frame over %d ms, or our logic over %d ms",
+				ServerMaxFPS, IdleMaxFPS, IdleAfterSec, IdleWarmupSec, HitchFrameMs, HitchWorkMs);
 			CrashLog(b);
+		}
+		// IdleMaxFPS (above): a lower cap while the server is empty, full speed back the frame someone comes.
+		if (ServerMaxFPS > 0 && IdleMaxFPS > 0 && IdleMaxFPS < ServerMaxFPS && World && World == s_FpsWorld
+			&& KismetSystemLibrary && NetDriver)
+		{
+			const ULONGLONG nowMs = GetTickCount64();
+			const bool empty = NetDriver->ClientConnections.Count() == 0 && PendingJoinCount() <= 0;
+			if (!empty) s_EmptySinceMs = 0;
+			else if (!s_EmptySinceMs) s_EmptySinceMs = nowMs;
+			const bool wantIdle = empty && nowMs - s_WorldSinceMs >= (ULONGLONG)IdleWarmupSec * 1000
+				&& nowMs - s_EmptySinceMs >= (ULONGLONG)IdleAfterSec * 1000;
+			if (wantIdle != g_IdleFpsActive)
+			{
+				g_IdleFpsActive = wantIdle;
+				const int fps = wantIdle ? IdleMaxFPS : ServerMaxFPS;
+				const std::wstring cmd = L"t.MaxFPS " + std::to_wstring(fps);
+				KismetSystemLibrary->ExecuteConsoleCommand(World, FString(cmd.c_str()), nullptr);
+				char b[160];
+				if (wantIdle) sprintf_s(b, "[MAXFPS] empty for %d s - t.MaxFPS %d until someone connects", IdleAfterSec, fps);
+				else sprintf_s(b, "[MAXFPS] someone is here - t.MaxFPS %d again", fps);
+				CrashLog(b);
+			}
 		}
 	}
 	{
@@ -23689,7 +24085,11 @@ void TickFlushHook(UIpNetDriver* NetDriver, float DeltaSeconds)
 	// What counts as a frame worth a line: one that misses the frame cap (a little margin over
 	// 1000/ServerMaxFPS), or one where our own per-frame logic took more than its share. Both are
 	// config values, so a server aiming at 60 fps sets 20 and sees every frame that misses 60.
-	const bool slowFrame = (HitchFrameMs > 0 && DeltaSeconds * 1000.0f > (float)HitchFrameMs)
+	// While the idle cap (IdleMaxFPS) runs, every frame is 1000/IdleMaxFPS ms long on purpose: only a frame
+	// well past that counts.
+	const float hitchFrameLimit = g_IdleFpsActive && IdleMaxFPS > 0
+		? (float)(std::max)(HitchFrameMs, 1000 / IdleMaxFPS + 150) : (float)HitchFrameMs;
+	const bool slowFrame = (HitchFrameMs > 0 && DeltaSeconds * 1000.0f > hitchFrameLimit)
 		|| (HitchWorkMs > 0 && ourMs > (double)HitchWorkMs);
 	// Short stutters for [REPLSTATS]: frames with players on that ran over 40 / 50 / 66 / 100 ms.
 	if (NetDriver->ClientConnections.Count() > 0)
@@ -24752,9 +25152,9 @@ static int SendClientsToLobbyInner(UIpNetDriver* NetDriver)
 	{
 		UNetConnection* Conn = NetDriver->ClientConnections[i];
 		if (!Conn || !Conn->PlayerController) continue;
+		// Our logout filter swallows these calls unless they are meant (see g_AllowMenuRpc).
 		if (g_CustomEndNow && KismetTextLibrary)
 		{
-			// Our logout filter swallows this call unless it is meant (see g_AllowMenuRpc).
 			const FText why = KismetTextLibrary->Conv_StringToText(FString(L"The host ended this custom match."));
 			g_AllowMenuRpc = true;
 			Conn->PlayerController->ClientReturnToMainMenuWithTextReason(why);
@@ -24762,7 +25162,9 @@ static int SendClientsToLobbyInner(UIpNetDriver* NetDriver)
 			++sent;
 			continue;
 		}
+		g_AllowMenuRpc = true;
 		Conn->PlayerController->ClientReturnToMainMenu(s_Reason);
+		g_AllowMenuRpc = false;
 		++sent;
 	}
 	return sent;
