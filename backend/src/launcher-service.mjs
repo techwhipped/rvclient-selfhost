@@ -5,7 +5,7 @@ import { callerAddress } from './http.mjs';
 import { cleanCode } from './custom.mjs';
 import { newSecret, digest, sameDigest, cleanName, text } from './util.mjs';
 
-export function makeLauncherService({ settings, store, social, fleet, matchmaker, limits, log, custom = null, addressFor = (from, ip) => ip }) {
+export function makeLauncherService({ settings, store, social, fleet, matchmaker, limits, log, custom = null, addressFor = (from, ip) => ip, hostKeys = null }) {
     const linksOf = new Map();   // pid -> Set(link)
 
     const send = (link, msg) => link.send(JSON.stringify(msg));
@@ -30,7 +30,9 @@ export function makeLauncherService({ settings, store, social, fleet, matchmaker
     social.onLauncherChange(friendSets);
 
     function welcome(link, p, kind, extra = {}) {
-        send(link, { type: kind, id: p.number, username: p.name, ...extra });
+        // A launcher gets the community's ODIN key for the game's voice config ("" = none: no chat box or voice in game).
+        const voice = link.rvGame ? {} : { voiceKey: settings.odinAccessKey || '' };
+        send(link, { type: kind, id: p.number, username: p.name, ...voice, ...extra });
         send(link, { type: 'server_catalog', servers: fleet.catalog() });
         const wasOnline = linksOf.has(p.pid);
         if (!wasOnline) linksOf.set(p.pid, new Set());
@@ -91,7 +93,9 @@ export function makeLauncherService({ settings, store, social, fleet, matchmaker
             conn.player = p;
             conn.game = msg.machine === 'rvclient-dll';   // the running game's Servers tab, not the launcher
             store.touch(p);
-            welcome(link, p, 'login_ok');
+            // A host's launcher gets a fresh host key for the game it starts (host-keys.mjs). Never sent to the game itself.
+            link.rvGame = conn.game;   // setHostTools: only launchers get host keys
+            welcome(link, p, 'login_ok', p.host && !conn.game && hostKeys ? { hostKey: hostKeys.issue(p.pid) } : {});
             return;
         }
         const me = conn.player;
@@ -177,5 +181,14 @@ export function makeLauncherService({ settings, store, social, fleet, matchmaker
         }
     }
 
-    return { attach, online: pid => linksOf.has(pid), kick(pid, reason) { for (const l of linksOf.get(pid) ?? []) { send(l, { type: 'force_disconnect', reason }); l.close(); } } };
+    // Console access changed on the admin page: the player's launcher hears at once and tells the running game, which turns
+    // its console on or off without a restart (a new key on, "" off). One key for all their launchers.
+    function setHostTools(pid, on) {
+        const launchers = [...(linksOf.get(pid) ?? [])].filter(l => !l.rvGame);
+        if (!launchers.length) return 0;
+        const hostKey = on && hostKeys ? hostKeys.issue(pid) : '';
+        for (const l of launchers) send(l, { type: 'host_tools', hostKey });
+        return launchers.length;
+    }
+    return { attach, setHostTools, online: pid => linksOf.has(pid), kick(pid, reason) { for (const l of linksOf.get(pid) ?? []) { send(l, { type: 'force_disconnect', reason }); l.close(); } } };
 }

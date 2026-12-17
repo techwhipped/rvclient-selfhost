@@ -72,6 +72,8 @@ export function openStore(file, { log = () => {} } = {}) {
         setPrefs(p, prefs) { p.prefs = { ...p.prefs, ...prefs }; persist(); },
         touch(p) { p.lastSeen = isoNow(); persist(); },
         setBlocked(p, blocked) { p.blocked = !!blocked; persist(); },
+        // Host tools (host-keys.mjs): the debug console and admin commands in game.
+        setHost(p, on) { if (on) p.host = true; else delete p.host; persist(); },
         // ---- friends ----
         areFriends: (a, b) => friendSet.has(pairKey(a, b)),
         friendsOf: pid => db.friends.filter(([a, b]) => a === pid || b === pid).map(([a, b]) => (a === pid ? b : a)),

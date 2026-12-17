@@ -31,6 +31,8 @@ public sealed class Connection
     public LinkState State { get; private set; } = LinkState.Offline;
     public string Error { get; private set; } = "";
     public string Name { get; private set; } = "";
+    /// <summary>Host tools (backend host-keys.mjs): this account's host key for the game it starts, or "". Memory only - never saved.</summary>
+    public string HostKey { get; private set; } = "";
     public List<Friend> Friends { get; private set; } = new();
     public List<Friend> Requests { get; private set; } = new();
     public List<NewsItem> News { get; private set; } = new();
@@ -43,6 +45,8 @@ public sealed class Connection
 
     public event Action? Changed;
     public event Action<string>? Notice;   // short messages for the player ("Friend request sent")
+    /// <summary>Console access changed on the admin page: the new host key, or "" when it was taken away.</summary>
+    public event Action<string>? HostKeyChanged;
 
     public Connection(Settings s) => _s = s;
 
@@ -135,12 +139,20 @@ public sealed class Connection
             case "register_ok":
             case "login_ok":
                 Name = Str(m, "username");
+                HostKey = Str(m, "hostKey");   // only a host's account gets one
+                Game.VoiceKey = Str(m, "voiceKey");   // the community's ODIN key, "" = none (no chat box / voice)
+                HostKeyChanged?.Invoke(HostKey);
                 if (Str(m, "token") is { Length: > 0 } t) { _s.PlayerName = Name; _s.Token = t; _s.Save(); }
                 else _s.RenamePlayer(Name);   // renamed since this launcher last signed in
                 Set(LinkState.SignedIn, "");
                 _ = SendAsync(new { type = "get_news" });
                 _ = SendAsync(new { type = "get_server_status" });
                 _ = RefreshCustomAsync();
+                break;
+            case "host_tools":
+                HostKey = Str(m, "hostKey");
+                Log.Info(HostKey.Length > 0 ? "console access given on this community" : "console access taken away on this community");
+                HostKeyChanged?.Invoke(HostKey);
                 break;
             case "register_error":
                 Set(LinkState.NeedsAccount, Str(m, "error"));

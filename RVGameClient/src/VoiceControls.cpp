@@ -423,7 +423,13 @@ void Worker() {
 }
 
 // On in every build since 2026-11-02 (tested; owner: "flip the voice panel on"). It was test-build only.
-bool VoiceControls::Enabled() { return true; }
+// Self-host: voice controls (who's talking, mute list) only when the community has an ODIN access key - without one
+// there is no voice at all, so nothing to show. Read from the config file once (not the voice thread's own copy).
+bool VoiceControls::Enabled()
+{
+    static const bool s_HasKey = !VoiceConfig::ReadLine("voice_access_key", "").empty();
+    return s_HasKey;
+}
 void VoiceControls::Start() { if (Enabled() && !started.exchange(true)) std::thread(Worker).detach(); }
 void VoiceControls::PublishPeers(const std::vector<Peer>& value) {
     if (!Enabled()) return;

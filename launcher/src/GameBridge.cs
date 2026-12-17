@@ -17,6 +17,8 @@ public sealed class GameBridge
 
     private readonly object _lock = new();
     private string _line = "", _code = "";
+    private string _hostKey = "";     // console access for the running game (HOSTTOOLS line)
+    private bool _hostDirty, _hostSet;   // nothing is sent until the launcher has signed in and set it
     private int _tries;
     private DateTime _sentAt;
 
@@ -35,6 +37,10 @@ public sealed class GameBridge
 
     public void Cancel() { lock (_lock) _line = ""; }
 
+    /// <summary>Console access for the running game: a host key turns its console on, "" turns it off at once.
+    /// Sent now and again whenever the game reconnects.</summary>
+    public void SetHostKey(string key) { lock (_lock) { _hostKey = key ?? ""; _hostDirty = true; _hostSet = true; } }
+
     private async Task LoopAsync()
     {
         while (true)
@@ -45,7 +51,7 @@ public sealed class GameBridge
                 if (s is not null) { Log.Info("game bridge: connected"); await TalkAsync(s); Log.Info("game bridge: closed"); }
             }
             catch (Exception ex) { Log.Info($"game bridge: {ex.Message}"); }
-            lock (_lock) _sentAt = default;   // a new game hasn't been told yet
+            lock (_lock) { _sentAt = default; _hostDirty = true; }   // a new game hasn't been told yet
             await Task.Delay(2000);
         }
     }
@@ -79,6 +85,9 @@ public sealed class GameBridge
                     else { send = _line; _sentAt = DateTime.UtcNow; }
                 }
             if (gaveUp.Length > 0) Result?.Invoke(gaveUp, false);
+            string host = "";
+            lock (_lock) if (_hostDirty && _hostSet) { _hostDirty = false; host = "HOSTTOOLS|" + (_hostKey.Length > 0 ? _hostKey : "-"); }
+            if (host.Length > 0) { await s.WriteAsync(Encoding.UTF8.GetBytes(host + "\n")); await s.FlushAsync(); }
             if (send.Length > 0) { Log.Info("game bridge: asking the game to join the custom match"); await s.WriteAsync(Encoding.UTF8.GetBytes(send + "\n")); await s.FlushAsync(); }
             await Task.WhenAny(read, Task.Delay(500));
         }

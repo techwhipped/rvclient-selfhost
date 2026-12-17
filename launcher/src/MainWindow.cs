@@ -49,6 +49,7 @@ public sealed partial class MainWindow : Window
         _bridge.Result += (code, ok) => Dispatcher.UIThread.Post(() => OnBridgeResult(ok));
         _bridge.Start();
         _c.Notice += m => Dispatcher.UIThread.Post(() => Toast(m));
+        _c.HostKeyChanged += key => _bridge.SetHostKey(key);   // console access on/off for the running game, without a restart
 
         _scroll = new ScrollViewer { Content = new Border { Padding = new Thickness(30, 24, 30, 30), Child = _page } };
         Grid.SetColumn(_scroll, 1);
@@ -544,7 +545,7 @@ public sealed partial class MainWindow : Window
     {
         _launching = true;
         Render();
-        var err = Game.Start(_s, _c.Name, _s.Token);
+        var err = Game.Start(_s, _c.Name, _s.Token, _c.HostKey);
         if (err is not null) { _launching = false; Toast(err, true); Render(); return; }
         Toast("Starting Rumbleverse...");
         DispatcherTimer.RunOnce(() => { if (!_running) { _launching = false; Render(); } }, TimeSpan.FromSeconds(60));

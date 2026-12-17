@@ -20,7 +20,7 @@ const sha = v => createHash('sha256').update(String(v)).digest();
 const SERVER_URL_RE = /^http:\/\/[A-Za-z0-9.-]{1,253}(:\d{1,5})?$/;
 const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', 'admin', 'index.html');
 
-export function startAdmin({ settings, settingsFile, store, fleet, boxes, events = { add() {}, list: () => [], counts: () => ({}) }, realtime, launcher, matchmaker, log, ingameNews = null, custom = null }) {
+export function startAdmin({ settings, settingsFile, store, fleet, boxes, events = { add() {}, list: () => [], counts: () => ({}) }, realtime, launcher, matchmaker, log, ingameNews = null, custom = null, hostKeys = null }) {
     const login = makeAdminLogin({ dataDir: dirname(settingsFile), log });
     const isOnline = p => realtime.online(p.pid) || launcher.online(p.pid);
     // This machine's own address, used whenever the owner hasn't set one: 127.0.0.1 when the backend only listens
@@ -221,7 +221,7 @@ export function startAdmin({ settings, settingsFile, store, fleet, boxes, events
             const matches = store.results().filter(r => (r.players ?? []).some(x => String(x.name).toLowerCase() === key)).slice(-20).reverse()
                 .map(r => { const me = r.players.find(x => String(x.name).toLowerCase() === key); return { at: r.at, server: r.server, mode: r.mode, placement: me.placement, knockouts: me.knockouts, humans: r.humans }; });
             const ticket = matchmaker.tickets().find(t => ['QUEUED', 'SEARCHING'].includes(t.status) && t.players.includes(p.pid));
-            return ok({ player: { number: p.number, name: p.name, launcher: !!p.tokenDigest, blocked: !!p.blocked, createdAt: p.createdAt, lastSeen: p.lastSeen,
+            return ok({ player: { number: p.number, name: p.name, launcher: !!p.tokenDigest, blocked: !!p.blocked, host: !!p.host, createdAt: p.createdAt, lastSeen: p.lastSeen,
                 online: isOnline(p), ...statusOf(p), friends: store.friendsOf(p.pid).length,
                 ticket: ticket ? { mode: ticket.mode, status: ticket.status, ageSec: ticket.ageSec, party: ticket.players.length } : null }, matches });
         },
@@ -252,7 +252,7 @@ export function startAdmin({ settings, settingsFile, store, fleet, boxes, events
         },
         'GET /settings': () => ok({ settings: { gamePort: settings.gamePort, launcherPort: settings.launcherPort, adminPort: settings.adminPort,
             bind: settings.bind, publicGameUrl: settings.publicGameUrl, inviteAddress: settings.inviteAddress ?? '', trustProxy: !!settings.trustProxy, regionName: settings.regionName,
-            allowGameOnlyGuests: !!settings.allowGameOnlyGuests, matchTarget: settings.matchTarget ?? 30,
+            allowGameOnlyGuests: !!settings.allowGameOnlyGuests, matchTarget: settings.matchTarget ?? 30, odinKeySet: !!settings.odinAccessKey,
             weather: settings.weather ?? { cycle: false, show: 0, rain: 0 }, serverBackendUrl: settings.serverBackendUrl ?? '',
             defaultServerBackendUrl: `http://${defaultHost()}:${settings.gamePort}`, ...invite() } }),
         'POST /settings': b => {
@@ -277,6 +277,13 @@ export function startAdmin({ settings, settingsFile, store, fleet, boxes, events
                 const a = String(b.inviteAddress ?? '').trim();
                 if (a && !/^[A-Za-z0-9.-]{1,253}$/.test(a)) return fail('Give an address like 203.0.113.10 or play.example.com');
                 settings.inviteAddress = a;
+            }
+            // The community's ODIN access key (voice + text chat, from the 4Players ODIN console). Launchers get it at
+            // sign-in and write it into the game's voice config; "" removes it (no chat box or voice in game).
+            if (b.odinAccessKey !== undefined) {
+                const k = String(b.odinAccessKey ?? '').trim();
+                if (k && !/^[A-Za-z0-9+/=_-]{20,200}$/.test(k)) return fail('That doesn\'t look like an ODIN access key (copy it from the 4Players ODIN console)');
+                if (k) settings.odinAccessKey = k; else delete settings.odinAccessKey;
             }
             if (b.serverBackendUrl !== undefined) {
                 const u = String(b.serverBackendUrl).trim().replace(/\/+$/, '');
@@ -461,7 +468,7 @@ export function startAdmin({ settings, settingsFile, store, fleet, boxes, events
         'GET /players': (b, q) => {
             const find = (q.get('q') || '').toLowerCase(), queued = matchmaker.queuedPids();
             return ok({ players: store.allPlayers().filter(p => !find || p.name.toLowerCase().includes(find)).slice(0, 500)
-                .map(p => ({ number: p.number, name: p.name, launcher: !!p.tokenDigest, blocked: !!p.blocked, lastSeen: p.lastSeen, createdAt: p.createdAt, online: isOnline(p),
+                .map(p => ({ number: p.number, name: p.name, launcher: !!p.tokenDigest, blocked: !!p.blocked, host: !!p.host, lastSeen: p.lastSeen, createdAt: p.createdAt, online: isOnline(p),
                     ...statusOf(p, queued) })),
                 total: store.allPlayers().length });
         },
@@ -472,6 +479,20 @@ export function startAdmin({ settings, settingsFile, store, fleet, boxes, events
             audit(`Player ${p.name} ${p.blocked ? 'blocked' : 'unblocked'}`);
             if (p.blocked) { realtime.dropPlayer(p.pid); launcher.kick(p.pid, 'Your account was blocked on this community'); }
             return ok({ name: p.name, blocked: p.blocked });
+        },
+        // Host tools: the in-game debug console and admin / debug commands on your servers (host-keys.mjs). For you and
+        // people you trust - they can spawn items, change health, teleport and restart matches.
+        'POST /players/host': b => {
+            const p = store.byName(text(b.name, 64) ?? '');
+            if (!p) return fail('No such player');
+            const on = b.host !== false;
+            if (on && p.blocked) return fail('Unblock the player first');
+            store.setHost(p, on);
+            if (!on) hostKeys?.revoke(p.pid);
+            // Their game hears it within seconds (launcher -> game); every game server re-checks hosts every 10 s.
+            const told = launcher.setHostTools?.(p.pid, on) ?? 0;
+            audit(`Console access ${on ? 'given to' : 'taken from'} ${p.name}${told ? ' (their game was told at once)' : ''}`);
+            return ok({ name: p.name, host: !!p.host, live: told > 0 });
         },
         'POST /players/rename': b => {
             const p = store.byName(text(b.name, 64) ?? '');

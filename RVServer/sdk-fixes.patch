@@ -1,6 +1,155 @@
+diff --git a/SDK/BasicTypes_Classes.h b/SDK/BasicTypes_Classes.h
+--- a/SDK/BasicTypes_Classes.h
++++ b/SDK/BasicTypes_Classes.h
+@@ -27,6 +27,8 @@ namespace CG
+ 		int32_t                                                    _max;                                                    // 0x0000(0x0000)
+ 
+ 		friend class FString;
++		typedef T* iterator;
++		typedef const T* const_iterator;
+ 	public:
+ 		TArray()
+ 		{
+@@ -35,6 +37,34 @@ namespace CG
+ 			_max = 0;
+ 		}
+ 
++		iterator begin()
++		{
++			return _data;
++		}
++
++		iterator end()
++		{
++			return _data + _count;
++		}
++
++		iterator cbegin()
++		{
++			return (const_iterator)_data;
++		}
++
++		void Clear()
++		{
++			std::fill_n(_data, _count, T());
++			_data = nullptr;
++			_count = 0;
++			_max = 0;
++		}
++
++		iterator cend()
++		{
++			return (const_iterator)(_data + _count);
++		}
++
+ 		T* Data() const
+ 		{
+ 			return _data;
+@@ -65,6 +95,34 @@ namespace CG
+ 			return _data[i];
+ 		}
+ 
++
++		//重新分配数组最大长度
++		void Reserve(size_t NewSize)
++		{
++			T* NewData = nullptr;
++			if (NewSize > 0) {
++				NewData = new T[NewSize];
++				const size_t CopyCount = (NewSize < _count) ? NewSize : _count;
++				for (size_t i = 0; i < CopyCount; ++i) {
++					NewData[i] = _data[i];
++				}
++			}
++			delete[] _data;
++			_data = NewData;
++			_max = NewSize;
++			_count = (NewSize < _count) ? NewSize : _count;
++		}
++
++		//向数组尾部添加元素
++		void Add(const T& Element)
++		{
++			if (_count >= _max)
++			{ //如果当前内存不足，则重新分配空间
++				Reserve(_count + 1);
++			}
++			_data[_count] = Element;
++			++_count;
++		}
+ 	};
+ 
+ 	/**
+@@ -472,6 +530,7 @@ namespace CG
+ 		bool SerialNumbersMatch(FUObjectItem* objectItem) const;
+ 		bool IsValid() const;
+ 		UObject* Get() const;
++		void Set(UObject* object);
+ 	};
+ 
+ 	/**
+diff --git a/SDK/BasicTypes_Package.cpp b/SDK/BasicTypes_Package.cpp
+--- a/SDK/BasicTypes_Package.cpp
++++ b/SDK/BasicTypes_Package.cpp
+@@ -801,6 +801,46 @@ namespace CG
+ 		return ObjectItem->Object;
+ 	}
+ 
++	int32_t GetIndexForUObject(UObject* object)
++	{
++		auto& GlobalObjects = UObject::GetGlobalObjects();
++
++		// 先检查对象是否已经存在于数组中。
++		for (int32_t i = 0; i < GlobalObjects.Count(); ++i)
++		{
++			if (GlobalObjects.GetByIndex(i) == object)
++			{
++				return i;  // 返回已存在对象的索引。
++			}
++		}
++		return 0;
++	}
++	void FWeakObjectPtr::Set(UObject* object)
++	{
++		if (!object)
++		{
++			ObjectIndex = -1;
++			ObjectSerialNumber = 0;
++			return;
++		}
++
++		auto& GlobalObjects = UObject::GetGlobalObjects();
++		auto ObjectItem = GlobalObjects.GetItemByIndex(ObjectIndex);
++		if (ObjectItem && IsValid())
++		{
++			ObjectItem->Object = object;
++		}
++		else
++		{
++			ObjectIndex = GetIndexForUObject(object);
++			ObjectItem = GlobalObjects.GetItemByIndex(ObjectIndex);
++			if (ObjectItem)
++			{
++				ObjectItem->Object = object;
++				ObjectSerialNumber = ObjectItem->SerialNumber;
++			}
++		}
++	}
+ }
+ 
+ 
 diff --git a/SDK/CoreUObject_Classes.h b/SDK/CoreUObject_Classes.h
---- a/SDK/CoreUObject_Classes.h	
-+++ b/SDK/CoreUObject_Classes.h	
+--- a/SDK/CoreUObject_Classes.h
++++ b/SDK/CoreUObject_Classes.h
+@@ -22,7 +22,7 @@ namespace CG
+ 	{
+ 	public:
+ 		static class TUObjectArray*                                GObjects;                                                // 0x0000(0x0008) PREDEFINED PROPERTY
+-		void*                                                      VfTable;                                                 // 0x0000(0x0008) PRE-DEFINED PROPERTY
++		void**                                                      VfTable;                                                 // 0x0000(0x0008) PRE-DEFINED PROPERTY
+ 		int32_t                                                    Flags;                                                   // 0x0008(0x0004) PRE-DEFINED PROPERTY
+ 		int32_t                                                    InternalIndex;                                           // 0x000C(0x0004) PRE-DEFINED PROPERTY
+ 		class UClass*                                              Class;                                                   // 0x0010(0x0008) PRE-DEFINED PROPERTY
 @@ -83,21 +83,17 @@ namespace CG
  			return ret;
  		}
@@ -21,7 +170,7 @@ diff --git a/SDK/CoreUObject_Classes.h b/SDK/CoreUObject_Classes.h
 -			
 -				if (!object)
 -					continue;
--
+-			
 -				if (object->IsA(v))
 -					ret.push_back(static_cast<T*>(object));
 -			}
@@ -30,3 +179,90 @@ diff --git a/SDK/CoreUObject_Classes.h b/SDK/CoreUObject_Classes.h
  			return ret;
  		}
  
+diff --git a/SDK/CoreUObject_Structs.h b/SDK/CoreUObject_Structs.h
+--- a/SDK/CoreUObject_Structs.h
++++ b/SDK/CoreUObject_Structs.h
+@@ -456,6 +456,10 @@ namespace CG
+ 		FRotator ToRotator() const;
+ 		float Distance(const FVector& v) const;
+ 		float DistanceMeter(FVector& v) const;
++		bool IsSphere(const FVector& Center, const float Radius) const {
++			const float DistanceSquared = (X - Center.X) * (X - Center.X) + (Y - Center.Y) * (Y - Center.Y) + (Z - Center.Z) * (Z - Center.Z);
++			return DistanceSquared <= Radius * Radius;
++		}
+ 		friend bool operator ==(const FVector& first, const FVector& second)
+ 		{
+ 			return first.X == second.X && first.Y == second.Y && first.Z == second.Z;
+diff --git a/SDK/Engine_Classes.h b/SDK/Engine_Classes.h
+--- a/SDK/Engine_Classes.h
++++ b/SDK/Engine_Classes.h
+@@ -9681,7 +9681,7 @@ namespace CG
+ 	class UKismetGuidLibrary : public UBlueprintFunctionLibrary
+ 	{
+ 	public:
+-		void Parse_StringToGuid(const class FString& GuidString, struct FGuid* OutGuid, bool* Success);
++		FGuid Parse(const class FString GuidString);
+ 		bool NotEqual_GuidGuid(const struct FGuid& A, const struct FGuid& B);
+ 		struct FGuid NewGuid();
+ 		bool IsValid_Guid(const struct FGuid& InGuid);
+diff --git a/SDK/Engine_Package.cpp b/SDK/Engine_Package.cpp
+--- a/SDK/Engine_Package.cpp
++++ b/SDK/Engine_Package.cpp
+@@ -51030,23 +51030,25 @@ namespace CG
+ 	 * 		struct FGuid                                       OutGuid                                                    (Parm, OutParm, ZeroConstructor, IsPlainOldData, NoDestructor, HasGetValueTypeHash, NativeAccessSpecifierPublic)
+ 	 * 		bool                                               Success                                                    (Parm, OutParm, ZeroConstructor, IsPlainOldData, NoDestructor, HasGetValueTypeHash, NativeAccessSpecifierPublic)
+ 	 */
+-	void UKismetGuidLibrary::Parse_StringToGuid(const class FString& GuidString, struct FGuid* OutGuid, bool* Success)
++	FGuid UKismetGuidLibrary::Parse(const class FString GuidString)
+ 	{
+ 		static UFunction* fn = nullptr;
+ 		if (!fn)
+ 			fn = UObject::FindObject<UFunction>("Function Engine.KismetGuidLibrary.Parse_StringToGuid");
+ 		
+-		UKismetGuidLibrary_Parse_StringToGuid_Params params {};
++		static struct
++		{
++			struct FString GuidString;
++			struct FGuid OutGuid;
++			bool Success;
++		}params;
+ 		params.GuidString = GuidString;
+-		
++		params.Success = true;
++
+ 		auto flags = fn->FunctionFlags;
+ 		UObject::ProcessEvent(fn, &params);
+ 		fn->FunctionFlags = flags;
+-		
+-		if (OutGuid != nullptr)
+-			*OutGuid = params.OutGuid;
+-		if (Success != nullptr)
+-			*Success = params.Success;
++		return params.OutGuid;
+ 	}
+ 
+ 	/**
+diff --git a/SDK/Global_Package.h b/SDK/Global_Package.h
+--- a/SDK/Global_Package.h
++++ b/SDK/Global_Package.h
+@@ -6,7 +6,7 @@
+  */
+ 
+ #define PROCESS_EVENTS_INDEX 0x47
+-#define CREATE_DEFAULT_OBJECT_INDEX 0x00
++#define CREATE_DEFAULT_OBJECT_INDEX 0x74
+ #define POST_RENDER_INDEX 0x3E || 0x66 || 0x8A || 0x8B
+ #define GET_BONE_MATRIX_OFFSET 0x00
+ #define GET_VIEW_POINT_INDEX 0x00
+diff --git a/SDK/IGActorSystem_Structs.h b/SDK/IGActorSystem_Structs.h
+--- a/SDK/IGActorSystem_Structs.h
++++ b/SDK/IGActorSystem_Structs.h
+@@ -2754,7 +2754,7 @@ namespace CG
+ 	struct FIGCollectibleDistributionEntry
+ 	{
+ 	public:
+-		class UClass*                                              Collectible;                                             // 0x0000(0x0008) Edit, ZeroConstructor, IsPlainOldData, NoDestructor, UObjectWrapper, HasGetValueTypeHash, NativeAccessSpecifierPublic
++		class AIGRewardCollectible*                                              Collectible;                                             // 0x0000(0x0008) Edit, ZeroConstructor, IsPlainOldData, NoDestructor, UObjectWrapper, HasGetValueTypeHash, NativeAccessSpecifierPublic
+ 		int32_t                                                    DefaultDistribution;                                     // 0x0008(0x0004) Edit, ZeroConstructor, IsPlainOldData, NoDestructor, HasGetValueTypeHash, NativeAccessSpecifierPublic
+ 		unsigned char                                              UnknownData_BEXY[0x4];                                   // 0x000C(0x0004) MISSED OFFSET (PADDING)
+ 	};

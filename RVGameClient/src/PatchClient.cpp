@@ -16668,6 +16668,68 @@ static void SendNameToServerLeaf(APlayerController* pc, const wchar_t* name)
 	__try { pc->ServerChangeName(FString(name)); }
 	__except (EXCEPTION_EXECUTE_HANDLER) {}
 }
+// Host tools (self-host): the Self-Host launcher gives a community host's game its host key in RVCLIENT_HOST_KEY (and
+// starts it with -RVDevConsole). It goes to the match server over OUR connection, right after our name, as
+// ServerExec("RVHOSTKEY <key>"): the server takes it before anything runs, asks the backend, and then allows this
+// player's admin / debug commands. Not set = not a host = nothing is sent.
+static void SendHostKeyLeaf(APlayerController* pc, const wchar_t* msg)
+{
+	__try { pc->ServerExec(FString(msg)); }
+	__except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+// The current host key ("" = not a host). It starts as RVCLIENT_HOST_KEY and then follows the admin page live: the
+// launcher sends HOSTTOOLS|<key or -> over the bridge whenever console access changes (RVSetHostKey), so taking it
+// away closes the console within seconds - no restart. Any thread reads it; the bridge thread writes it.
+static SRWLOCK g_HostKeyLock = SRWLOCK_INIT;
+static std::wstring g_HostKey;
+static std::atomic<int> g_HostKeyVer{ 0 };   // bumped on every change from the launcher
+static bool ValidHostKey(const std::wstring& k)
+{
+	if (k.size() < 20 || k.size() > 100) return false;
+	for (wchar_t c : k)
+		if (!((c >= L'A' && c <= L'Z') || (c >= L'a' && c <= L'z') || (c >= L'0' && c <= L'9') || c == L'-' || c == L'_')) return false;
+	return true;
+}
+static std::wstring HostKeyNow()
+{
+	static const bool s_FromEnv = [] {
+		wchar_t key[128] = {};
+		const DWORD n = GetEnvironmentVariableW(L"RVCLIENT_HOST_KEY", key, 128);
+		AcquireSRWLockExclusive(&g_HostKeyLock);
+		if (n > 0 && n < 128 && g_HostKeyVer.load() == 0 && ValidHostKey(key)) g_HostKey = key;
+		ReleaseSRWLockExclusive(&g_HostKeyLock);
+		return true;
+	}();
+	(void)s_FromEnv;
+	AcquireSRWLockShared(&g_HostKeyLock);
+	std::wstring k = g_HostKey;
+	ReleaseSRWLockShared(&g_HostKeyLock);
+	return k;
+}
+// Bridge thread (PatchBridge.cpp, HOSTTOOLS): console access given ("<key>") or taken away ("").
+void RVSetHostKey(const std::string& key)
+{
+	HostKeyNow();   // the start-up key first, so it can never overwrite this one
+	std::wstring w(key.begin(), key.end());
+	if (!ValidHostKey(w)) w.clear();
+	AcquireSRWLockExclusive(&g_HostKeyLock);
+	const bool changed = g_HostKey != w;
+	g_HostKey = w;
+	ReleaseSRWLockExclusive(&g_HostKeyLock);
+	g_HostKeyVer++;
+	if (changed) Say(w.empty() ? "HOSTTOOLS console access taken away - the console closes" : "HOSTTOOLS console access given - the console opens");
+}
+// This player is one of the community's hosts right now.
+static bool SelfHostHasHostKey() { return !HostKeyNow().empty(); }
+static void MaybeSendHostKey(APlayerController* pc)
+{
+	const std::wstring k = HostKeyNow();
+	if (k.empty()) return;
+	static std::wstring s_Msg;   // FString aliases it during the call (game thread only)
+	s_Msg = L"RVHOSTKEY " + k;
+	SendHostKeyLeaf(pc, s_Msg.c_str());
+	Say("HOSTTOOLS sent our host key to the match server");
+}
 static void MaybeSendNameToServer(ULONGLONG now)
 {
 	for (auto& at : s_NameSendAt)
@@ -16681,6 +16743,7 @@ static void MaybeSendNameToServer(ULONGLONG now)
 		if (s_Name.empty()) continue;
 		SendNameToServerLeaf(pc, s_Name.c_str());
 		Say("NAMEFIX sent our name to the match server");
+		MaybeSendHostKey(pc);
 	}
 }
 
@@ -16864,13 +16927,28 @@ static void PublishVoiceAndPresenceState(ULONGLONG now)
 // players); without it there is no console, and one added by some other mod (an old console
 // unlocker) is taken away again - the shipping game itself has none.
 
+// Console access given while already in a match: the new key goes to that match's server now (on a later join it goes
+// with our name, MaybeSendNameToServer). Game thread.
+static void TickHostKey()
+{
+	static int s_Seen = 0;
+	const int v = g_HostKeyVer.load();
+	if (v == s_Seen) return;
+	s_Seen = v;
+	if (!InMatchWorld()) return;
+	if (APlayerController* pc = FindLiveObject<APlayerController>()) MaybeSendHostKey(pc);
+}
 static void EnsureDevConsole(ULONGLONG now)
 {
 	static bool s_Done = false;
 	static ULONGLONG s_Next = 0;
-	static const bool s_Allowed = TestArg(L"-RVDevConsole") != nullptr;
+	// Self-host: the console is for the community's hosts - their Self-Host launcher passes the host key the backend
+	// gave them (the server still checks that key before it runs any admin / debug command). A release build ignores
+	// -RVDevConsole (TestArg), so the key is what turns it on here. Checked every 2 s: console access given or taken
+	// away on the admin page reaches the game through the launcher (RVSetHostKey) and applies at once.
 	if (now < s_Next) return;
-	s_Next = now + (s_Done ? 10000 : 2000);
+	s_Next = now + 2000;
+	const bool s_Allowed = SelfHostHasHostKey();
 
 	UGameEngine* engine = FindLiveObject<UGameEngine>();
 	if (!engine || !engine->GameViewport) return;
@@ -16885,8 +16963,18 @@ static void EnsureDevConsole(ULONGLONG now)
 		s_Next = now + 3000;
 		return;
 	}
-	if (!engine->ConsoleClass) return;
 	if (vp->ViewportConsole) { s_Done = true; return; }
+	// The shipping game leaves the engine's console class empty (it is filled only in builds with a console), so
+	// nothing was ever created and ~ did nothing (self-host host test 2026-12-17). The engine's own Console class is
+	// still in the game: use it.
+	if (!engine->ConsoleClass)
+	{
+		static bool s_Said = false;
+		UClass* cls = UConsole::StaticClass();
+		if (!cls) { if (!s_Said) { s_Said = true; Say("dev console: the engine's Console class was not found - no console"); } return; }
+		engine->ConsoleClass = cls;
+		Say("dev console: the game has no console class set - using the engine's own Console class");
+	}
 
 	static UFunction* s_SpawnFn = nullptr;
 	if (!s_SpawnFn)
@@ -17058,7 +17146,7 @@ static void TickWorkBody(ULONGLONG now)
 		case 12: if ((ran = authed)) TimedJob("DumpTrailColorScriptsOnce", [] { DumpTrailColorScriptsOnce(); }); break;
 		case 13: if ((ran = authed && !s_InMatch)) TimedJob("MaybeRedriveLobbyActors", [now] { MaybeRedriveLobbyActors(now); }); break;
 		case 14: if ((ran = authed)) TimedJob("MaybePollPlayAgainKey", [] { MaybePollPlayAgainKey(); }); break;
-		case 15: TimedJob("EnsureDevConsole", [now] { EnsureDevConsole(now); }); break;
+		case 15: TimedJob("EnsureDevConsole", [now] { EnsureDevConsole(now); TickHostKey(); }); break;
 		case 16: if ((ran = authed && s_InMatch)) TimedJob("TickRemoteRedress", [now] { TickRemoteRedress(now); }); break;
 		case 17: if ((ran = authed && !s_InMatch)) TimedJob("TickForceCrossplay", [now] { TickForceCrossplay(now); }); break;
 		case 18: if ((ran = authed)) TimedJob("TickScriptDump", [now] { TickScriptDump(now); }); break;

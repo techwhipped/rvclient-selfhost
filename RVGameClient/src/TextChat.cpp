@@ -1113,6 +1113,13 @@ void TextChat::Start()
         VoiceConfig::WriteLine("text_chat_enabled", "1");
     }
     g_Enabled = (atoi(en.c_str()) != 0);
+    // Self-host: the chat travels over ODIN, which needs the community's ODIN access key (voice_access_key, from the
+    // 4Players ODIN console). Without one nothing could be sent or received, so the chat box isn't shown at all.
+    if (g_Enabled && VoiceConfig::ReadLine("voice_access_key", "").empty())
+    {
+        g_Enabled = false;
+        TCLog("no ODIN access key (voice_access_key in RVVoiceConfig.txt) - text chat is off");
+    }
 
     string k = VoiceConfig::ReadLine("text_chat_open_key", "0xBF");
     int vk = (int)strtol(k.c_str(), nullptr, 0);

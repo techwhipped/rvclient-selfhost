@@ -11,6 +11,7 @@
 //   node backend/manage.mjs players [--find text]
 //   node backend/manage.mjs players block --name <name>      (unblock: --unblock)
 //   node backend/manage.mjs players rename --name <old> --to <new>
+//   node backend/manage.mjs players host --name <name>       (host tools: debug console + admin commands in game; take away: --off)
 //   node backend/manage.mjs news --title "Welcome" --message "Servers are up"
 //   node backend/manage.mjs admin reset-login            (forgot the admin page password: removes the account, the page asks for a new one)
 //
@@ -62,6 +63,9 @@ if (what === 'status') {
 } else if (what === 'players' && action === 'block') {
     const r = await call('POST', '/players/block', { name: flag('name'), blocked: !args.includes('--unblock') });
     console.log(`${r.name}: ${r.blocked ? 'blocked' : 'unblocked'}`);
+} else if (what === 'players' && action === 'host') {
+    const r = await call('POST', '/players/host', { name: flag('name'), host: !args.includes('--off') });
+    console.log(`${r.name}: host tools ${r.host ? 'on' : 'off'}`);
 } else if (what === 'players' && action === 'rename') {
     const r = await call('POST', '/players/rename', { name: flag('name'), to: flag('to') }); console.log(`renamed to ${r.name}`);
 } else if (what === 'admin' && action === 'reset-login') {

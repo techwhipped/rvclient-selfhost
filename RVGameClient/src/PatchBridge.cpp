@@ -69,6 +69,7 @@ void RVQueueCustomMatch(const std::string& config, const std::string& code,
 void RVRequestRestrictedUnlock();   // PatchClient.cpp (RestrictedMatchCreation entitlement)
 void RVRequestGateProbe();          // PatchClient.cpp (Restricted Matches gate inputs)
 void RVSetPrivateFollow(const std::string& address);   // PatchClient.cpp (Play Again on a private server)
+void RVSetHostKey(const std::string& key);   // PatchClient.cpp (console access, live from the admin page)
 bool RVIsAtMenu();                  // PatchClient.cpp (Frontend / entry world: on no server)
 
 static void BLog(const string& msg) { RVLog::Line("BRIDGE", msg); }
@@ -454,6 +455,11 @@ static void HandleLine(const string& line)
         // AUTOQUEUE|<config>|<region> - the launcher's auto-queue: a lobby takes this player now, so start
         // matchmaking in the QUEUED mode (not the menu's pick) once the menu or Playground is up.
         RVQueueAutoMatch(f[1], f.size() >= 3 ? f[2] : std::string("auto"));
+    }
+    else if (f[0] == "HOSTTOOLS" && f.size() >= 2)
+    {
+        // HOSTTOOLS|<host key> or HOSTTOOLS|- : console access given or taken away on the admin page (self-host launcher).
+        RVSetHostKey(f[1] == "-" ? std::string() : f[1]);
     }
     else if (f[0] == "AUTOQUEUECANCEL")
     {

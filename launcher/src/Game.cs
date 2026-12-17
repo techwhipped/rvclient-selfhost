@@ -121,7 +121,12 @@ public static class Game
         catch (Exception ex) { Log.Error($"putting the previous Client.dll back failed: {ex.Message}"); }
     }
 
-    // The game reads RVVoiceConfig.txt from Win64\archive (or Win64). Voice on / off and the player's name.
+    /// <summary>The community's ODIN access key (voice and text chat), from the backend at sign-in; "" = this community
+    /// has none, so the game shows no chat box or voice controls.</summary>
+    public static string VoiceKey { get; set; } = "";
+
+    // The game reads RVVoiceConfig.txt from Win64\archive (or Win64). Voice on / off, the player's name and the
+    // community's ODIN access key (removed when the community has none, so another community's key never lingers).
     private static void WriteVoiceConfig(string win64, Settings s)
     {
         var archived = Path.Combine(win64, "archive", "RVVoiceConfig.txt");
@@ -134,12 +139,14 @@ public static class Game
         }
         SetKey("voice_enabled", s.Voice ? "1" : "0");
         if (s.PlayerName.Length > 0) SetKey("voice_player_name", s.PlayerName);
+        if (VoiceKey.Length > 0) SetKey("voice_access_key", VoiceKey);
+        else lines.RemoveAll(l => l.StartsWith("voice_access_key=", StringComparison.OrdinalIgnoreCase));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllLines(path, lines, new UTF8Encoding(false));
     }
 
     /// <summary>Starts the game for the signed-in player. Returns an error for the player, or null.</summary>
-    public static string? Start(Settings s, string name, string token)
+    public static string? Start(Settings s, string name, string token, string hostKey = "")
     {
         var win64 = Win64For(s.GameExe);
         if (win64.Length == 0) return "Rumbleverse wasn't found - pick the game in Settings.";
@@ -155,11 +162,16 @@ public static class Game
         args.Add("-RVLauncherUrl=" + s.LauncherUrl);
         args.Add("-RVBridgePipe=" + GameBridge.PipeName);   // this launcher's own line to the game (GameBridge)
         args.Add("-RVBridgePort=" + GameBridge.Port);
+        // Host tools: the debug console (~) for the community's hosts only. The game shows the key to the server, which then
+        // allows this player's admin / debug commands; anyone else's are dropped there whatever their game does.
+        var host = hostKey.Length > 0;
+        if (host) args.Add("-RVDevConsole");
         try
         {
             var psi = Platform.GameStartInfo(exe, args);
             psi.UseShellExecute = false;
             if (token.Length > 0) psi.Environment["RVCLIENT_LOGIN_TOKEN"] = token;   // the game signs in as this account
+            if (host) psi.Environment["RVCLIENT_HOST_KEY"] = hostKey;   // not on the command line: other programs can read that
             // The game connects to the address this launcher reached the community on (see DualStack.HostPinsFor).
             var pins = DualStack.HostPinsFor(s.GameApiUrl, s.LauncherUrl);
             if (pins.Length > 0) { psi.Environment["RVCLIENT_HOST_OVERRIDE"] = pins; Log.Info($"the game uses the addresses this launcher reached: {pins}"); }

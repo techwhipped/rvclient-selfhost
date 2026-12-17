@@ -155,4 +155,7 @@
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
+  <Target Name="RVCheckGameSdk" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(ProjectDir)SDK\BasicTypes_Package.h')" Text="The game SDK is missing ($(ProjectDir)SDK). Run tools\get-sdk.ps1 (Windows) or sh tools/get-sdk.sh (Linux) in the repository folder, then build again - see BUILDING.md." />
+  </Target>
 </Project>

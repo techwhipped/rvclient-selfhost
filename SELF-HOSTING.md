@@ -172,6 +172,21 @@ and five wrong passwords in a row slow further tries down.
 - Add your own rate limits and moderation; see [`NOT-INCLUDED.md`](NOT-INCLUDED.md) for what this repository leaves
   to you.
 
+### Console access (the in-game debug console)
+
+The game's debug console (`~`) and its admin / debug commands (spawn items, health, teleport, restart a match...) are for
+your community's hosts only. On the admin page: **Players > a player > Give console access**. It works at once: their
+console opens within a few seconds, without restarting the game. **Remove console access** closes it within seconds,
+and your game servers drop that player's admin commands within 10 seconds. Everyone else's are always dropped by the
+servers, whatever their game does. Give it only to yourself and people you trust.
+
+### Voice and text chat
+
+Both run over [ODIN](https://www.4players.io/odin/) by 4Players and need your own **access key**: create a free project
+in the [4Players ODIN console](https://app.4players.io), copy its access key, and paste it on the admin page under
+**Settings > Community > Voice and text chat**. Players' launchers get it when they sign in, so voice and the chat box
+work for everyone from their next game start. Without a key, players see no chat box or voice controls at all.
+
 ## 6. Friends can't connect (Tailscale, VPS, home network)
 
 Two things now happen by themselves:

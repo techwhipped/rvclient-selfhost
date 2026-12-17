@@ -13,7 +13,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>rVclient-SelfHost</AssemblyName>
     <RootNamespace>RVSelfHost</RootNamespace>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <Product>rVclient Self-Host</Product>
     <Company>rVclient contributors</Company>
     <ApplicationIcon Condition="Exists('icon.ico')">icon.ico</ApplicationIcon>

@@ -26,7 +26,9 @@ and setups for game servers on Windows and Linux. It never connects to the offic
 | [`RVServer/`](RVServer/) | `Server.dll` source: the dedicated-server mod (modes, bots, rings, match results). | [BUILDING.md](BUILDING.md), [bots](RVServer/SWEATYBOTS.md) |
 | [`RVLoader/`](RVLoader/) | RVLoader (`dxgi.dll`): loads `Client.dll` / `Server.dll` into the game, with example `cnfg` (players) and `DList.ini` (servers). | [BUILDING.md](BUILDING.md) |
 | [`RVTextChat/`](RVTextChat/), [`RVUpdateHelper/`](RVUpdateHelper/) | Text chat window, file updater. | [BUILDING.md](BUILDING.md) |
-| [Releases](../../releases) | `rvclient-selfhost-server-*.zip`: the ready-built server kit (Server.dll, RVLoader, setups for both systems). `rVclient-SelfHost-*`: the ready-built launcher for players. | [server kit](server-kit/README.md), [launcher](launcher/README.md) |
+| [Releases](../../releases) | `rvclient-selfhost-server-*.zip`: the ready-built server kit (Server.dll, RVLoader, setups for both systems). `rVclient-SelfHost-*`: the ready-built launcher for players. `rvclient-selfhost-sdk-*.zip`: the game SDK, only for compiling (`tools/get-sdk` fetches it). | [server kit](server-kit/README.md), [launcher](launcher/README.md), [building](BUILDING.md) |
+| [`tools/`](tools/) | `get-sdk.ps1` / `get-sdk.sh`: download the ready-to-build game SDK for compiling Client.dll / Server.dll. | [BUILDING.md](BUILDING.md#the-game-sdk) |
+| [`AGENTS.md`](AGENTS.md) | Step-by-step instructions for an AI agent (Claude Code, Codex, ...) to set everything up for you. | the file itself |
 | [`SELF-HOSTING.md`](SELF-HOSTING.md) | The whole path, end to end. | start here |
 | [`NOT-INCLUDED.md`](NOT-INCLUDED.md) | What isn't in this repository and why. | |
 | [`CREDITS.md`](CREDITS.md) | Everyone who made this possible, and the projects it is built with. | |
@@ -51,25 +53,47 @@ and setups for game servers on Windows and Linux. It never connects to the offic
 
 ## Getting started
 
-**Quickest: the auto installer.** It sets up the backend, game servers, firewall and start-at-boot on one machine, and
-asks only for your game folder and your community's name.
+### 1. Host a community (one machine)
+
+The auto installer sets up the backend, game servers, firewall and start-at-boot, and asks only for your game folder
+and your community's name. It adds as many game servers as the machine's memory holds (about 2.7 GB each).
 
 - **Windows:** download this repository (Code > Download ZIP), unpack it and double-click **`Install-SelfHost.bat`**.
-- **Linux** (Ubuntu, Debian, Fedora):
+- **Linux** (Ubuntu, Debian, Fedora - a VPS works too):
   ```
   curl -fsSL https://raw.githubusercontent.com/techwhipped/rvclient-selfhost/main/setup/install-linux.sh -o install.sh
   sudo sh install.sh --game /path/to/Rumbleverse
   ```
 
-More in [Quick install](SELF-HOSTING.md#quick-install-one-machine).
+At the end it shows your **admin page**, your **invite link** and the ports to open. Run it again any time to update:
+your data, accounts and settings stay. More: [Quick install](SELF-HOSTING.md#quick-install-one-machine).
 
-Step by step:
+### 2. After installing
 
-1. Read [`SELF-HOSTING.md`](SELF-HOSTING.md).
-2. Start the backend: run [`backend/`](SELF-HOSTING.md#1-your-backend) as it is, or have your coding agent build your
-   own with [`BACKEND-AGENT-GUIDE.md`](BACKEND-AGENT-GUIDE.md), running `conformance/` after each milestone.
-3. Set up your game servers with the [server kit](server-kit/README.md) on Windows or Linux.
-4. Give your players the **rVclient Self-Host** launcher ([Releases](../../releases)) and your invite link, and play.
+- **Admin page:** `http://127.0.0.1:7790` on that machine (from another PC: `ssh -L 7790:127.0.0.1:7790 you@server`).
+  The first visit creates your admin login.
+- **Invite players:** they install the **rVclient Self-Host** launcher ([Releases](../../releases)) and open your invite
+  link, or type your address (for example `203.0.113.10:9977`).
+- **Ports:** TCP 9977 and 7778 (backend) and UDP 7777-7999 (game servers), in your router or your provider's firewall.
+  Friends on Tailscale, your home network or Hamachi / Radmin VPN are sent to the right address by themselves:
+  [Friends can't connect](SELF-HOSTING.md#6-friends-cant-connect-tailscale-vps-home-network).
+- **Voice and text chat:** paste your free ODIN access key on the admin page (Settings > Community).
+  [How](SELF-HOSTING.md#voice-and-text-chat).
+- **Console access (debug console + admin commands):** admin page, Players > a player > Give console access. Live,
+  for you and people you trust only. [How](SELF-HOSTING.md#console-access-the-in-game-debug-console).
+
+### 3. Let an AI agent set it up for you
+
+Give your coding agent (Claude Code, Codex, ...) this repository and say: *"Set up an rVclient self-host community on
+this machine by following AGENTS.md."* [`AGENTS.md`](AGENTS.md) tells it every step, what to ask you, and how to check
+each one - including building from source with the game SDK if you want that.
+
+### 4. Build it yourself (optional)
+
+Only needed if you change the code. Get the game SDK with one command (`tools\get-sdk.ps1` on Windows,
+`sh tools/get-sdk.sh` on Linux), then follow [`BUILDING.md`](BUILDING.md). To run your **own** backend instead of
+`backend/`, have your agent build it with [`BACKEND-AGENT-GUIDE.md`](BACKEND-AGENT-GUIDE.md) and check it with
+[`conformance/`](conformance/README.md).
 
 You need your **own copy of the game**. No game files (executables, paks, art) are in this repository
 or in any release, and nothing you build from it may include them.

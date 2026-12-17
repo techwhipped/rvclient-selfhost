@@ -16,7 +16,7 @@ const secretMatches = (given, expected) => typeof given === 'string' && typeof e
 
 const TAB_MODES = { 'battleroyale-solo': 'Solos', 'battleroyale-duo': 'Duos', 'battleroyale-trio': 'Trios', 'battleroyale-quad': 'Squads', 'playground-playground': 'Playground' };
 
-export function makeFleet({ settings, store, limits, log, events = { add() {} }, waitingFor = () => 0 }) {
+export function makeFleet({ settings, store, limits, log, events = { add() {} }, waitingFor = () => 0, hostKeys = null }) {
     const live = new Map();   // "ip:port" -> { at, players, joinable, flow, maxPlayers, holds: [{ until, count }] }
     const key = s => `${s.ip}:${s.port}`;
     // A server's seats: itself, and its warm spare on port + 100 when that option is on (the spare reads the same
@@ -142,6 +142,20 @@ export function makeFleet({ settings, store, limits, log, events = { add() {} },
             if (seat && isCustomServer(seat.sv) && !(p && placedHere(p.pid, seat.sv.ip, seat.port))) return { allowed: false, reason: 'Join this custom match with its code' };
             if (p && seat) joined.set(nameKey(p.name), { name: p.name, seatKey: seatKey(seat), serverId: seat.sv.id, server: seatName(seat), at: Date.now() });
             return { allowed: true };
+        },
+        // A player's game sent its host key (host-keys.mjs): is it one of this community's hosts? Asked by the game server,
+        // which then allows that one connection the debug commands.
+        '/dedicatedserver/verify-host'(body) {
+            const { error } = identify(body);
+            if (error) return { host: false };
+            const pid = hostKeys?.check(body.key) ?? null;
+            const p = pid ? store.player(pid) : null;
+            if (!p || !p.host || p.blocked) {
+                events.add('warn', 'security', 'A player sent a host key that is not valid (old, or not a host)', { dedupe: 'badhostkey', everyMs: 60_000 });
+                return { host: false };
+            }
+            log('info', 'host tools on in game', { player: p.name });
+            return { host: true, name: p.name };
         },
         '/dedicatedserver/verify-join'(body) {
             const { error } = identify(body);

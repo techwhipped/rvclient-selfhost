@@ -24,6 +24,7 @@ import { startAdmin } from './src/admin.mjs';
 import { makeBoxes } from './src/boxes.mjs';
 import { makeEvents } from './src/events.mjs';
 import { joinAddressFor } from './src/join-address.mjs';
+import { makeHostKeys } from './src/host-keys.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -39,7 +40,8 @@ const limits = makeLimiter({ ...DEFAULT_LIMITS, ...(settings.limits ?? {}) });
 const realtime = makeRealtime({ log });
 const social = makeSocial({ store, realtime, limits });
 const groups = makeGroups({ store, realtime, limits, log, dataDir });
-const fleet = makeFleet({ settings, store, limits, log, events, waitingFor: mode => matchmaker.waiting()[mode] ?? 0 });
+const hostKeys = makeHostKeys();
+const fleet = makeFleet({ settings, store, limits, log, events, waitingFor: mode => matchmaker.waiting()[mode] ?? 0, hostKeys });
 const custom = makeCustom({ settings, fleet, dataDir, events, log });
 // Where each signed-in game last called from, for joinAddress (a tailnet / LAN / same-PC player gets the host's address there).
 const playerAddress = new Map(), joinSaid = new Set();
@@ -64,7 +66,7 @@ const gameApi = makeGameApi({ settings, store, social, groups, matchmaker, realt
 const boxes = makeBoxes({ settings, saveSettings: () => saveSettings(settingsFile, settings), limits, log, events,
     playersByPort: boxId => fleet.playersByPort(boxId) });
 fleet.setHostOnline(boxId => boxes.isOnline(boxId));
-const launcher = makeLauncherService({ settings, store, social, fleet, matchmaker, limits, log, custom, addressFor });
+const launcher = makeLauncherService({ settings, store, social, fleet, matchmaker, limits, log, custom, addressFor, hostKeys });
 
 realtime.onJoin((pid, ns) => {
     if (ns === '/party') groups.greet(pid);
@@ -132,7 +134,7 @@ launcherServer.on('upgrade', (req, socket, head) => launcher.attach(req, socket,
 launcherServer.listen(settings.launcherPort, settings.bind);
 
 events.add('info', 'backend', `Backend started - ${settings.servers.length} game server(s), ${(settings.boxes ?? []).length} box(es) on the list`);
-const admin = startAdmin({ settings, settingsFile, store, fleet, boxes, events, realtime, launcher, matchmaker, log, ingameNews: gameApi.ingameNews, custom });
+const admin = startAdmin({ settings, settingsFile, store, fleet, boxes, events, realtime, launcher, matchmaker, log, ingameNews: gameApi.ingameNews, custom, hostKeys });
 
 log('info', `game API + game servers on ${settings.bind}:${settings.gamePort}, launcher service on ${settings.bind}:${settings.launcherPort}, admin on 127.0.0.1:${settings.adminPort}`);
 log('info', `data folder ${dataDir} - ${settings.servers.length} game server(s) on the list`);

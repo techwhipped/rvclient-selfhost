@@ -958,8 +958,8 @@ function pHosts() {
     </section>`; }).join('')}</div>`;
 }
 
-const P_FILTERS = [['all', 'All'], ['online', 'Online'], ['in-game', 'In a server'], ['queued', 'Queued'], ['blocked', 'Blocked'], ['launcher', 'Launcher'], ['game', 'Game only']];
-const plMatch = (p, f) => f === 'all' || (f === 'online' && ['online', 'in-game', 'queued'].includes(p.status)) || p.status === f || (f === 'launcher' && p.launcher) || (f === 'game' && !p.launcher);
+const P_FILTERS = [['all', 'All'], ['online', 'Online'], ['in-game', 'In a server'], ['queued', 'Queued'], ['blocked', 'Blocked'], ['launcher', 'Launcher'], ['game', 'Game only'], ['console', 'Console access']];
+const plMatch = (p, f) => f === 'all' || (f === 'online' && ['online', 'in-game', 'queued'].includes(p.status)) || p.status === f || (f === 'launcher' && p.launcher) || (f === 'game' && !p.launcher) || (f === 'console' && p.host);
 const plState = p => ({ blocked: 'blocked', queued: 'queued', 'in-game': 'ingame', online: 'online', offline: 'away' })[p.status] ?? 'away';
 function pPlayers() {
   const d = S.d.players; if (!d) return;
@@ -973,8 +973,9 @@ function pPlayers() {
   $('view').innerHTML = `<section class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr>${sortTh('players', 'name', 'Player')}${sortTh('players', 'status', 'Status')}<th class="hide-sm">Where</th><th class="hide-sm">Account</th>${sortTh('players', 'joined', 'Joined', 'hide-sm')}${sortTh('players', 'seen', 'Last seen')}<th class="act"><span class="sr">Actions</span></th></tr></thead><tbody>
     ${list.length ? list.map(p => `<tr class="click" data-player="${esc(p.name)}" tabindex="0" aria-label="${esc(p.name)} - open details"><td><div class="who"><div class="avatar" aria-hidden="true">${esc(initials(p.name))}</div><div class="ellipsis"><b>${esc(p.name)}</b><div class="faint small num">#${esc(p.number)}</div></div></div></td>
       <td>${pill(plState(p))}</td><td class="small hide-sm">${p.where ? `${esc(p.where.server)}${p.where.inMatch ? ' · in match' : ''}` : '<span class="faint">-</span>'}</td>
-      <td class="hide-sm"><span class="tag">${p.launcher ? 'Launcher' : 'Game only'}</span></td><td class="small muted hide-sm">${esc(agoIso(p.createdAt))}</td><td class="small muted">${p.online ? 'now' : esc(agoIso(p.lastSeen))}</td>
-      <td class="act">${menu([{ label: 'Details', icon: 'info', act: 'pl-open', data: { name: p.name } }, { label: 'Rename', icon: 'edit', act: 'pl-rename', data: { name: p.name } }, '-',
+      <td class="hide-sm"><span class="tag">${p.launcher ? 'Launcher' : 'Game only'}</span>${p.host ? ' <span class="tag">Console</span>' : ''}</td><td class="small muted hide-sm">${esc(agoIso(p.createdAt))}</td><td class="small muted">${p.online ? 'now' : esc(agoIso(p.lastSeen))}</td>
+      <td class="act">${menu([{ label: 'Details', icon: 'info', act: 'pl-open', data: { name: p.name } }, { label: 'Rename', icon: 'edit', act: 'pl-rename', data: { name: p.name } },
+        p.host ? { label: 'Remove console access', icon: 'check', act: 'pl-host', data: { name: p.name, on: '0' } } : { label: 'Give console access', icon: 'info', act: 'pl-host', data: { name: p.name, on: '1' } }, '-',
         p.blocked ? { label: 'Unblock', icon: 'check', act: 'pl-block', data: { name: p.name, on: '0' } } : { label: 'Block', icon: 'ban', act: 'pl-block', data: { name: p.name, on: '1' }, danger: true }], `Actions for ${p.name}`)}</td></tr>`).join('')
       : `<tr><td colspan="7">${empty('search', 'No players match', 'Try another search or filter.')}</td></tr>`}
   </tbody></table></div><div class="card-f small muted">${list.length} shown · ${d.total} registered${d.players.length < d.total ? ` (list limited to ${d.players.length})` : ''}</div></section>`;
@@ -1134,7 +1135,8 @@ function pSettings() {
   const opt = (t, desc, ctl, id = '') => `<div class="opt"><div class="grow"><div class="o-t">${id ? `<label for="${id}">${t}</label>` : t}</div>${desc ? `<div class="o-d">${desc}</div>` : ''}</div>${ctl}</div>`;
   $('view').innerHTML = `<div class="ov-grid"><div class="stack">
     ${card('Community', `${opt('Community name', 'Shown in the game, the launcher and this panel.', `<input type="text" id="sRegion" maxlength="32" value="${esc(s.regionName)}" style="max-width:220px">`, 'sRegion')}
-      ${opt('Game-only sign-ins', 'Players may sign in from the game without your launcher (their name must be free).', sw('id="sGuests"', s.allowGameOnlyGuests, 'Game-only sign-ins'))}`)}
+      ${opt('Game-only sign-ins', 'Players may sign in from the game without your launcher (their name must be free).', sw('id="sGuests"', s.allowGameOnlyGuests, 'Game-only sign-ins'))}
+      ${opt('Voice and text chat', `Your ODIN access key from the <a href="https://app.4players.io" target="_blank" rel="noopener">4Players ODIN console</a>. Players' launchers get it when they sign in. ${s.odinKeySet ? '<b>A key is set.</b> Type a new one to replace it.' : 'Without one, players see no chat box or voice controls.'}`, `<input type="password" id="sOdin" autocomplete="off" placeholder="${s.odinKeySet ? 'key set - leave empty to keep it' : 'paste your access key'}" style="max-width:260px">${s.odinKeySet ? ` <button class="btn secondary sm" data-act="odin-clear">${ic('trash')}Remove</button>` : ''}`, 'sOdin')}`)}
     ${card('Game servers', `${opt('Backend address for game servers', `Written into every Config file as <span class="mono">BackendUrl</span>. Empty = this machine (<span class="mono">${esc(s.defaultServerBackendUrl)}</span>). Plain http only.`, `<input type="text" id="sUrl" value="${esc(s.serverBackendUrl)}" placeholder="automatic" style="max-width:240px">`, 'sUrl')}
       ${opt('Players per match', 'People + bots, for servers whose own setting is 0. Sent live.', `<input type="number" id="sTarget" min="1" max="40" value="${esc(s.matchTarget)}" style="width:90px">`, 'sTarget')}
       ${opt('Weather cycle on every server', 'Day to night with rain and snow fronts. Sent live; a server can also turn it on for itself.', sw('id="sWx"', w.cycle, 'Weather cycle on every server'))}
@@ -1240,9 +1242,9 @@ async function drawerPlayer(dr) {
   const p = r.player;
   drawerFrame({ title: p.name, sub: `#${p.number} · ${p.launcher ? 'launcher account' : 'game-only account'}`, body: `
     <div class="row">${pill(plState(p))}${p.where ? `<span class="small muted">${ic('server')} ${esc(p.where.server)} · joined ${ago(p.where.sinceSec)}${p.where.inMatch ? ' · in a match' : ''}</span>` : ''}${p.ticket ? `<span class="small muted">${ic('clock')} queued for ${esc(modeName(p.ticket.mode))} · ${dur(p.ticket.ageSec)}${p.ticket.party > 1 ? ` · party of ${p.ticket.party}` : ''}</span>` : ''}</div>
-    ${card('Account', `<dl class="kv"><dt>Player number</dt><dd class="num">#${p.number}</dd><dt>Joined</dt><dd>${esc(agoIso(p.createdAt))} <span class="faint small">${p.createdAt ? esc(new Date(p.createdAt).toLocaleString()) : ''}</span></dd><dt>Last seen</dt><dd>${p.online ? 'online now' : esc(agoIso(p.lastSeen))}</dd><dt>Friends</dt><dd>${p.friends}</dd><dt>Sign-in</dt><dd>${p.launcher ? 'Launcher' : 'Game only'}</dd></dl>`)}
+    ${card('Account', `<dl class="kv"><dt>Player number</dt><dd class="num">#${p.number}</dd><dt>Joined</dt><dd>${esc(agoIso(p.createdAt))} <span class="faint small">${p.createdAt ? esc(new Date(p.createdAt).toLocaleString()) : ''}</span></dd><dt>Last seen</dt><dd>${p.online ? 'online now' : esc(agoIso(p.lastSeen))}</dd><dt>Friends</dt><dd>${p.friends}</dd><dt>Sign-in</dt><dd>${p.launcher ? 'Launcher' : 'Game only'}</dd><dt>Console access</dt><dd>${p.host ? 'On - debug console and admin/debug commands in game' : 'Off'}</dd></dl>`)}
     ${card('Recent matches', r.matches.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Server</th><th class="num">Place</th><th class="num">KOs</th></tr></thead><tbody>${r.matches.map(m => `<tr><td class="small">${esc(agoIso(m.at))}</td><td class="small">${esc(m.server)}</td><td class="num">${m.placement || '-'}${m.placement === 1 ? ' ' + ic('trophy') : ''}</td><td class="num">${m.knockouts}</td></tr>`).join('')}</tbody></table></div>` : empty('trophy', 'No matches yet', 'Finished matches this player was in show here.'), { flush: true })}`,
-    foot: `<button class="btn secondary" data-act="pl-rename" data-name="${esc(p.name)}">${ic('edit')}Rename</button>${p.blocked ? `<button class="btn secondary" data-act="pl-block" data-name="${esc(p.name)}" data-on="0">${ic('check')}Unblock</button>` : `<button class="btn danger" data-act="pl-block" data-name="${esc(p.name)}" data-on="1">${ic('ban')}Block</button>`}` });
+    foot: `<button class="btn secondary" data-act="pl-rename" data-name="${esc(p.name)}">${ic('edit')}Rename</button><button class="btn secondary" data-act="pl-host" data-name="${esc(p.name)}" data-on="${p.host ? '0' : '1'}">${ic(p.host ? 'check' : 'info')}${p.host ? 'Remove console access' : 'Give console access'}</button>${p.blocked ? `<button class="btn secondary" data-act="pl-block" data-name="${esc(p.name)}" data-on="0">${ic('check')}Unblock</button>` : `<button class="btn danger" data-act="pl-block" data-name="${esc(p.name)}" data-on="1">${ic('ban')}Block</button>`}` });
 }
 
 /* ================= actions ================= */
@@ -1333,6 +1335,13 @@ async function act(el) {
       if (!to || to === el.dataset.name) return; await POST('/players/rename', { name: el.dataset.name, to }); toast(`Renamed to ${to}`);
       if (S.drawer?.kind === 'player') { S.drawer.name = to; renderDrawer(); } refreshNow(); return;
     }
+    if (a === 'pl-host') {
+      const on = el.dataset.on === '1', n = el.dataset.name;
+      if (on && !await confirmBox(`Give ${n} console access?`, 'In game they get the debug console (~ key) and the admin / debug commands on your servers: spawning items, changing health, teleporting, restarting matches. Give it only to yourself and people you trust. If they are playing now, their console opens within a few seconds.', 'Give console access')) return;
+      const r = await POST('/players/host', { name: n, host: on });
+      toast(on ? (r.live ? `${n} has console access - their console opens within a few seconds` : `${n} has console access from their next game start`)
+        : `${n} no longer has console access - their console closes within seconds and servers drop their commands within 10 s`); if (S.drawer?.kind === 'player') renderDrawer(); refreshNow(); return;
+    }
     if (a === 'pl-block') {
       const on = el.dataset.on === '1', n = el.dataset.name;
       if (on && !await confirmBox(`Block ${n}?`, 'They are signed out at once and can\'t sign in or join your servers until unblocked.', 'Block player')) return;
@@ -1377,9 +1386,14 @@ async function act(el) {
     if (a === 'news-del') { const n = S.d.news.news, i = Number(el.dataset.i);
       if (!await confirmBox('Remove this news item?', `"${esc(n[i].title)}" disappears from every launcher.`, 'Remove')) return;
       await POST('/news', { items: n.filter((_, k) => k !== i) }); toast('Removed'); await load(); return; }
+    if (a === 'odin-clear') {
+      if (!await confirmBox('Remove the voice key?', 'Players get no chat box or voice controls from their next game start.', 'Remove key')) return;
+      await POST('/settings', { odinAccessKey: '' }); toast('Voice key removed'); await load(); return;
+    }
     if (a === 'settings-save') {
       el.disabled = true;
-      await POST('/settings', { regionName: $('sRegion').value.trim(), allowGameOnlyGuests: $('sGuests').checked, serverBackendUrl: $('sUrl').value.trim(), matchTarget: Number($('sTarget').value),
+      const odin = $('sOdin')?.value.trim() ?? '';
+      await POST('/settings', { regionName: $('sRegion').value.trim(), allowGameOnlyGuests: $('sGuests').checked, serverBackendUrl: $('sUrl').value.trim(), matchTarget: Number($('sTarget').value), ...(odin ? { odinAccessKey: odin } : {}),
         weather: { cycle: $('sWx').checked, show: Number($('sWxS').value), rain: Number($('sWxR').value) } });
       toast('Settings saved'); await load(); return;
     }

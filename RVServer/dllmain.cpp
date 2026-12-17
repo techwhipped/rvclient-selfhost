@@ -2935,8 +2935,7 @@ static void PruneClientLevels(UIpNetDriver* NetDriver)
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
 static void ReadPlayerNameLeaf(APlayerState* ps, wchar_t* out, int cap);
-// Self-host build: no perk watch, command block or request observer.
-static __declspec(thread) int g_OwnBlockedCall = 0;
+// Self-host build: no perk watch or request observer (the host-only command block is further down: Host tools).
 static void AcObsMatchEnded(const char*) {}
 static void AcObsClear() {}
 static void MacroNoteMove(UObject*, void*);
@@ -2955,6 +2954,247 @@ static void ProcessJoinRefusals();   // join checks after login - defined below
 static std::string JsonEscapeAscii(const wstring& w);                                     // defined below
 static std::string JsonEscapeUnicode(const wstring& w);                                   // defined below (player names: every script)
 static void ReadPlayerNameLeaf(APlayerState* ps, wchar_t* out, int cap);                 // defined below
+// ---------------------------------------------------------------------------
+// Host tools (self-host build). The game's admin / debug commands (spawn items, set health / fame / stamina, teleport,
+// map change, level restart, console exec, bot spawning...) are dropped for every player EXCEPT the community's hosts.
+// The host marks their account on the admin page; their Self-Host launcher gets a key from the backend
+// (backend/src/host-keys.mjs) and starts the game with the debug console; the game sends the key to this server over its
+// own connection as ServerExec("RVHOSTKEY <key>"), and the backend confirms it (POST /dedicatedserver/verify-host).
+// Only that connection - its PlayerController and PlayerState - gets the commands. Names are never trusted for this:
+// a player's game can claim any name. Game thread, except the backend call (a short-lived thread).
+// ---------------------------------------------------------------------------
+static bool ReadFStringLeaf(const FString* fs, wchar_t* out, int cap);       // defined below
+static void BlockedRpcSenderLeaf(UObject* object, wchar_t* out, int cap);     // defined below
+static __declspec(thread) int g_OwnBlockedCall = 0;   // our own calls of these functions (see the official build)
+static const char* const kHostOnlyRpcs[] = {
+	"Function Engine.PlayerController.ServerExec",
+	"Function Engine.PlayerController.ServerExecRPC",
+	"Function Engine.CheatManager.ServerToggleAILogging",
+	"Function Lobby.LobbyBeaconClient.ServerCheat",
+	"Function IGActorSystem.IGPlayerController.ServerExecuteCmd",
+	"Function IGActorSystem.IGPlayerController.ServerDebugAddPerkXP",
+	"Function IGActorSystem.IGPlayerController.ServerDebugInitializeLootTableDummies",
+	"Function IGActorSystem.IGPlayerController.ServerDebugRerollLoots",
+	"Function IGActorSystem.IGPlayerController.ServerDebugSetFame",
+	"Function IGActorSystem.IGPlayerController.ServerDebugSetHealth",
+	"Function IGActorSystem.IGPlayerController.ServerDebugSetPlayerSizeModifier",
+	"Function IGActorSystem.IGPlayerController.ServerDebugSetStamina",
+	"Function IGActorSystem.IGPlayerController.ServerDebugSpawnAllCoinSplines",
+	"Function IGActorSystem.IGPlayerController.ServerDebugSpawnItem",
+	"Function IGActorSystem.IGPlayerController.ServerDebugSpawnRandomItem",
+	"Function IGActorSystem.IGPlayerController.ServerDebugToggleStaminaRegen",
+	"Function IGActorSystem.IGPlayerController.ServerDestroyBot",
+	"Function IGActorSystem.IGPlayerController.ServerRequestLevelRestart",
+	"Function IGActorSystem.IGPlayerController.ServerSpawnBots",
+	"Function IGActorSystem.IGCharacter.ServerSetInfiniteHealth",
+	"Function IGActorSystem.IGCharacter.ServerSetInfiniteStamina",
+	"Function IGActorSystem.IGCharacter.ServerDebugClearStackFloatsAllPlayers",
+	"Function IGActorSystem.IGActorModValueManager.ServerDebugAddStackFloat",
+	"Function IGActorSystem.IGActorModValueManager.ServerDebugAddStackFloatTimed",
+	"Function IGActorSystem.IGActorModValueManager.ServerDebugClearAllStackFloats",
+	"Function IGActorSystem.IGActorModValueManager.ServerDebugRemoveStackFloat",
+	"Function IGActorSystem.IGActorModValueManager.ServerDebugSetModifiedFloatBaseValue",
+	"Function Sheik.SheikCharacter.ServerDebugClearStatsAllPlayers",
+	"Function Sheik.SheikPlayerControllerCommon.ServerClearAllBots",
+	"Function Sheik.SheikPlayerControllerCommon.ServerRequestMapChange",
+	"Function Sheik.SheikPlayerControllerCommon.ServerRequestTeleport",
+	"Function Sheik.SheikPlayerControllerCommon.ServerToggleBotVisualization",
+	"Function Sheik.SheikPlayerControllerCommon.ServerTriggerAISpawnersOfTag",
+	"Function ReplicationGraph.ReplicationGraphDebugActor.ServerStartDebugging",
+	"Function ReplicationGraph.ReplicationGraphDebugActor.ServerStopDebugging",
+	"Function ReplicationGraph.ReplicationGraphDebugActor.ServerSetCullDistanceForClass",
+	"Function ReplicationGraph.ReplicationGraphDebugActor.ServerSetPeriodFrameForClass",
+	"Function ReplicationGraph.ReplicationGraphDebugActor.ServerSetConditionalActorBreakpoint",
+	"Function IGActorSystem.IGPlayerController.ServerCleanUpAllPooledActor",
+	"Function IGActorSystem.IGPlayerController.ServerTagMe",
+	"Function IGActorSystem.IGPlayerController.ServerReplicateStats",
+	"Function IGActorSystem.IGPlayerController.ServerRequestReplicateServerStats",
+};
+static std::unordered_set<UFunction*> g_HostOnlyFns;
+static UFunction* g_ServerExecFn = nullptr;
+struct HostGrant { APlayerController* pc; APlayerState* ps; std::string key; std::string name; };
+static std::vector<HostGrant> g_Hosts;                                   // game thread
+static std::unordered_map<APlayerController*, int> g_HostKeyTries;      // game thread: keys tried per connection
+// A backend answer: name = a host's name, "" = not a host. reached = false: the backend didn't answer (a host keeps
+// their commands through a backend restart). recheck = the 10 s check of someone who already is a host.
+struct HostAnswer { APlayerController* pc; std::string key; std::string name; bool reached; bool recheck; };
+static SRWLOCK g_HostLock = SRWLOCK_INIT;
+static std::vector<HostAnswer> g_HostChecked;                           // from the check threads - under g_HostLock
+static volatile LONG g_HostCheckedCount = 0;
+// Hosts are checked again this often: console access taken away on the admin page ends their commands this fast.
+static const ULONGLONG kHostRecheckMs = 10000;
+
+static std::string LeafNameOfHost(const char* full)
+{
+	const std::string s(full);
+	const size_t dot = s.rfind('.');
+	return dot == std::string::npos ? s : s.substr(dot + 1);
+}
+// One pass over the engine's functions (leaf name first - a full name is only built for candidates). Retried a few times.
+static void ResolveHostOnlyRpcs()
+{
+	static int s_Scans = 0;
+	static ULONGLONG s_Next = 0;
+	const ULONGLONG now = GetTickCount64();
+	if (s_Scans >= 3 || now < s_Next || g_HostOnlyFns.size() >= _countof(kHostOnlyRpcs)) return;
+	s_Scans++;
+	s_Next = now + 30000;
+	std::unordered_set<std::string> want(std::begin(kHostOnlyRpcs), std::end(kHostOnlyRpcs)), wantLeaf;
+	for (const char* n : kHostOnlyRpcs) wantLeaf.insert(LeafNameOfHost(n));
+	for (UFunction* f : UObject::FindObjects<UFunction>())
+	{
+		if (!f) continue;
+		if (!wantLeaf.count(f->GetName())) continue;
+		const std::string full = f->GetFullName();
+		if (!want.count(full)) continue;
+		g_HostOnlyFns.insert(f);
+		if (full == "Function Engine.PlayerController.ServerExec") g_ServerExecFn = f;
+	}
+	char buf[200];
+	sprintf_s(buf, "[HOSTTOOLS] %zu of %zu admin/debug commands found - allowed for the community's hosts only (scan %d)",
+		g_HostOnlyFns.size(), _countof(kHostOnlyRpcs), s_Scans);
+	CrashLog(buf);
+}
+// The player behind a call: its PlayerController (the call's own object, or the controller of the character it was sent on).
+static APlayerController* HostSenderLeaf(UObject* object, APlayerState** psOut)
+{
+	*psOut = nullptr;
+	__try
+	{
+		if (!object) return nullptr;
+		AController* c = nullptr;
+		if (object->IsA(APlayerController::StaticClass())) c = (AController*)object;
+		else if (object->IsA(APawn::StaticClass())) c = ((APawn*)object)->Controller;
+		if (!c || !c->IsA(APlayerController::StaticClass())) return nullptr;
+		*psOut = c->PlayerState;
+		return (APlayerController*)c;
+	}
+	__except (EXCEPTION_EXECUTE_HANDLER) { return nullptr; }
+}
+static bool IsHostLeaf(APlayerController* pc, APlayerState* ps)
+{
+	if (!pc || !ps) return false;
+	for (const HostGrant& h : g_Hosts) if (h.pc == pc && h.ps == ps) return true;
+	return false;
+}
+// Backend answers arrive here: the connection becomes a host when it is still the same player.
+static void ApplyHostAnswers()
+{
+	if (InterlockedCompareExchange(&g_HostCheckedCount, 0, 0) == 0) return;
+	std::vector<HostAnswer> in;
+	AcquireSRWLockExclusive(&g_HostLock);
+	in.swap(g_HostChecked);
+	InterlockedExchange(&g_HostCheckedCount, 0);
+	ReleaseSRWLockExclusive(&g_HostLock);
+	for (HostAnswer& a : in)
+	{
+		char b[240];
+		if (a.recheck)
+		{
+			// Still a host? Not any more = their commands are dropped from now on (console access taken away).
+			if (!a.reached || !a.name.empty()) continue;
+			for (size_t i = 0; i < g_Hosts.size();)
+				if (g_Hosts[i].pc == a.pc && g_Hosts[i].key == a.key)
+				{
+					_snprintf_s(b, sizeof(b), _TRUNCATE, "[HOSTTOOLS] '%s' is no longer a host (console access taken away) - their admin/debug commands are dropped",
+						g_Hosts[i].name.c_str());
+					CrashLog(b);
+					g_Hosts.erase(g_Hosts.begin() + i);
+				}
+				else i++;
+			continue;
+		}
+		APlayerState* ps = nullptr;
+		APlayerController* pc = HostSenderLeaf((UObject*)a.pc, &ps);
+		if (!pc || !ps || a.name.empty())
+		{
+			_snprintf_s(b, sizeof(b), _TRUNCATE, "[HOSTTOOLS] a host key was not accepted (%s) - debug commands stay off for that player",
+				!a.reached ? "the backend did not answer" : a.name.empty() ? "the backend said no" : "the player left");
+			CrashLog(b);
+			continue;
+		}
+		// A new key for the same player (console access given again) replaces the old grant.
+		for (size_t i = 0; i < g_Hosts.size();) if (g_Hosts[i].pc == pc) g_Hosts.erase(g_Hosts.begin() + i); else i++;
+		if (g_Hosts.size() > 64) g_Hosts.clear();
+		g_Hosts.push_back({ pc, ps, a.key, a.name });
+		g_HostKeyTries.erase(pc);
+		_snprintf_s(b, sizeof(b), _TRUNCATE, "[HOSTTOOLS] '%s' is a host of this community - their admin/debug commands are allowed", a.name.c_str());
+		CrashLog(b);
+	}
+}
+static void StartHostKeyCheck(APlayerController* pc, const std::string& key, bool recheck = false)
+{
+	if (BackendUrl.empty() || PublicIp.empty()) { CrashLog("[HOSTTOOLS] no backend set - a host key can't be checked"); return; }
+	std::string body = "{\"ip\":\"" + PublicIp + "\",\"port\":" + std::to_string(Port) + ",\"key\":\"" + key + "\"";
+	if (!BackendSecret.empty()) body += ",\"secret\":\"" + BackendSecret + "\"";
+	body += "}";
+	std::thread([pc, body, key, recheck]() {
+		std::string resp, name;
+		const bool reached = BackendPost("/dedicatedserver/verify-host", body, resp);
+		if (reached && resp.find("\"host\":true") != std::string::npos)
+		{
+			const size_t k = resp.find("\"name\":\"");
+			if (k != std::string::npos) { const size_t e = resp.find('"', k + 8); if (e != std::string::npos) name = resp.substr(k + 8, (std::min)(e - (k + 8), (size_t)64)); }
+			if (name.empty()) name = "?";
+		}
+		AcquireSRWLockExclusive(&g_HostLock);
+		if (g_HostChecked.size() < 128) g_HostChecked.push_back({ pc, key, name, reached, recheck });
+		InterlockedExchange(&g_HostCheckedCount, 1);
+		ReleaseSRWLockExclusive(&g_HostLock);
+	}).detach();
+}
+// true = the call is taken here (a host key) or dropped (a debug command from someone who is not a host).
+static bool HostToolsGate(UObject* object, UFunction* function, void* parms)
+{
+	ResolveHostOnlyRpcs();
+	ApplyHostAnswers();
+	// Every host is checked again every kHostRecheckMs (a short request per host, off the game thread).
+	{
+		static ULONGLONG s_NextRecheck = 0;
+		const ULONGLONG t = GetTickCount64();
+		if (!g_Hosts.empty() && t >= s_NextRecheck)
+		{
+			s_NextRecheck = t + kHostRecheckMs;
+			for (const HostGrant& h : g_Hosts) StartHostKeyCheck(h.pc, h.key, true);
+		}
+	}
+	if (!function || g_HostOnlyFns.empty() || !g_HostOnlyFns.count(function) || g_OwnBlockedCall) return false;
+	APlayerState* ps = nullptr;
+	APlayerController* pc = HostSenderLeaf(object, &ps);
+	// A host key: never run as a console command, never shown anywhere.
+	if (function == g_ServerExecFn && parms && pc)
+	{
+		wchar_t msg[160];
+		if (ReadFStringLeaf((const FString*)parms, msg, 160) && wcsncmp(msg, L"RVHOSTKEY ", 10) == 0)
+		{
+			std::string key;
+			for (const wchar_t* c = msg + 10; *c && key.size() < 100; c++)
+				if ((*c >= L'A' && *c <= L'Z') || (*c >= L'a' && *c <= L'z') || (*c >= L'0' && *c <= L'9') || *c == L'-' || *c == L'_') key += (char)*c;
+				else { key.clear(); break; }
+			for (const HostGrant& h : g_Hosts) if (h.pc == pc && h.ps == ps && h.key == key) return true;   // the same key again
+			int& tries = g_HostKeyTries[pc];
+			if (g_HostKeyTries.size() > 512) g_HostKeyTries.clear();
+			if (++tries > 6) return true;          // no guessing (a host given access again sends a new key)
+			if (key.size() >= 20) StartHostKeyCheck(pc, key);
+			return true;
+		}
+	}
+	wchar_t who[64];
+	BlockedRpcSenderLeaf(object, who, 64);
+	static std::unordered_map<UFunction*, ULONGLONG> s_LastLog;
+	ULONGLONG& last = s_LastLog[function];
+	const ULONGLONG t = GetTickCount64();
+	const bool host = IsHostLeaf(pc, ps);
+	if (!last || t - last >= 10000)
+	{
+		last = t;
+		char buf[256];
+		sprintf_s(buf, host ? "[HOSTTOOLS] %s from host '%s' (allowed)" : "[HOSTTOOLS] dropped %s from %s (not a host of this community)",
+			function->GetName().c_str(), U8(who));
+		CrashLog(buf);
+	}
+	return !host;
+}
 struct OutfitInfo { int meshes = -1, clothing = -1, body = -1, slots = 0; uint32_t hideMask = 0; wchar_t name[64] = {}; FName slotNames[6]; };
 // A player whose last outfit had no body (or no clothing, with KickNoClothing): removed once the
 // grace period is over unless a full outfit arrives first. Game thread only.
@@ -3297,6 +3537,8 @@ void FakeProcessEvent(UObject* object, UFunction* function, void* parms)
 		if (function && parms && (function == s_SpawnInfoFn || function == s_SwapBodyFn))
 			CheckOutfit(object, parms, function == s_SpawnInfoFn);   // logs; a bad outfit starts the grace period
 	}
+	// Host tools: admin/debug commands for the community's hosts only (see HostToolsGate).
+	if (HostToolsGate(object, function, parms)) return;
 	// Level streaming reports from clients (see ClientHasLevelFor). Looked up once, retried every 5 s
 	// and then given up on for the same reason as the pair above.
 	{

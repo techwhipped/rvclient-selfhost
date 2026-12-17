@@ -29,24 +29,38 @@ The self-host build never talks to the official rVclient service: backend addres
 
 ## The game SDK
 
-`Client.dll` and `Server.dll` read the game's objects through C++ headers generated from the game itself. They are
-game-derived, so they are not in this repository: you generate them from **your own** copy of the game.
+`Client.dll` and `Server.dll` read the game's objects through C++ headers generated from the game itself (the "game
+SDK"). It isn't in the repository, but you don't need any tools to get it.
 
-- Ours were generated with **CheatGear** (a UE4 SDK generator) from the game's shipping executable: namespace `CG`, one
+**The easy way (no CheatGear needed):** from the repository folder run
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\get-sdk.ps1     # Windows
+sh tools/get-sdk.sh                                           # Linux (needs curl and unzip)
+```
+
+It downloads the ready-to-build SDK from this repository's [Releases](../../releases), checks it against the SHA-256
+in `tools/sdk.sha256` (nothing is unpacked if it doesn't match) and puts it into `RVServer/SDK/` and
+`RVGameClient/SDK/`, with our fixes already in. Then build. A build without the SDK stops with a message that says to
+run this script.
+
+**Generating it yourself instead:**
+
+- Ours was generated with **CheatGear** (a UE4 SDK generator) from the game's shipping executable: namespace `CG`, one
   set of files per package (`*_Package.h`, `*_Classes.h`, `*_Structs.h`, `*_Params.h`, `*_Package.cpp`), included by
   `SDK.h`. The client and the server are the same executable, so one generated set serves both.
 - Put the generated files into `RVGameClient/SDK/` and `RVServer/SDK/`. Both folders are in `.gitignore`: never commit
   them.
-- Then apply our fixes to the generated files (a few functions in `BasicTypes` / `CoreUObject`: a safe weak-pointer
-  `Set`, a faster object lookup). From each project folder:
+- Then apply our fixes to the generated files (TArray iterators, a safe weak-pointer `Set`, a faster object lookup,
+  the default-object index and a few signatures). From each project folder:
 
   ```powershell
   cd RVGameClient; git apply --ignore-whitespace sdk-fixes.patch
   cd ..\RVServer; git apply --ignore-whitespace sdk-fixes.patch
   ```
 
-  If a hunk doesn't apply, your generator's output differs from ours there: apply that change by hand (the patch is
-  short and commented).
+  The patches are made against CheatGear's own output, so they apply to a freshly generated SDK. If a hunk doesn't
+  apply, your generator's output differs from ours there: apply that change by hand.
 - A different generator (Dumper-7 and similar) produces different names and layouts. The code would need adapting.
 
 ## Build
