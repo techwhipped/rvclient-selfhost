@@ -11,28 +11,54 @@ const policy = { approved: [{ id: 1, login: 'owner' }, { id: 2, login: 'ann' }],
 const commit = (author, committer = author, verified = true) => ({ sha: 'abcdef1234', author, committer, commit: { verification: { verified, reason: verified ? 'valid' : 'unsigned' } } });
 const run = (over = {}) => verify({ pr: { user: ANN }, commits: [commit(ANN)], files: [{ filename: 'backend/x.mjs' }], policy, ownerId: 1, ...over });
 
-test('an approved contributor with signed commits passes', () => {
+test('a known contributor with signed commits passes', () => {
     assert.deepEqual(run().problems, []);
+    assert.match(run().notes.join(), /known contributor/);
     assert.ok(run({ commits: [commit(ANN, { id: GITHUB_WEB_FLOW, login: 'web-flow' })] }).ok, 'GitHub web edits are signed by GitHub');
 });
 
-test('unknown authors can open pull requests but do not pass', () => {
-    const r = run({ pr: { user: EVE }, commits: [commit(EVE)] });
-    assert.equal(r.ok, false);
-    assert.match(r.problems.join('\n'), /not an approved contributor yet/);
+test('anyone can contribute: a new contributor\'s own signed commits pass', () => {
+    const r = run({ pr: { user: EVE }, commits: [commit(EVE), commit(EVE, { id: GITHUB_WEB_FLOW, login: 'web-flow' })] });
+    assert.deepEqual(r.problems, []);
+    assert.match(r.notes.join(), /new contributor/);
 });
 
-test('approval follows the account ID, not the name', () => {
-    assert.equal(run({ pr: { user: { id: 3, login: 'ann' } }, commits: [commit({ id: 3, login: 'ann' })] }).ok, false, 'someone who took the name');
+test('it must really be the person who opened it', () => {
+    // Eve opens a pull request with commits that are someone else's.
+    const mal = { id: 9, login: 'mallory' };
+    assert.match(run({ pr: { user: EVE }, commits: [commit(mal)] }).problems.join(), /written by @mallory/);
+    assert.match(run({ pr: { user: EVE }, commits: [commit(EVE, mal)] }).problems.join(), /committed by @mallory/);
+    assert.match(run({ pr: { user: EVE }, commits: [commit(mal, { id: GITHUB_WEB_FLOW, login: 'web-flow' })] }).problems.join(), /written by @mallory/,
+        'a web edit still has to be by the author');
+    // An e-mail that belongs to no account, or an unsigned / unverified commit, never passes.
+    assert.match(run({ pr: { user: EVE }, commits: [commit(null)] }).problems.join(), /not linked to any GitHub account/);
+    assert.match(run({ pr: { user: EVE }, commits: [commit(EVE, EVE, false)] }).problems.join(), /not signed/);
+    // Not even a known contributor's commits: nobody can resubmit someone else's signed work as their own.
+    assert.match(run({ pr: { user: EVE }, commits: [commit(EVE), commit(ANN)] }).problems.join(), /written by @ann/);
+});
+
+test('the account is matched by ID, not by name', () => {
+    // Someone who registered the old name "ann" is not Ann, and can't pass off Ann's commits as theirs.
+    const fake = { id: 7, login: 'ann' };
+    const r = run({ pr: { user: fake } });
+    assert.equal(r.ok, false);
+    assert.match(r.problems.join(), /written by @ann \(id 2\)/);
+    assert.match(r.notes.join(), /new contributor/);
     const renamed = run({ pr: { user: { id: 2, login: 'ann-new' } }, commits: [commit({ id: 2, login: 'ann-new' })] });
     assert.equal(renamed.ok, true);
     assert.match(renamed.notes.join(), /old name @ann/);
 });
 
-test('every commit must be signed, written and committed by approved accounts', () => {
-    assert.match(run({ commits: [commit(ANN, ANN, false)] }).problems.join(), /not signed/);
+test('new GitHub accounts are pointed out, not refused', () => {
+    const now = Date.parse('2026-12-17T00:00:00Z');
+    const young = run({ pr: { user: EVE }, commits: [commit(EVE)], account: { created_at: '2026-12-10T00:00:00Z' }, now });
+    assert.equal(young.ok, true);
+    assert.match(young.notes.join(), /7 day\(s\) old/);
+    assert.doesNotMatch(run({ account: { created_at: '2020-01-01T00:00:00Z' }, now }).notes.join(), /day\(s\) old/);
+});
+
+test('every commit is checked; an empty pull request fails', () => {
     assert.match(run({ commits: [commit(ANN), commit(EVE)] }).problems.join(), /written by @eve/);
-    assert.match(run({ commits: [commit(null)] }).problems.join(), /not linked to any GitHub account/);
     assert.match(run({ commits: [commit(ANN, EVE)] }).problems.join(), /committed by @eve/);
     assert.equal(run({ commits: [] }).ok, false);
 });

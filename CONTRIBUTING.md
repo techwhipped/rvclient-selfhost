@@ -5,35 +5,35 @@ need no account and no approval. The rules below only decide what can be **merge
 
 ## Contributor verification
 
-The code here is also used by the official rVclient service, where real players play, so merged code has to come
-from people we know and from commits that can't be forged. A pull request can be merged when:
+Anyone can contribute: no sign-up or approval is needed before your pull request can be merged. The code here is
+also used by the official rVclient service, where real players play, so we check that a pull request really comes
+from the person who opened it, and the owner reviews every change. A pull request can be merged when:
 
-1. **You are an approved contributor.** Approval is tied to your GitHub **account ID** (a number that never changes),
-   not your username: renaming your account keeps your approval, and someone who takes over an old username gets
-   nothing. The list is [`.github/contributors.json`](.github/contributors.json), and only the owner edits it.
-2. **Every commit is signed and shows "Verified" on GitHub** (see [Signing your commits](#signing-your-commits)).
-3. **Every commit was written by an approved account.** The e-mail in the commit must belong to your GitHub account
-   (or be your `@users.noreply.github.com` address).
-4. **The checks pass:** the contributor check, the tests and builds, CodeQL code scanning and dependency review.
-5. **The owner approved the pull request.** Changes to the backend, conformance kit, launcher, native DLLs
+1. **Every commit is signed and shows "Verified" on GitHub** (see [Signing your commits](#signing-your-commits)).
+   GitHub only shows "Verified" when the signing key is on the committer's own GitHub account.
+2. **Every commit is yours.** Each commit was written and committed by the GitHub account that opened the pull
+   request: the e-mail in the commit must belong to your account (or be your `@users.noreply.github.com` address).
+   Commits made in GitHub's web editor while signed in as you count too. Someone else's commits can't be submitted in
+   your pull request, not even a known contributor's: they open their own.
+3. **The checks pass:** the contributor check, the tests and builds, CodeQL code scanning and dependency review.
+4. **The owner approved the pull request.** Changes to the backend, conformance kit, launcher, native DLLs
    (`RVGameClient/`, `RVServer/`, `RVLoader/` and the tools), server kit, box agent, installers and setup scripts,
-   dependencies, tests and `.github/` always need the owner ([`.github/CODEOWNERS`](.github/CODEOWNERS)). A push after an approval cancels it, and the new code is reviewed again.
+   dependencies, tests and `.github/` always need the owner ([`.github/CODEOWNERS`](.github/CODEOWNERS)). A push
+   after an approval cancels it, and the new code is reviewed again.
 
-The **Contributor verified** check tests points 1 to 3 automatically on every pull request. Until you're approved it
-shows as failed: that's expected, and your pull request stays open and can still be reviewed.
+The **Contributor verified** check tests points 1 and 2 automatically on every pull request. It also tells the owner
+whether you have contributed before and when your GitHub account is new; neither stops a merge. If it fails, it says
+which commit and why - usually an unsigned commit or a commit e-mail that isn't on your GitHub account. Fix the
+commits and push again.
 
-Nothing is merged automatically, ever: the owner merges by hand.
+Nothing is merged automatically, ever: the owner merges by hand. Contributions can be refused (for example for
+unreviewed AI output, secrets in commits, or code that doesn't do what it says).
 
-### How to get approved
+### Known contributors
 
-Open an issue titled **Contributor verification** with:
-
-- what you'd like to work on (or link your pull request),
-- how we know you (for example your Discord name in the community),
-- confirmation that you have commit signing set up.
-
-The owner adds your account ID to the list, then re-runs the check on your pull request. Approval can be withdrawn
-(for example for unreviewed AI output, secrets in commits, or code that doesn't do what it says).
+[`.github/contributors.json`](.github/contributors.json) lists people who have contributed before, by GitHub
+**account ID** (a number that never changes), not username: renaming your account keeps your place, and someone who
+takes over an old username gets nothing. Being on it isn't needed to contribute; the check only notes it for the owner.
 
 ### Only the owner changes
 

@@ -85,8 +85,8 @@ or in any release, and nothing you build from it may include them.
 
 ## Contributing
 
-Anyone can open an issue or pull request. Merging needs an approved contributor (by GitHub account ID), signed
-commits that show **Verified**, passing checks and the owner's review. Nothing is merged automatically. See
+Anyone can open an issue or pull request, and anyone's pull request can be merged: it needs signed commits that show
+**Verified** and are all by the person who opened it, passing checks and the owner's review. Nothing is merged automatically. See
 [CONTRIBUTING.md](CONTRIBUTING.md). Using, building and self-hosting the project need none of this.
 
 ## License and credits

@@ -23,9 +23,9 @@ Include what the problem is, the steps to reproduce it on a setup of your own, w
 
 ## How this repository protects its code
 
-- **Merging needs a verified contributor.** Anyone can open a pull request, but it can only be merged when its author
-  is on the approved list (by GitHub account ID, not username), every commit carries a signature GitHub verified,
-  and every commit was written by an approved account. The **Contributor verified** check tests this on every pull
+- **Every commit is proven to be the contributor's own.** Anyone can open a pull request, but it can only be merged
+  when every commit carries a signature GitHub verified and was written and committed by the GitHub account that
+  opened it (matched by account ID, not username). The **Contributor verified** check tests this on every pull
   request. Details: [CONTRIBUTING.md](CONTRIBUTING.md#contributor-verification).
 - **The owner approves sensitive changes:** reference backend, conformance kit, launcher, native DLLs, server kit,
   installers, dependencies, tests and workflows ([CODEOWNERS](.github/CODEOWNERS)). A new push cancels earlier approvals.

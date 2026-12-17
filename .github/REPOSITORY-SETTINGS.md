@@ -74,16 +74,19 @@ secrets. `lint-workflows.mjs` fails CI if any workflow breaks those rules.
 ## 5. People
 
 **Settings → Collaborators and teams:** contributors are **not** given write access. They work from forks and open
-pull requests. Approving a contributor means adding their account ID to `.github/contributors.json`, not giving them
-access. Turn on two-factor authentication for the owner account, and add a signing key (CONTRIBUTING.md,
+pull requests. Anyone may contribute; nobody needs to be added anywhere first. Turn on two-factor authentication for the owner account, and add a signing key (CONTRIBUTING.md,
 "Signing your commits").
 
-## Approving a contributor (owner)
+## Known contributors (owner, optional)
+
+Contributors don't need approval: the **Contributor verified** check proves every commit is signed and made by the
+account that opened the pull request, and you review and merge by hand. To have the check mark someone as a known
+contributor (for example after their first merged change):
 
 1. Get their account ID: `gh api users/<login> --jq .id`. Check it's the person you mean: same profile, same
    Discord contact.
 2. Add `{ "id": <id>, "login": "<login>", "approved": "<date>" }` to `approved` in `.github/contributors.json` and
-   commit it, signed, to the default branch.
-3. On their open pull request, re-run the **Contributor verified** check (Actions → contributor check → Re-run).
+   commit it to the default branch.
 
-To withdraw an approval, remove the entry. Their open pull requests fail the check on the next push or re-run.
+Reviewing a pull request from someone new: the check says so, and says when their GitHub account is under 30 days old.
+Actions also waits for your approval before running any workflow on a stranger's code (section 3).
