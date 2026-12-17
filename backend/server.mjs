@@ -43,10 +43,15 @@ const fleet = makeFleet({ settings, store, limits, log, events, waitingFor: mode
 const custom = makeCustom({ settings, fleet, dataDir, events, log });
 // Where each signed-in game last called from, for joinAddress (a tailnet / LAN / same-PC player gets the host's address there).
 const playerAddress = new Map(), joinSaid = new Set();
-const joinAddress = (pid, ip) => {
+// A server's address as seen from one caller (every mode: matchmaking tickets, custom matches, warm spares and the
+// in-game Servers tab all go through here). Servers not on a connected host keep their own address.
+const addressFor = (from, ip) => {
     const sv = settings.servers.find(s => s.ip === ip && s.box);
     const host = sv ? boxes.hostOf(sv.box) : null;
-    const to = host ? joinAddressFor(playerAddress.get(pid), ip, host.addresses, host.local) : ip;
+    return host ? joinAddressFor(from, ip, host.addresses, host.local) : ip;
+};
+const joinAddress = (pid, ip) => {
+    const to = addressFor(playerAddress.get(pid), ip);
     const said = `${pid}|${to}`;   // once per player and address (the game asks for its ticket every few seconds)
     if (to !== ip && !joinSaid.has(said)) { if (joinSaid.size > 5000) joinSaid.clear(); joinSaid.add(said); log('info', 'player joins on the host address of their own network', { player: pid, server: ip, address: to }); }
     return to;
@@ -59,7 +64,7 @@ const gameApi = makeGameApi({ settings, store, social, groups, matchmaker, realt
 const boxes = makeBoxes({ settings, saveSettings: () => saveSettings(settingsFile, settings), limits, log, events,
     playersByPort: boxId => fleet.playersByPort(boxId) });
 fleet.setHostOnline(boxId => boxes.isOnline(boxId));
-const launcher = makeLauncherService({ settings, store, social, fleet, matchmaker, limits, log, custom });
+const launcher = makeLauncherService({ settings, store, social, fleet, matchmaker, limits, log, custom, addressFor });
 
 realtime.onJoin((pid, ns) => {
     if (ns === '/party') groups.greet(pid);

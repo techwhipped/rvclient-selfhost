@@ -5,7 +5,7 @@ import { callerAddress } from './http.mjs';
 import { cleanCode } from './custom.mjs';
 import { newSecret, digest, sameDigest, cleanName, text } from './util.mjs';
 
-export function makeLauncherService({ settings, store, social, fleet, matchmaker, limits, log, custom = null }) {
+export function makeLauncherService({ settings, store, social, fleet, matchmaker, limits, log, custom = null, addressFor = (from, ip) => ip }) {
     const linksOf = new Map();   // pid -> Set(link)
 
     const send = (link, msg) => link.send(JSON.stringify(msg));
@@ -136,7 +136,7 @@ export function makeLauncherService({ settings, store, social, fleet, matchmaker
                 send(link, { type: 'news', items: (settings.news ?? []).slice(0, 20).map((n, i) => ({ id: String(n.id ?? i), title: String(n.title ?? ''),
                     message: String(n.message ?? ''), color: String(n.color ?? ''), priority: n.priority ?? 'ESNP_Medium', start: n.start ?? '', updated: 0 })) });
                 return;
-            case 'get_server_status': send(link, { type: 'server_status', servers: conn.game ? fleet.gameStatus() : fleet.status() }); return;
+            case 'get_server_status': send(link, { type: 'server_status', servers: (conn.game ? fleet.gameStatus() : fleet.status()).map(s => ({ ...s, ip: addressFor(address, s.ip) })) }); return;   // the address on this player's network (join-address.mjs)
             case 'get_queue_status': send(link, { type: 'queue_status', waiting: matchmaker.waiting() }); return;
             // The game's Servers tab: which region to play in, preferred and hidden ones. Matchmaking follows it (fleet.pick).
             case 'get_region': send(link, regionInfo(me)); return;
