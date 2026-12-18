@@ -33,10 +33,12 @@ if (!pick.length || pick.some(m => !FILES[m])) { console.error('--milestone / --
 
 // The addresses are shown without any user:password@ or ?query part - those can hold a key (code scanning: clear-text logging).
 const shown = u => { try { const x = new URL(String(u)); return `${x.protocol}//${x.host}${x.pathname === '/' ? '' : x.pathname}`; } catch { return '(not a URL)'; } };
+// Only whether a server secret is set is shown - never the value.
+const serverAuth = Object.hasOwn(env, 'RVC_SERVER_SECRET') && env.RVC_SERVER_SECRET !== '' ? ' (secret set)' : '';
 console.log(`rVclient conformance - milestones ${pick.join(', ')}`);
 console.log(`  game API      ${shown(env.RVC_GAME_URL || 'http://127.0.0.1:9977')}`);
 if (pick.some(m => m !== 'A')) console.log(`  launcher      ${shown(env.RVC_LAUNCHER_URL || 'ws://127.0.0.1:7778')}`);
-if (pick.some(m => m === 'C' || m === 'D')) console.log(`  game server   ${env.RVC_SERVER_IP || '127.0.0.1'}:${env.RVC_SERVER_PORT || 7777} via ${shown(env.RVC_SERVER_API_URL || env.RVC_GAME_URL || 'http://127.0.0.1:9977')}${env.RVC_SERVER_SECRET ? ' (secret set)' : ''}`);
+if (pick.some(m => m === 'C' || m === 'D')) console.log(`  game server   ${env.RVC_SERVER_IP || '127.0.0.1'}:${env.RVC_SERVER_PORT || 7777} via ${shown(env.RVC_SERVER_API_URL || env.RVC_GAME_URL || 'http://127.0.0.1:9977')}${serverAuth}`);
 console.log('');
 
 const files = pick.map(m => join(here, 'milestones', FILES[m]));

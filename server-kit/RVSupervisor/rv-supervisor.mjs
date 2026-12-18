@@ -166,7 +166,7 @@ export function udpPortHolders(port, procRoot = '/proc') {
 export function createSupervisor(cfg, { spawnFn = spawn, now = () => Date.now(), log: logOut, holdersFn, killFn = (pid, sig) => process.kill(pid, sig) } = {}) {
     const log = msg => {
         // One event = one line: a server name or an error text can never start a fake log line (log injection).
-        const line = `${new Date(now()).toISOString().replace('T', ' ').slice(0, 19)} ${String(msg).replace(/[\r\n\u2028\u2029]+/g, ' ')}`;
+        const line = `${new Date(now()).toISOString().replace('T', ' ').slice(0, 19)} ${String(msg).replace(/[\u2028\u2029]/g, ' ').replace(/\n|\r/g, ' ')}`;
         (logOut || console.log)(line);
         if (cfg.logFile) try { appendFileSync(cfg.logFile, line + '\n'); } catch { /* log file busy */ }
     };
