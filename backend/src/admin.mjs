@@ -538,7 +538,9 @@ export function startAdmin({ settings, settingsFile, store, fleet, boxes, events
         const sessionOk = login.sessionOk(token);
         const given = String(req.headers['x-admin-key'] || '');
         const keyOk = !!given && timingSafeEqual(sha(given), sha(settings.adminKey));
-        const cookie = t => `rvadmin=${t}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${t ? 7 * 24 * 3600 : 0}`;
+        // The session id is 32 random bytes; the backend keeps only its hash (admin-login.mjs). Secure when served over HTTPS.
+        const overTls = !!req.socket?.encrypted || String(req.headers['x-forwarded-proto'] || '').toLowerCase() === 'https';
+        const cookie = t => `rvadmin=${t}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${t ? 7 * 24 * 3600 : 0}${overTls ? '; Secure' : ''}`;
         const sendWith = (status, body, setCookie) => { res.setHeader('set-cookie', setCookie); sendJson(res, status, body); };
         if (req.method === 'GET' && url.pathname === '/auth-mode') {
             sendJson(res, 200, ok({ keyRequired: login.exists() || keyRequired(), localOnly: isLocalOnly(), account: login.exists(),

@@ -94,7 +94,7 @@ static void ResolveWinePort()
     {
         p += 14;
         int i = 0;
-        while (p[i] >= L'0' && p[i] <= L'9' && i < 31) val[i] = (char)p[i], i++;
+        while (i < 31 && p[i] >= L'0' && p[i] <= L'9') val[i] = (char)p[i], i++;
         val[i] = 0;
     }
     if (val[0] == 0)
@@ -115,7 +115,7 @@ static void ResolvePipeName()
     {
         p += 14;
         int i = 0;
-        while (p[i] && p[i] != L' ' && i < 255)
+        while (i < 255 && p[i] && p[i] != L' ')
             pipeName[i] = (char)p[i], i++;
         pipeName[i] = 0;
     }

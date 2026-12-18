@@ -1585,8 +1585,9 @@ static void QpaiInspectLeaf(void* ctx, void* results, char success)
 		if (!arr->Data || arr->Count <= 0) return;
 		for (int i = 0; i < arr->Count; ++i)
 		{
-			auto* rec = reinterpret_cast<uint8_t*>(arr->Data) + (size_t)i * 0x2f0;
-			auto* cz = reinterpret_cast<FSL*>(rec + 0x30);
+			// Byte offsets into the game's own records (0x2f0 bytes each): plain address arithmetic, never typed-pointer scaling.
+			const uintptr_t rec = reinterpret_cast<uintptr_t>(arr->Data) + static_cast<uintptr_t>(i) * 0x2f0u;
+			auto* cz = reinterpret_cast<FSL*>(rec + 0x30u);
 			if (i == 0 && cz->Data && cz->Count > 1)
 			{
 				int c = cz->Count - 1; if (c > 95) c = 95;
@@ -1596,7 +1597,7 @@ static void QpaiInspectLeaf(void* ctx, void* results, char success)
 			if (cz->Count <= 1 && inv && inv->Data && inv->Count > 1)
 			{
 				if (SetEngineFString(cz, inv->Data, inv->Count) &&
-					SetEngineFString(rec + 0x10, inv->Data, inv->Count))
+					SetEngineFString(reinterpret_cast<void*>(rec + 0x10u), inv->Data, inv->Count))
 					++s_QpaiDiag.Fixed;
 			}
 		}
@@ -8508,7 +8509,7 @@ static std::string NarrowBuf(const wchar_t* s)
 {
 	std::string r;
 	if (!s) return r;
-	for (int i = 0; s[i] && i < 512; ++i)
+	for (int i = 0; i < 512 && s[i]; ++i)
 		r += (s[i] >= 32 && s[i] < 127) ? (char)s[i] : '?';
 	return r;
 }

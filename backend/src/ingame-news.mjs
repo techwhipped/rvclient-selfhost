@@ -101,9 +101,10 @@ export function makeIngameNews({ dataDir, dir, readOriginal, log = () => {} }) {
     }
 
     function persist() {
+        // Always a fresh temp file renamed over the old one - never "check it exists, then write" (file-system race).
         const tmp = file + '.tmp';
-        if (saved) { writeFileSync(tmp, JSON.stringify(saved, null, 2)); renameSync(tmp, file); }
-        else if (existsSync(file)) writeFileSync(file, 'null');
+        writeFileSync(tmp, saved ? JSON.stringify(saved, null, 2) : 'null', { flag: 'w' });
+        renameSync(tmp, file);
     }
 
     return {

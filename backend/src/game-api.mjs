@@ -1,7 +1,7 @@
 // The game API: sign-in, account basics, owned items, player data, title storage, presence, stats, friends and
 // matchmaking over HTTP. Sessions are random tokens; only their digests are kept.
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync, existsSync, writeFileSync, renameSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, writeFileSync, renameSync, openSync, fstatSync, closeSync } from 'node:fs';
 import { join } from 'node:path';
 import { ok, fail, baseUrl, callerAddress } from './http.mjs';
 import { makeIngameNews } from './ingame-news.mjs';
@@ -114,8 +114,10 @@ export function makeGameApi({ settings, store, social, groups, matchmaker, realt
                     if (out.has(name)) continue;
                     if (!/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)?$/.test(name) || name.length > 128 || !name.endsWith('.json') || name.endsWith('.disabled.json')) continue;
                     const path = join(titleDir, ...name.split('/'));
-                    if (!statSync(path).isFile()) continue;
-                    const bytes = readFileSync(path);
+                    // One handle for the check and the read, so the file cannot be swapped in between (file-system race).
+                    let bytes;
+                    try { const fd = openSync(path, 'r'); try { if (!fstatSync(fd).isFile()) continue; bytes = readFileSync(fd); } finally { closeSync(fd); } }
+                    catch { continue; }
                     out.set(name, { filename: name, filehash: createHash('md5').update(bytes).digest('hex'), size: bytes.length, storage: 'remote', path });
                 }
             }

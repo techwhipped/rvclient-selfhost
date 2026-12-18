@@ -120,9 +120,10 @@ export function writeServerIni(cfg, d) {
     mkdirSync(dir, { recursive: true });
     for (const [file, sections] of Object.entries(SERVER_INI)) {
         const p = join(dir, file);
-        const old = existsSync(p) ? readFileSync(p, 'utf8') : '';
+        let old = '';
+        try { old = readFileSync(p, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }   // no exists-then-read race
         const next = setIniKeys(old, sections);
-        if (next !== old) writeFileSync(p, next);
+        if (next !== old) { writeFileSync(p + '.tmp', next); renameSync(p + '.tmp', p); }
     }
 }
 
@@ -164,7 +165,8 @@ export function udpPortHolders(port, procRoot = '/proc') {
 
 export function createSupervisor(cfg, { spawnFn = spawn, now = () => Date.now(), log: logOut, holdersFn, killFn = (pid, sig) => process.kill(pid, sig) } = {}) {
     const log = msg => {
-        const line = `${new Date(now()).toISOString().replace('T', ' ').slice(0, 19)} ${msg}`;
+        // One event = one line: a server name or an error text can never start a fake log line (log injection).
+        const line = `${new Date(now()).toISOString().replace('T', ' ').slice(0, 19)} ${String(msg).replace(/[\r\n\u2028\u2029]+/g, ' ')}`;
         (logOut || console.log)(line);
         if (cfg.logFile) try { appendFileSync(cfg.logFile, line + '\n'); } catch { /* log file busy */ }
     };

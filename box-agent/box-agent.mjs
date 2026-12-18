@@ -22,11 +22,14 @@ const argv = process.argv.slice(2);
 const arg = n => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : undefined; };
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
-let cfg = existsSync(cfgFile) ? JSON.parse(readFileSync(cfgFile, 'utf8').replace(/^﻿/, '')) : {};
+// Read it if it is there - no "exists, then read" (file-system race).
+let cfg = {};
+try { cfg = JSON.parse(readFileSync(cfgFile, 'utf8').replace(/^﻿/, '')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
 if (arg('backend') || arg('box') || arg('key')) {
     cfg = { supervisorConfig: '../RVSupervisor/ds-instances.json', serverDir: '..', ...cfg,
         ...(arg('backend') ? { backend: arg('backend') } : {}), ...(arg('box') ? { box: arg('box') } : {}), ...(arg('key') ? { key: arg('key') } : {}) };
-    writeFileSync(cfgFile, JSON.stringify(cfg, null, 2) + '\n');
+    writeFileSync(cfgFile + '.tmp', JSON.stringify(cfg, null, 2) + '\n');
+    renameSync(cfgFile + '.tmp', cfgFile);   // temp file + rename: never a half-written config
     log(`saved ${cfgFile}`);
 }
 for (const k of ['backend', 'box', 'key']) if (!cfg[k]) { console.error(`box-agent: "${k}" missing - run: node box-agent.mjs --backend <url> --box <id> --key <key>`); process.exit(1); }

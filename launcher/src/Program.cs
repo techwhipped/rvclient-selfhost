@@ -12,7 +12,7 @@ namespace RVSelfHost;
 
 internal static class Program
 {
-    public const string Version = "1.0.3";
+    public const string Version = "1.0.4";
     private const string PipeName = "rvclient-selfhost-ui";
 
     /// <summary>The address from a rvclient-selfhost://connect/ link the launcher was opened with ("" otherwise).</summary>
